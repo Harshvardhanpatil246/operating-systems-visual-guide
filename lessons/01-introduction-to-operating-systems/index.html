@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: Introduction to Operating Systems | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 1</h4>
+    <a href="#what">1. What is an OS?</a>
+    <a href="#why">2. Why do we need it?</a>
+    <a href="#functions">3. 6 functions</a>
+    <a href="#multitasking">4. Multitasking</a>
+    <a href="#example">5. Real-world example</a>
+    <a href="#relevance">6. Practical relevance</a>
+    <a href="#differences">7. Important differences</a>
+    <a href="#interview">8. Interview preparation</a>
+    <a href="#gate">9. GATE / Govt corner</a>
+    <a href="#watch">10. Watch more</a>
+    <a href="#revision">11. Quick revision</a>
+    <a href="#practice">12. Practice</a>
+    <a href="questions.html">📋 Question bank (60)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 1 · Foundations</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 1: Introduction to Operating Systems</h1>
+      <p class="oneliner">In one line: an operating system is <b>the main software that manages the computer's hardware and lets your apps use it easily and safely.</b></p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 60 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. What is an operating system? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">System software that sits between your apps and the hardware.</p>
+      <div data-scene="what-is-os"></div>
+      <div class="explain">
+        <h3>Five words you need first</h3>
+        <table>
+          <tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+          <tr><td><b>Hardware</b></td><td>Physical parts you can touch</td><td>CPU, RAM, disk, keyboard, screen</td></tr>
+          <tr><td><b>Software</b></td><td>Programs (instructions) that tell hardware what to do</td><td>Chrome, WhatsApp, Windows</td></tr>
+          <tr><td><b>CPU</b></td><td>The "brain": runs instructions very fast</td><td>Intel i5, AMD Ryzen</td></tr>
+          <tr><td><b>RAM</b></td><td>Fast, temporary working memory. A program must be in RAM to run. Cleared at power off</td><td>8 GB RAM</td></tr>
+          <tr><td><b>Disk</b></td><td>Slow but permanent storage for files</td><td>SSD, hard disk, pen drive</td></tr>
+        </table>
+        <p><b>Definition:</b> an operating system (OS) is <b>system software</b> that <b>manages the hardware</b> and gives apps and users an <b>easy way to use it</b>. Examples: Windows, Linux, macOS, Android, iOS.</p>
+        <p><b>Core idea:</b> apps never talk to the hardware directly. They ask the OS, and the OS does the work. Like a restaurant manager: customers (apps) don't walk into the kitchen (hardware).</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="why">
+      <h2>2. Why do we need it? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Without an OS, apps would fight over the CPU, damage each other's memory, and each would need its own code for every device.</p>
+      <div data-scene="without-os"></div>
+      <table>
+        <tr><th>Problem without an OS</th><th>How the OS solves it</th></tr>
+        <tr><td>Every app needs code to control every device model</td><td>OS does it once, using <b>device drivers</b></td></tr>
+        <tr><td>Apps fight for the CPU</td><td>OS <b>schedules</b> the CPU: each app gets turns</td></tr>
+        <tr><td>A buggy app overwrites another's memory</td><td>OS gives each app its <b>own protected memory</b></td></tr>
+        <tr><td>Data is just raw bits on the disk</td><td>OS organises <b>files and folders</b></td></tr>
+        <tr><td>Anyone can read anyone's files</td><td>OS handles <b>users, passwords, permissions</b></td></tr>
+        <tr><td>You'd type machine instructions</td><td>OS gives a <b>user interface</b> (desktop, terminal)</td></tr>
+      </table>
+      <p><b>Device driver</b> = a small program that tells the OS how to talk to one specific device. <b>Two big jobs of an OS:</b> (1) <b>resource manager</b>, (2) <b>convenience</b>.</p>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="functions">
+      <h2>3. The 6 main functions of an OS <span class="pill must">🔴 Very common question</span></h2>
+      <p class="sub">The answer to "What are the functions of an operating system?"</p>
+      <div data-scene="functions"></div>
+      <div class="explain">
+        <table>
+          <tr><th>#</th><th>Function</th><th>What the OS does</th><th>Example</th></tr>
+          <tr><td>1</td><td><b>Process management</b></td><td>Starts/stops running programs; decides who gets the CPU (CPU scheduling)</td><td>Chrome + Spotify + VS Code together</td></tr>
+          <tr><td>2</td><td><b>Memory management</b></td><td>Gives and takes back RAM; protects each program's memory</td><td>Closing tabs frees RAM</td></tr>
+          <tr><td>3</td><td><b>File management</b></td><td>Create, read, write, delete files and folders</td><td>Saving <code>resume.pdf</code></td></tr>
+          <tr><td>4</td><td><b>Device (I/O) management</b></td><td>Controls devices via drivers; manages queues</td><td>Printing, webcam, USB</td></tr>
+          <tr><td>5</td><td><b>Security &amp; protection</b></td><td>Login, user accounts, permissions, isolation</td><td>"Allow camera access?"</td></tr>
+          <tr><td>6</td><td><b>User interface</b></td><td>GUI (icons, windows, touch) or CLI (typed commands)</td><td>Windows desktop, Linux terminal</td></tr>
+        </table>
+        <p><b>Process (first look)</b> = a program that is <b>running</b>. Chrome on disk = program; Chrome open on screen = process (Lesson 7). <b>I/O</b> = Input/Output devices.</p>
+        <p>Also sometimes listed: storage management, error detection, accounting, networking.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="multitasking">
+      <h2>4. How do many apps run on one CPU? <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">The OS gives each app a tiny time slice and switches very fast. This is the start of CPU scheduling.</p>
+      <div data-scene="multitasking"></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="example">
+      <h2>5. Real-world example: you double-click Chrome</h2>
+      <p class="sub">Watch four OS functions work together in two seconds.</p>
+      <div data-scene="open-chrome"></div>
+      <div class="explain">
+        <p><b>Flow:</b> click → OS finds <code>chrome.exe</code> on disk (file mgmt) → loads into RAM (memory mgmt) → creates a process and gives CPU time (process mgmt) → draws the window via the display driver (device mgmt) → keys and downloads also go through the OS.</p>
+        <p>Same on your phone: when WhatsApp asks "Allow camera?", that's <b>Android</b> (the OS) doing security + device management.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="relevance">
+      <h2>6. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li>Every program you write runs <b>on top of an OS</b>. Opening a file in Python or Java = your code asking the OS to read the disk.</li>
+        <li><b>"Out of memory"</b>, <b>app freezing</b>, <b>high CPU usage</b> = memory management and scheduling problems.</li>
+        <li>Company <b>servers mostly run Linux</b>; you'll use Linux commands at work (Lesson 35).</li>
+        <li><b>Multithreading, deadlocks, race conditions</b> in Java/C++/Python are OS concepts (Modules 2, 4, 5).</li>
+        <li><b>Docker and virtual machines</b> depend on OS features (Lesson 36).</li>
+      </ul>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="differences">
+      <h2>7. Important differences</h2>
+      <h3>7.1 System software vs Application software <span class="pill must">🔴 Common MCQ</span></h3>
+      <div data-scene="software-types"></div>
+      <table>
+        <tr><th>System software</th><th>Application software</th></tr>
+        <tr><td>Runs and manages the computer</td><td>Does a specific task for the user</td></tr>
+        <tr><td>Works close to the hardware</td><td>Runs on top of the OS</td></tr>
+        <tr><td>Starts when the computer starts</td><td>You open it when needed</td></tr>
+        <tr><td>OS, device drivers, firmware (BIOS)</td><td>Chrome, MS Word, WhatsApp, games</td></tr>
+      </table>
+      <h3>7.2 Common operating systems <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>OS</th><th>Where it is used</th></tr>
+        <tr><td><b>Windows</b></td><td>Most desktops and laptops</td></tr>
+        <tr><td><b>macOS</b></td><td>Apple laptops and desktops</td></tr>
+        <tr><td><b>Linux</b> (Ubuntu, Red Hat…)</td><td>Servers, cloud, developers; free and open source</td></tr>
+        <tr><td><b>Android</b></td><td>Most smartphones (built on the Linux kernel)</td></tr>
+        <tr><td><b>iOS</b></td><td>iPhones</td></tr>
+      </table>
+      <h3>7.3 OS vs Kernel (first look) <span class="pill imp">🟡</span></h3>
+      <p><b>Kernel</b> = the <b>core part</b> of the OS. It stays in RAM all the time and directly controls the CPU, memory and devices. <b>OS</b> = kernel + other system programs (user interface, file explorer, utilities). Full lesson: Lesson 3.</p>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="interview">
+      <h2>8. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"An operating system is system software that manages the computer's hardware resources, that is the CPU, memory, storage and I/O devices, and provides common services to application programs. It acts as an intermediary between the user and the hardware."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"An operating system is the main system software of a computer, like Windows, Linux or Android. It sits between the user's applications and the hardware. Apps don't control the hardware directly; they ask the OS. The OS has two main jobs: it manages resources, meaning it shares the CPU, memory, disk and devices between programs, and it gives a convenient interface to users and apps. Its main functions are process management, memory management, file management, device management, security, and the user interface. For example, when I open Chrome, the OS loads it from disk into RAM, creates a process, gives it CPU time and draws its window on the screen."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is an operating system?</summary>System software that manages hardware resources and provides services to programs; an intermediary between user and hardware.</details>
+      <details class="qa"><summary>Q2. What are the main functions of an OS?</summary>Process, memory, file, device (I/O) management, security &amp; protection, user interface. (Also: storage management, error detection, accounting.)</details>
+      <details class="qa"><summary>Q3. Why do we need an OS?</summary>Without it, every app would control hardware itself, apps would fight over CPU and memory, there would be no protection, no file system and no easy interface.</details>
+      <details class="qa"><summary>Q4. Give examples of operating systems.</summary>Windows, macOS, Linux (Ubuntu), Android, iOS, Unix.</details>
+      <details class="qa"><summary>Q5. System software vs application software?</summary>System software (OS, drivers, firmware) runs the computer; application software (Chrome, Word) does a user task and runs on top of the OS.</details>
+      <details class="qa"><summary>Q6. What is a kernel? (first look)</summary>The core part of the OS that stays in memory and directly manages CPU, memory and devices.</details>
+      <details class="qa"><summary>Q7. What is the role of a GUI?</summary>A Graphical User Interface lets users work with windows, icons, menus or touch instead of typing commands, making the computer easier to use.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Is the OS hardware or software?</summary>Software: system software.</details>
+      <details class="qa"><summary>Can a computer run without an OS?</summary>Hardware can run one special program directly (like early computers or tiny embedded devices), but a normal computer cannot run many apps safely and easily without an OS.</details>
+      <details class="qa"><summary>How can many apps run at once on a single-core CPU?</summary>The OS gives each app a small time slice and switches very fast (CPU scheduling), so they appear to run together.</details>
+      <details class="qa"><summary>What is a device driver?</summary>A small program that lets the OS communicate with a specific hardware device.</details>
+      <details class="qa"><summary>Is Android an OS? What is it based on?</summary>Yes. It is built on the Linux kernel.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Calling Chrome or MS Office an OS. They are <b>application</b> software.</li>
+          <li>Saying "kernel and OS are the same". The kernel is the <b>core part</b> of the OS.</li>
+          <li>Forgetting <b>security</b> and <b>user interface</b> when listing functions.</li>
+          <li>Saying a single-core CPU runs many programs at the exact same instant. It <b>switches very fast</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="gate">
+      <h2>9. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>Two classic views: <b>resource allocator</b> (manages and shares resources) and <b>control program</b> (controls program execution to prevent errors and misuse).</li>
+        <li><b>Goals of an OS:</b> primary = <b>convenience</b>; secondary = <b>efficiency</b>.</li>
+        <li><b>Extended machine</b> view: the OS hides hardware complexity and gives programs a simpler "machine".</li>
+        <li><b>Firmware</b> (e.g. BIOS) = software stored permanently in a chip on the motherboard; it starts the computer and loads the OS (Lesson 5).</li>
+      </ul>
+    </section>
+
+    <!-- 10 -->
+    <section class="block links-list" id="watch">
+      <h2>10. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=26QPDBe-NB8" target="_blank" rel="noopener">Crash Course Computer Science #18: Operating Systems</a></td><td>~13-minute animated video: why operating systems were created, multitasking and memory protection. It has more history than interviews need; watch it as a story.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/introduction-of-operating-system-set-1/" target="_blank" rel="noopener">GeeksforGeeks: Introduction to Operating System</a></td><td>Text + diagrams: OS between user and hardware, functions, kernel, shell, CLI vs GUI.</td></tr>
+        <tr><td><a href="https://www.tutorialspoint.com/operating_system/os_overview.htm" target="_blank" rel="noopener">TutorialsPoint: Operating System Overview</a></td><td>Short text on the definition and functions of an OS, with a quiz.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/" target="_blank" rel="noopener">OSTEP: free OS textbook</a></td><td>Free chapters (text). Optional, deeper than interviews need.</td></tr>
+      </table>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="revision">
+      <h2>11. Quick revision</h2>
+      <ol>
+        <li><b>OS = system software</b> that manages hardware and gives apps an easy interface. It sits <b>between apps and hardware</b>.</li>
+        <li><b>Two big jobs:</b> resource manager + convenience.</li>
+        <li><b>6 functions:</b> Process, Memory, File, Device (I/O), Security, User interface.</li>
+        <li>Apps <b>never touch hardware directly</b>; they ask the OS (drivers talk to devices).</li>
+        <li>Many apps "at once" on one CPU = <b>fast switching with time slices</b> (CPU scheduling).</li>
+      </ol>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="practice">
+      <h2>12. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 60 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is an operating system? Use the words <i>hardware</i> and <i>application</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">An operating system is system software that manages the computer's <b>hardware</b> (CPU, memory, disk, devices) and lets <b>applications</b> use that hardware easily and safely. Applications ask the OS, and the OS controls the hardware for them.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Give 3 problems that would happen if a laptop had <b>no</b> operating system.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Any 3: every app would need its own code to control each device; apps would fight over the CPU with no one deciding turns; one app could overwrite another's memory; no files/folders, just raw data on disk; no passwords or permissions; no easy desktop or terminal to use.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You play a song on Spotify while coding in VS Code. Name 3 OS functions working at that moment and what each does.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Any 3: <b>process management</b> switches the CPU between Spotify and VS Code; <b>memory management</b> gives each its own RAM and keeps them apart; <b>device management</b> sends audio to the speakers and reads your keyboard; <b>file management</b> saves your code file; <b>user interface</b> shows both windows.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Your friend says "Google Chrome is an operating system". Correct?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">No. Chrome is <b>application software</b>: it does one task (browsing) and runs on top of the OS. An OS like Windows is <b>system software</b> that manages the hardware. (ChromeOS is a separate operating system; the Chrome browser is not.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Thinking)</b> A laptop has a single-core CPU, but Chrome, Spotify and VS Code all seem to run at the same time. How?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The OS gives each program a tiny time slice (a few milliseconds) on the CPU and switches between them very quickly, remembering where each one stopped. It is so fast that they appear to run together. This is multitasking using CPU scheduling.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which of the following is an operating system?
+        <div class="opts"><button data-k="a">(a) MS Word</button><button data-k="b">(b) Linux</button><button data-k="c">(c) Google Chrome</button><button data-k="d">(d) Oracle Database</button></div>
+        <div class="feedback explain">Answer: <b>(b) Linux</b>. The others are application software.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which is <b>NOT</b> a function of an operating system?
+        <div class="opts"><button data-k="a">(a) Memory management</button><button data-k="b">(b) Process management</button><button data-k="c">(c) Compiling a C program into machine code</button><button data-k="d">(d) File management</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Compiling is done by a <b>compiler</b>, which is a separate program, not an OS function.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> The operating system acts as an interface between:
+        <div class="opts"><button data-k="a">(a) The CPU and RAM</button><button data-k="b">(b) The user/applications and the computer hardware</button><button data-k="c">(c) Two computers on a network</button><button data-k="d">(d) The compiler and the program</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. The OS sits between users/apps and the hardware.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../../index.html">← Back to all lessons</a> · Next: <b>Lesson 2: Types of Operating Systems</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

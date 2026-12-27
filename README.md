@@ -1,0 +1,75 @@
+# 🖥️ OS Visual Guide: Operating Systems, explained with animations
+
+> ## ▶️ Live site: **https://harshvardhanpatil246.github.io/operating-systems-visual-guide/**
+
+Learn Operating Systems from zero, **one topic at a time**, for **placement tests and technical interviews**: TCS NQT, Infosys, Wipro, Accenture, Cognizant, Capgemini, HCLTech, Tech Mahindra, Deloitte, IBM and other service-based companies. Useful background for IBPS SO (IT), RBI, NABARD and SEBI IT posts, and GATE CS too.
+
+Companion to the **[CN Visual Guide](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/)** (Computer Networks), built the same way.
+
+Every concept has a **step-by-step animated scene** that works like a video:
+
+- **▶ Play / ⏸ Pause** to auto-play, or **◀ Prev / Next ▶** to go one step at a time
+- **Speed** control (0.5× to 2×) and keyboard shortcuts: `←` `→` `Space`
+- **"Watch the full lesson"** plays every scene of a lesson from start to end
+- Each step has a plain-English caption explaining what is happening and **why**
+- **🔊 Voice narration:** each caption is read aloud, and auto-play waits for the voice before moving on. It uses the browser's built-in voices and prefers Indian English: **Microsoft Edge** has natural voices (Neerja / Prabhat). You can switch it off or pick another voice
+
+Each lesson also has:
+
+- an **interview definition** and a **30-second spoken answer**
+- the **most asked interview questions**, with follow-ups and common mistakes
+- **comparison tables** for confusing concepts
+- an **interactive practice quiz**, where the model answer opens only after you write your own
+- a **question bank**: definitions, why-questions, real-world scenarios, differences, interviewer follow-ups, MCQs and true/false. Each question links to the animation that explains it, and your progress is saved in your browser
+
+---
+
+## 📚 Lessons
+
+| # | Lesson | Priority | Animated lesson | Question bank | Notes (GitHub) |
+|---|---|---|---|---|---|
+| 01 | Introduction to Operating Systems | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/01-introduction-to-operating-systems/) | [📋 60 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/01-introduction-to-operating-systems/questions.html) | [📁 Folder](lessons/01-introduction-to-operating-systems/) |
+| 02 | Types of Operating Systems | 🔴 Must learn | coming soon | | |
+| 03 | Kernel, Shell, User mode vs Kernel mode | 🔴 Must learn | coming soon | | |
+
+Full 38-topic roadmap, with exam analysis: **[ROADMAP.md](ROADMAP.md)**
+
+**Priority tags:** 🔴 Must learn (asked very often) · 🟡 Important (understand well) · 🟢 Awareness (know in 1–2 lines) · 🎯 GATE / Govt exams mainly
+
+---
+
+## 🗂️ Repository structure
+
+```
+operating-systems-visual-guide/
+├── index.html                  ← home page (all lessons)
+├── ROADMAP.md                  ← full topic list + exam analysis
+├── assets/
+│   ├── css/style.css           ← design
+│   └── js/
+│       ├── engine.js           ← step-by-step animation player + voice narration (shared)
+│       ├── lessons.js          ← roadmap data for the home page
+│       └── qbank.js            ← question bank renderer (shared)
+├── tools/
+│   ├── build-questions-md.mjs  ← makes questions.md from questions-data.js
+│   └── test-lesson.mjs         ← headless-Edge test: no JS errors, every scene plays to the end
+└── lessons/
+    └── 01-introduction-to-operating-systems/
+        ├── README.md           ← notes + links to each animation
+        ├── index.html          ← the interactive animated lesson
+        ├── scenes.js           ← the animations for this lesson
+        ├── questions.html      ← question bank (answers after you attempt)
+        ├── questions-data.js   ← the questions
+        ├── questions.md        ← all questions as text (no answers)
+        └── practice.md         ← practice questions
+```
+
+## 💻 Run locally
+
+No build step and no dependencies. Clone the repo and open `index.html` in a browser.
+
+```bash
+git clone https://github.com/Harshvardhanpatil246/operating-systems-visual-guide.git
+cd operating-systems-visual-guide
+start index.html        # Windows  (macOS: open index.html)
+```

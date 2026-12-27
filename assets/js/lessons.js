@@ -1,0 +1,82 @@
+/* Roadmap data. Set `path` when a lesson is published. */
+const PRIORITY = {
+  must: ['must', '🔴 Must learn'],
+  imp: ['imp', '🟡 Important'],
+  aware: ['aware', '🟢 Awareness'],
+  gate: ['gate', '🎯 GATE / Govt'],
+};
+const MODULES = [
+  { title: 'Module 1: Foundations', lessons: [
+    [1, 'Introduction to Operating Systems', 'must', 'lessons/01-introduction-to-operating-systems/'],
+    [2, 'Types of OS (Batch, Multiprogramming, Multitasking, Real-time…)', 'must'],
+    [3, 'Kernel, Shell, User mode vs Kernel mode', 'must'],
+    [4, 'System Calls', 'must'],
+    [5, 'Booting Process (BIOS / UEFI, Bootloader)', 'imp'],
+    [6, 'Interrupts, Buffering and Spooling', 'imp'],
+  ]},
+  { title: 'Module 2: Processes & Threads', lessons: [
+    [7, 'Program vs Process, Process Memory Layout', 'must'],
+    [8, 'Process States and PCB', 'must'],
+    [9, 'Context Switching, Schedulers, Dispatcher', 'imp'],
+    [10, 'Threads, Process vs Thread, Multithreading', 'must'],
+    [11, 'fork(), Zombie and Orphan Processes', 'imp'],
+    [12, 'Inter-Process Communication (IPC)', 'imp'],
+  ]},
+  { title: 'Module 3: CPU Scheduling', lessons: [
+    [13, 'Scheduling Basics: AT, BT, WT, TAT, Preemptive vs Non-preemptive', 'must'],
+    [14, 'FCFS and SJF / SRTF', 'must'],
+    [15, 'Priority Scheduling, Starvation, Aging', 'must'],
+    [16, 'Round Robin', 'must'],
+    [17, 'Multilevel Queue & Feedback Queue', 'aware'],
+  ]},
+  { title: 'Module 4: Synchronization', lessons: [
+    [18, 'Race Condition and Critical Section', 'must'],
+    [19, 'Mutex and Semaphore', 'must'],
+    [20, 'Producer-Consumer, Readers-Writers, Dining Philosophers', 'imp'],
+    [21, "Peterson's Solution, Monitors", 'gate'],
+  ]},
+  { title: 'Module 5: Deadlock', lessons: [
+    [22, 'Deadlock and its 4 Necessary Conditions', 'must'],
+    [23, 'Prevention, Avoidance, Detection, Recovery', 'must'],
+    [24, "Banker's Algorithm", 'imp'],
+  ]},
+  { title: 'Module 6: Memory Management', lessons: [
+    [25, 'Logical vs Physical Address, MMU, Memory Hierarchy', 'must'],
+    [26, 'Contiguous Allocation & Fragmentation', 'must'],
+    [27, 'Paging, Page Table, TLB', 'must'],
+    [28, 'Segmentation, Paging vs Segmentation', 'must'],
+    [29, 'Virtual Memory, Demand Paging, Page Fault', 'must'],
+    [30, 'Page Replacement: FIFO, LRU, Optimal', 'must'],
+    [31, 'Thrashing', 'imp'],
+  ]},
+  { title: 'Module 7: Storage & Files', lessons: [
+    [32, 'File Systems & Allocation Methods', 'imp'],
+    [33, 'Disk Scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK)', 'imp'],
+    [34, 'RAID Levels', 'aware'],
+  ]},
+  { title: 'Module 8: Practical & Revision', lessons: [
+    [35, 'Linux Basics for Interviews', 'imp'],
+    [36, 'Virtualization: VM vs Container', 'aware'],
+    [37, 'Windows vs Linux vs macOS, 32-bit vs 64-bit', 'aware'],
+    [38, 'Final Revision: Top OS Interview Q&A', 'must'],
+  ]},
+];
+
+function renderRoadmap(root) {
+  let ready = 0, total = 0;
+  root.innerHTML = MODULES.map(m => `
+    <div class="module"><h2>${m.title}</h2><div class="grid">
+      ${m.lessons.map(([n, t, p, path]) => {
+        total++; if (path) ready++;
+        const [cls, label] = PRIORITY[p];
+        return `<a class="card ${path ? '' : 'locked'}" ${path ? `href="${path}"` : ''}>
+          <div class="num">LESSON ${String(n).padStart(2, '0')}</div>
+          <h3>${t}</h3>
+          <div class="meta"><span class="pill ${cls}">${label}</span>
+          <span class="status ${path ? 'ready' : ''}">${path ? '▶ Interactive lesson ready' : 'Coming soon'}</span></div>
+        </a>`;
+      }).join('')}
+    </div></div>`).join('');
+  const c = document.getElementById('count');
+  if (c) c.textContent = `${ready} of ${total} lessons published`;
+}

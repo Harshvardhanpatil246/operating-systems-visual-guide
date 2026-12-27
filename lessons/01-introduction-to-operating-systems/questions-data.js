@@ -1,0 +1,136 @@
+/* Lesson 1 question bank.
+ * type: 'w' = write your answer, 'mcq' = multiple choice, 'tf' = true/false
+ * tag:  'verified' = found on an opened fresher interview question page (src = where)
+ *       'core'   = core basic definition/concept (standard, not tied to one source)
+ *       'mcq'    = MCQ practice in standard textbook pattern
+ *       'new'    = new practice question (relevant, written for this lesson)
+ *       'gate'   = mainly GATE / Govt exams
+ * scene: anchor of the section on the lesson page that explains it
+ */
+const SRC_UNSTOP = 'Unstop: "Top 50 Operating System Interview Questions And Answers"';
+const QBANK = {
+  lesson: 'Lesson 1: Introduction to Operating Systems',
+  lessonUrl: 'index.html',
+  sections: [
+    { title: 'A. Definitions: say these in 1–2 lines', note: 'The most basic questions. Know each one in 1–2 lines.', qs: [
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Basic, Q1)', scene: 'what', q: 'What is an operating system?',
+        a: 'An operating system is system software that manages the computer\'s hardware resources (CPU, memory, storage, I/O devices) and provides common services to application programs. It acts as an intermediary between the user/applications and the hardware.' },
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Basic, Q5)', scene: 'functions', q: 'What are the primary functions of an OS?',
+        a: 'Process management, memory management, file management, device (I/O) management, security and protection, and providing a user interface. Also: storage management, error detection, accounting.' },
+      { type: 'w', tag: 'core', scene: 'what', q: 'What is hardware and what is software? Give 2 examples of each.',
+        a: 'Hardware = the physical parts of a computer you can touch (CPU, RAM, disk, keyboard). Software = programs, i.e. sets of instructions that tell the hardware what to do (Windows, Chrome).' },
+      { type: 'w', tag: 'core', scene: 'what', q: 'What is RAM, and why must a program be in RAM to run?',
+        a: 'RAM (main memory) is fast, temporary working memory that is cleared when power goes off. The CPU can only work fast enough with data in RAM, so programs are loaded from the slow disk into RAM before they run.' },
+      { type: 'w', tag: 'core', scene: 'differences', q: 'What is system software? Give 3 examples.',
+        a: 'Software that runs and manages the computer itself and works close to the hardware. Examples: operating system (Windows, Linux), device drivers, firmware (BIOS).' },
+      { type: 'w', tag: 'core', scene: 'differences', q: 'What is application software? Give 3 examples.',
+        a: 'Software that does a specific task for the user and runs on top of the OS. Examples: Chrome, MS Word, WhatsApp, games.' },
+      { type: 'w', tag: 'core', scene: 'why', q: 'What is a device driver?',
+        a: 'A small program that tells the OS how to communicate with one specific hardware device, such as a printer or graphics card.' },
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Basic, Q11)', scene: 'differences', q: 'What is the purpose of a kernel in an OS? (basic level)',
+        a: 'The kernel is the core part of the OS. It stays in memory all the time and directly manages the CPU, memory and devices; the rest of the OS and all apps use its services. (Full lesson: Lesson 3.)' },
+      { type: 'w', tag: 'core', scene: 'functions', q: 'What is a process (first look)?',
+        a: 'A process is a program that is currently running. Chrome stored on the disk is a program; Chrome open on the screen is a process.' },
+      { type: 'w', tag: 'core', scene: 'functions', q: 'What is the difference between a GUI and a CLI?',
+        a: 'GUI (Graphical User Interface): you use windows, icons, menus or touch (Windows desktop, Android). CLI (Command Line Interface): you type text commands (Linux terminal, Command Prompt).' },
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Intermediate, Q6)', scene: 'multitasking', q: 'What is multitasking, and how does it work (basic level)?',
+        a: 'Multitasking means running several programs seemingly at the same time. The OS gives each program a small time slice on the CPU and switches between them very quickly, so they all appear to run together.' },
+    ]},
+
+    { title: 'B. Concepts: the "why" questions', note: 'These check whether you really understand, not just memorised.', qs: [
+      { type: 'w', tag: 'core', scene: 'why', q: 'Why do we need an operating system?',
+        a: 'To manage and share hardware (CPU, memory, devices) between programs fairly and safely, to protect programs and users from each other, to organise data into files, and to give users and apps an easy interface instead of dealing with raw hardware.' },
+      { type: 'w', tag: 'core', scene: 'why', q: 'What are the two main roles (jobs) of an operating system?',
+        a: '1) Resource manager: allocates and shares CPU, memory, storage and devices. 2) Convenience / extended machine: hides hardware details and gives apps and users a simple interface.' },
+      { type: 'w', tag: 'new', scene: 'what', q: 'Why don\'t applications talk to the hardware directly?',
+        a: 'Each app would need code for every hardware model, apps could misuse or damage hardware and each other, and there would be no control over sharing. The OS does it once, safely, through drivers.' },
+      { type: 'w', tag: 'new', scene: 'why', q: 'Why does the OS give each program its own memory area?',
+        a: 'For protection: a buggy or malicious program cannot overwrite or read another program\'s memory, so one crash does not bring down the others.' },
+      { type: 'w', tag: 'new', scene: 'why', q: 'Why is device management needed? Why not let apps control the printer directly?',
+        a: 'Many apps may want the same device. The OS queues their requests (e.g. print jobs one by one) and uses the right driver, so apps don\'t clash and don\'t need device-specific code.' },
+      { type: 'w', tag: 'new', scene: 'multitasking', q: 'A single-core CPU runs only one thing at a time. Why do multiple apps seem to run together?',
+        a: 'The OS switches the CPU between programs every few milliseconds (time slices), saving where each one stopped. The switching is so fast that it looks simultaneous.' },
+      { type: 'w', tag: 'new', scene: 'functions', q: 'Why is security & protection an OS function and not left to each app?',
+        a: 'Only the OS controls all the hardware and all programs, so only it can enforce logins, user accounts, file permissions and isolation for everyone in one consistent way.' },
+      { type: 'w', tag: 'core', scene: 'relevance', q: 'Why should a software developer understand operating systems?',
+        a: 'All code runs on an OS: file access, memory use, threads and networking go through it. Bugs like out-of-memory, freezing, deadlocks and race conditions are OS concepts, and most servers run Linux.' },
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Advanced, Q6)', scene: 'functions', q: 'Explain the GUI and its importance in modern systems.',
+        a: 'A GUI lets users interact through windows, icons, menus and touch instead of typed commands. It makes computers easy for non-technical users, which is why Windows, macOS, Android and iOS all provide one.' },
+    ]},
+
+    { title: 'C. Real-world scenarios', note: 'Interviewers like to see you connect theory to apps you use daily.', qs: [
+      { type: 'w', tag: 'core', scene: 'example', q: 'Explain what the OS does, step by step, when you double-click Chrome.',
+        a: 'The click reaches the OS → file management finds chrome.exe on disk → memory management loads it into RAM → process management creates a process and gives it CPU time → device management draws the window via the display driver. Later, keystrokes and downloads also go through the OS.' },
+      { type: 'w', tag: 'new', scene: 'functions', q: 'You save resume.pdf in Documents. Which OS function handles this, and what does it do?',
+        a: 'File management: it creates the file, writes its data to the disk, records its name and location in the Documents folder, and applies permissions.' },
+      { type: 'w', tag: 'new', scene: 'functions', q: 'WhatsApp shows "Allow WhatsApp to access the camera?". Which OS and which functions are involved?',
+        a: 'Android (or iOS) is the OS. Security & protection (permission check) and device management (controlling the camera).' },
+      { type: 'w', tag: 'new', scene: 'functions', q: 'You close 20 Chrome tabs and the laptop becomes faster. Which OS function explains this?',
+        a: 'Memory management: the OS takes back the RAM those tabs were using, so other programs have more free memory and less slowdown.' },
+      { type: 'w', tag: 'new', scene: 'functions', q: 'Five people in an office print at the same time on one printer. How does the OS handle it?',
+        a: 'Device (I/O) management puts the print jobs in a queue and sends them to the printer one by one through the printer driver.' },
+      { type: 'w', tag: 'new', scene: 'multitasking', q: 'You listen to Spotify while coding in VS Code. Name the OS functions working.',
+        a: 'Process management (switching CPU between the apps), memory management (separate RAM for each), device management (speakers, keyboard), file management (saving code), user interface (showing windows).' },
+      { type: 'w', tag: 'new', scene: 'why', q: 'A game crashes, but Chrome and Spotify keep working. Which OS feature made this possible?',
+        a: 'Memory protection (part of memory management and security): each process has its own memory area, so one crashing process does not damage the others.' },
+      { type: 'w', tag: 'new', scene: 'differences', q: 'Your company\'s backend runs on cloud servers. Which OS are they most likely to use and why?',
+        a: 'Linux. It is free, open source, stable, secure and widely supported on servers and cloud platforms.' },
+    ]},
+
+    { title: 'D. Differences', note: 'Comparison questions are very common. Answer in 2–3 points.', qs: [
+      { type: 'w', tag: 'core', scene: 'differences', q: 'System software vs application software.',
+        a: 'System software runs the computer, works close to hardware, starts with the computer (OS, drivers, BIOS). Application software does a user task, runs on top of the OS, opened when needed (Chrome, Word).' },
+      { type: 'w', tag: 'core', scene: 'differences', q: 'Operating system vs kernel (basic).',
+        a: 'Kernel = core part of the OS that directly manages CPU, memory and devices and stays in RAM. OS = kernel + other system programs like the user interface, file explorer and utilities.' },
+      { type: 'w', tag: 'core', scene: 'what', q: 'RAM vs disk (storage).',
+        a: 'RAM: fast, temporary, cleared at power off, holds running programs. Disk: slower, permanent, holds files even when power is off.' },
+      { type: 'w', tag: 'new', scene: 'functions', q: 'Program vs process (first look).',
+        a: 'A program is a file of instructions stored on disk (passive). A process is that program while it is running in memory (active).' },
+      { type: 'w', tag: 'core', scene: 'functions', q: 'GUI vs CLI: one advantage of each.',
+        a: 'GUI: easy for beginners, visual. CLI: faster for experts, uses fewer resources, easy to automate with scripts (common on servers).' },
+      { type: 'w', tag: 'new', scene: 'differences', q: 'Windows vs Linux: name 2 differences at a basic level.',
+        a: 'Windows is paid and closed source, mostly on desktops/laptops. Linux is free and open source, mostly on servers, cloud and developer machines (and its kernel powers Android).' },
+    ]},
+
+    { title: 'E. Interviewer follow-ups', note: 'Short questions that come right after "What is an OS?".', qs: [
+      { type: 'w', tag: 'new', scene: 'what', q: 'Is the operating system hardware or software?',
+        a: 'Software: specifically system software.' },
+      { type: 'w', tag: 'new', scene: 'why', q: 'Can a computer work without an operating system?',
+        a: 'Hardware can run one special program directly (like early computers or simple embedded devices), but a normal computer cannot run many apps safely and conveniently without an OS.' },
+      { type: 'w', tag: 'new', scene: 'differences', q: 'Is Android an operating system? What is it based on?',
+        a: 'Yes. Android is a mobile operating system built on the Linux kernel.' },
+      { type: 'w', tag: 'new', scene: 'what', q: 'Name 5 operating systems and where each is used.',
+        a: 'Windows (most PCs), macOS (Apple computers), Linux (servers, cloud, developers), Android (most smartphones), iOS (iPhones).' },
+      { type: 'w', tag: 'new', scene: 'example', q: 'When you open a file in Python with open(), who actually reads the disk?',
+        a: 'The operating system. Python asks the OS (through a system call, Lesson 4), and the OS reads the disk and returns the data.' },
+      { type: 'w', tag: 'new', scene: 'functions', q: 'Which OS function decides which program gets the CPU next?',
+        a: 'Process management, specifically CPU scheduling (Module 3).' },
+    ]},
+
+    { title: 'F. MCQs (placement test / IBPS SO style)', note: 'Click an option. The correct answer is shown after you choose.', qs: [
+      { type: 'mcq', tag: 'mcq', scene: 'what', q: 'Which of the following is an operating system?', opts: ['MS Word', 'Linux', 'Google Chrome', 'Oracle Database'], ans: 1, a: 'Linux is an OS; the others are applications.' },
+      { type: 'mcq', tag: 'mcq', scene: 'functions', q: 'Which is NOT a function of an operating system?', opts: ['Memory management', 'Process management', 'Compiling a C program into machine code', 'File management'], ans: 2, a: 'Compiling is the job of a compiler, a separate program.' },
+      { type: 'mcq', tag: 'mcq', scene: 'what', q: 'The operating system acts as an interface between:', opts: ['CPU and RAM', 'User/applications and hardware', 'Two computers on a network', 'Compiler and program'], ans: 1, a: 'The OS sits between users/apps and the hardware.' },
+      { type: 'mcq', tag: 'mcq', scene: 'differences', q: 'An operating system is a type of:', opts: ['Application software', 'System software', 'Hardware', 'Utility app'], ans: 1, a: 'The OS is system software.' },
+      { type: 'mcq', tag: 'mcq', scene: 'why', q: 'A small program that lets the OS communicate with a printer is called a:', opts: ['Compiler', 'Device driver', 'Kernel', 'Shell'], ans: 1, a: 'Device driver.' },
+      { type: 'mcq', tag: 'mcq', scene: 'differences', q: 'The core part of the OS that always stays in memory is the:', opts: ['Shell', 'Kernel', 'GUI', 'BIOS'], ans: 1, a: 'Kernel.' },
+      { type: 'mcq', tag: 'mcq', scene: 'differences', q: 'Which of these is application software?', opts: ['Windows 11', 'BIOS', 'Printer driver', 'MS Excel'], ans: 3, a: 'MS Excel does a user task. The others are system software.' },
+      { type: 'mcq', tag: 'mcq', scene: 'functions', q: 'Deciding which running program gets the CPU next is part of:', opts: ['File management', 'Process management', 'Device management', 'Security'], ans: 1, a: 'Process management (CPU scheduling).' },
+      { type: 'mcq', tag: 'mcq', scene: 'functions', q: 'Which interface lets you type commands as text?', opts: ['GUI', 'CLI', 'API', 'BIOS'], ans: 1, a: 'CLI = Command Line Interface.' },
+      { type: 'mcq', tag: 'mcq', scene: 'what', q: 'Where must a program be loaded for the CPU to run it?', opts: ['Hard disk', 'RAM (main memory)', 'Pen drive', 'Cache only'], ans: 1, a: 'Programs are loaded from disk into RAM to run.' },
+      { type: 'mcq', tag: 'gate', scene: 'gate', q: 'The primary goal of an operating system is generally said to be:', opts: ['Efficiency', 'Convenience', 'Security only', 'Speed of compilation'], ans: 1, a: 'Primary goal = convenience; secondary = efficiency.' },
+      { type: 'mcq', tag: 'gate', scene: 'gate', q: 'Viewing the OS as a "resource allocator" means it:', opts: ['Compiles programs', 'Manages and shares hardware resources among programs', 'Only displays the GUI', 'Stores files permanently'], ans: 1, a: 'Resource allocator = manages and distributes CPU, memory, devices.' },
+    ]},
+
+    { title: 'G. True or False: common misconceptions', note: 'These catch the most common mistakes freshers make.', qs: [
+      { type: 'tf', tag: 'new', scene: 'differences', q: 'Google Chrome is an operating system.', ans: false, a: 'False. The Chrome browser is application software. (ChromeOS is a different product, an operating system.)' },
+      { type: 'tf', tag: 'new', scene: 'differences', q: 'The kernel and the operating system are exactly the same thing.', ans: false, a: 'False. The kernel is the core part of the OS.' },
+      { type: 'tf', tag: 'new', scene: 'what', q: 'Applications usually access hardware directly, without the OS.', ans: false, a: 'False. They ask the OS, which controls the hardware.' },
+      { type: 'tf', tag: 'new', scene: 'multitasking', q: 'A single-core CPU runs many programs at the exact same instant.', ans: false, a: 'False. It switches between them very fast using time slices.' },
+      { type: 'tf', tag: 'new', scene: 'differences', q: 'Android is built on the Linux kernel.', ans: true, a: 'True.' },
+      { type: 'tf', tag: 'new', scene: 'what', q: 'Data in RAM stays even after the computer is switched off.', ans: false, a: 'False. RAM is temporary (volatile); the disk is permanent.' },
+      { type: 'tf', tag: 'new', scene: 'functions', q: 'User interface is one of the functions of an OS.', ans: true, a: 'True. The OS provides a GUI and/or CLI.' },
+      { type: 'tf', tag: 'new', scene: 'differences', q: 'A device driver is application software.', ans: false, a: 'False. It is system software.' },
+    ]},
+  ],
+};
