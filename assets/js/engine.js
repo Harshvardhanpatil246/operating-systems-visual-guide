@@ -192,7 +192,7 @@ const Narrator = {
   speakable(html) {
     let t = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, ' and ').replace(/&lt;/g, ' less than ').replace(/&gt;/g, ' greater than ');
     const rep = [
-      [/\be\.g\./gi, 'for example'], [/\bi\.e\./gi, 'that is'], [/\bvs\.?(?=\s)/gi, 'versus'], [/\betc\./gi, 'etcetera'],
+      [/\bVS Code\b/g, 'V S Code'], [/\be\.g\./gi, 'for example'], [/\bi\.e\./gi, 'that is'], [/\bvs\.?(?=\s)/gi, 'versus'], [/\betc\./gi, 'etcetera'],
       [/→/g, ' to '], [/↔/g, ' and '], [/⬆/g, ' goes up'], [/⬇/g, ' goes down'], [/\bP-L-M-W\b/g, 'P, L, M, W'],
       [/#(\d)/g, 'number $1'], [/\bIEEE\b/g, 'I triple E'], [/\bPCs\b/g, "P C's"], [/\bATMs\b/g, "A T M's"], [/\bLANs\b/g, "L A N's"],
       [/\bTCP\/IP\b/g, 'T C P I P'], [/\bPDUs?\b/g, 'P D U'], [/\bCRC\b/g, 'C R C'], [/\bUTF-8\b/g, 'U T F 8'], [/\bPOP3\b/g, 'POP 3'], [/\bRFCs\b/g, "R F C's"],
@@ -200,11 +200,11 @@ const Narrator = {
       [/\bP2P\b/g, 'peer to peer'], [/\bWebRTC\b/g, 'Web R T C'], [/\bISO\b/g, 'I S O'], [/\bMySQL\b/g, 'My S Q L'],
       [/\bWANs\b/g, "W A N's"], [/\bMANs\b/g, "M A N's"], [/\bISPs\b/g, "I S P's"], [/\bBSNL\b/g, 'B S N L'],
       [/\bI\/O\b/g, 'I O'], [/\biOS\b/g, 'i O S'], [/\bmacOS\b/g, 'mac O S'], [/\bOSes\b/g, "O S's"], [/\bRTOS\b/g, 'R T O S'], [/\bUEFI\b/g, 'U E F I'],
-      [/\.exe\b/g, ' dot exe'], [/\bms\b/g, 'milliseconds'], [/\bGB\b/g, 'G B'],
+      [/\.exe\b/g, ' dot exe'], [/\bmkdir\b/g, 'make dir'], [/\bPOST\b/g, 'P O S T'], [/\bprintf\b/g, 'print f'], [/\bstrace\b/g, 'S trace'], [/\bCPUs\b/g, "C P U's"], [/(\d+) ?TB\b/g, '$1 terabytes'], [/\bTB\b/g, 'terabytes'], [/\bms\b/g, 'milliseconds'], [/\bGB\b/g, 'G B'],
       [/ = /g, ' is '], [/ \+ /g, ' plus '], [/ \/ /g, ' or '], [/(\d+) m\b/g, '$1 metres'],
     ];
     rep.forEach(([a, b]) => { t = t.replace(a, b); });
-    ['WLAN', 'LAN', 'WAN', 'MAN', 'PAN', 'CAN', 'SAN', 'GAN', 'ISP', 'ATM', 'HTTPS', 'HTTP', 'TCP', 'UDP', 'IP', 'DNS', 'OSI', 'UPI', 'HR', 'PC', 'USB', 'VPN', 'CDN', 'API', 'SMTP', 'IMAP', 'FTP', 'SSH', 'DHCP', 'ICMP', 'ARP', 'IETF', 'RFC', 'SNMP', 'TLS', 'SSL', 'OS', 'CPU', 'GPU', 'GUI', 'CLI', 'PCB', 'MMU', 'TLB', 'SSD', 'HDD', 'VM']
+    ['WLAN', 'LAN', 'WAN', 'MAN', 'PAN', 'CAN', 'SAN', 'GAN', 'ISP', 'ATM', 'HTTPS', 'HTTP', 'TCP', 'UDP', 'IP', 'DNS', 'OSI', 'UPI', 'HR', 'PC', 'USB', 'VPN', 'CDN', 'API', 'SMTP', 'IMAP', 'FTP', 'SSH', 'DHCP', 'ICMP', 'ARP', 'IETF', 'RFC', 'SNMP', 'TLS', 'SSL', 'OS', 'CPU', 'GPU', 'GUI', 'CLI', 'PCB', 'MMU', 'TLB', 'SSD', 'HDD', 'VM', 'QNX', 'XNU', 'IPC', 'NT', 'ISR', 'DMA', 'NMI', 'MBR', 'GPT', 'EFI', 'ESP', 'PDF', 'MS', 'ID']
       .forEach(a => { t = t.replace(new RegExp('\\b' + a + '\\b', 'g'), a.split('').join(' ')); });
     t = t.replace(/\b[A-Z]{4,}\b/g, w => w.toLowerCase());                 // "GOOD MORNING" → "good morning"
     t = t.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, ''); // drop emoji

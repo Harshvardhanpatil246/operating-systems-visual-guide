@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4: System Calls | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 4</h4>
+    <a href="#what">1. What is a system call?</a>
+    <a href="#why">2. Why do we need it?</a>
+    <a href="#how">3. How it works</a>
+    <a href="#types">4. 5 types</a>
+    <a href="#api">5. API vs system call</a>
+    <a href="#example">6. Real-world example</a>
+    <a href="#relevance">7. Practical relevance</a>
+    <a href="#differences">8. Important differences</a>
+    <a href="#interview">9. Interview preparation</a>
+    <a href="#gate">10. GATE / Govt corner</a>
+    <a href="#watch">11. Watch more</a>
+    <a href="#revision">12. Quick revision</a>
+    <a href="#practice">13. Practice</a>
+    <a href="questions.html">📋 Question bank (60)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 1 · Foundations</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 4: System Calls</h1>
+      <p class="oneliner">In one line: a system call is <b>a program's request to the kernel: "please do this protected job for me"</b> (read a file, create a process, print to the screen).</p>
+      <p style="color:var(--muted)"><b>Quick recall from Lesson 3:</b> the <b>kernel</b> is the core of the OS that controls the hardware. Apps run in <b>user mode</b> (limited power); the kernel runs in <b>kernel mode</b> (full power).</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 60 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. What is a system call? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The only official door from a user program into the kernel.</p>
+      <div data-scene="what-is-syscall"></div>
+      <div class="explain">
+        <p><b>Definition:</b> a <b>system call</b> is the way a program <b>asks the kernel for a service</b> it is not allowed to do by itself: open/read/write a file, create or end a <b>process</b> (a running program), use a device, get the time or its own process number.</p>
+        <p><b>Core idea:</b> the program cannot walk into the kernel; it can only <b>knock and ask</b>. Like a bank: you don't enter the vault (hardware); you give a slip at the counter (system call), and the cashier (kernel) checks it and does the job.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="why">
+      <h2>2. Why do we need it? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">User programs run in user mode and cannot touch hardware. System calls are the controlled way to get kernel services.</p>
+      <div data-scene="why-syscall"></div>
+      <table>
+        <tr><th>Without system calls (apps touch hardware directly)</th><th>With system calls</th></tr>
+        <tr><td>A buggy or harmful app could read another app's memory or wipe the disk</td><td>The kernel <b>checks every request</b>; "not allowed" → <b>permission denied</b></td></tr>
+        <tr><td>Every app needs code for every disk, printer and screen model</td><td>Apps just ask; the <b>kernel and drivers</b> handle the hardware</td></tr>
+        <tr><td>Two apps could use the same device at once and clash</td><td>The kernel <b>controls sharing</b> of every device</td></tr>
+      </table>
+      <p><b>Two benefits:</b> (1) <b>protection</b>, (2) <b>convenience</b>.</p>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="how">
+      <h2>3. How does a system call work? <span class="pill must">🔴 Very common question</span></h2>
+      <p class="sub">program → library → trap → kernel mode → kernel does the work → back to user mode.</p>
+      <div data-scene="syscall-steps"></div>
+      <div class="explain">
+        <h3>Two words you need first</h3>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Register</b></td><td>A tiny, super-fast storage box <b>inside the CPU</b>. Used to pass the request details to the kernel.</td></tr>
+          <tr><td><b>Trap</b> (software interrupt)</td><td>A special instruction that <b>stops the program and jumps into the kernel</b>, switching the CPU to kernel mode. (An <b>interrupt</b> = a signal that makes the CPU pause and run OS code. Lesson 6.)</td></tr>
+        </table>
+        <h3>The 6 steps (example: a C program reads a file)</h3>
+        <table>
+          <tr><th>#</th><th>Mode</th><th>What happens</th></tr>
+          <tr><td>1</td><td>User</td><td>Program calls a <b>library function</b>, e.g. <code>read</code> (a normal function call)</td></tr>
+          <tr><td>2</td><td>User</td><td>Library puts the <b>system call number</b> + details (which file, where, how many bytes) in <b>registers</b></td></tr>
+          <tr><td>3</td><td>User → Kernel</td><td>Library runs the <b>trap</b> instruction; CPU switches to <b>kernel mode</b> and jumps to the kernel's entry point</td></tr>
+          <tr><td>4</td><td>Kernel</td><td>Kernel looks up the number in the <b>system call table</b></td></tr>
+          <tr><td>5</td><td>Kernel</td><td>Kernel <b>checks</b> the request (valid? allowed?) and <b>does the work</b> (reads the disk)</td></tr>
+          <tr><td>6</td><td>Kernel → User</td><td>Result put in a register; CPU switches back to <b>user mode</b>; program continues</td></tr>
+        </table>
+        <p><b>Cost <span class="pill imp">🟡</span>:</b> two mode switches + checks, so a system call is <b>slower than a normal function call</b>. Libraries try to make fewer system calls, e.g. <code>printf</code> usually collects text in a buffer (temporary holding area) and writes it in bigger pieces.</p>
+        <p><b>Mode switch ≠ context switch <span class="pill imp">🟡</span>:</b> a system call switches the <b>mode</b> of the same program. A <b>context switch</b> moves the CPU to a <i>different</i> process (Lesson 9); it happens during a system call only if the program has to wait (e.g. for the disk).</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="types">
+      <h2>4. The 5 types of system calls <span class="pill must">🔴 Very common question</span></h2>
+      <p class="sub">Memory trick: <b>P-F-D-I-C</b> → Process, File, Device, Information, Communication.</p>
+      <div data-scene="types"></div>
+      <div class="explain">
+        <table>
+          <tr><th>#</th><th>Type</th><th>What it does</th><th>Unix / Linux</th><th>Windows</th></tr>
+          <tr><td>1</td><td><b>Process control</b></td><td>Create, run, end, wait for processes</td><td><code>fork</code>, <code>exec</code>, <code>exit</code>, <code>wait</code></td><td><code>CreateProcess</code>, <code>ExitProcess</code>, <code>WaitForSingleObject</code></td></tr>
+          <tr><td>2</td><td><b>File management</b></td><td>Create, open, read, write, close files</td><td><code>open</code>, <code>read</code>, <code>write</code>, <code>close</code></td><td><code>CreateFile</code>, <code>ReadFile</code>, <code>WriteFile</code>, <code>CloseHandle</code></td></tr>
+          <tr><td>3</td><td><b>Device management</b></td><td>Request/release, read/write, control a device</td><td><code>ioctl</code>, <code>read</code>, <code>write</code></td><td><code>SetConsoleMode</code>, <code>ReadConsole</code>, <code>WriteConsole</code></td></tr>
+          <tr><td>4</td><td><b>Information maintenance</b></td><td>Get/set time, date, process info</td><td><code>getpid</code>, <code>alarm</code>, <code>sleep</code></td><td><code>GetCurrentProcessId</code>, <code>SetTimer</code>, <code>Sleep</code></td></tr>
+          <tr><td>5</td><td><b>Communication</b></td><td>Let processes talk: pipes, shared memory, network</td><td><code>pipe</code>, <code>shmget</code>, <code>mmap</code></td><td><code>CreatePipe</code>, <code>CreateFileMapping</code>, <code>MapViewOfFile</code></td></tr>
+        </table>
+        <ul>
+          <li><code>fork</code> = makes a copy of the running process (Lesson 11). <code>exec</code> = replaces the process's program with a new one. <code>wait</code> = parent waits for a child to finish.</li>
+          <li><code>ioctl</code> = "device control": sends special commands to a device. <code>getpid</code> = "give me my process ID".</li>
+          <li><b>Pipe</b> = one-way channel (one process writes, another reads). <b>Shared memory</b> = a memory area two processes both use.</li>
+          <li><span class="pill aware">🟢</span> Some books (and Wikipedia) add a 6th type: <b>protection</b> (get/set file permissions, e.g. <code>chmod</code>).</li>
+          <li>The Windows names are <b>Windows API functions</b>. There is no one-to-one match: Windows has no <code>fork</code>; <code>CreateProcess</code> does the job of <code>fork</code> + <code>exec</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="api">
+      <h2>5. API (library function) vs system call <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">You call the API; the API makes the system call for you.</p>
+      <div data-scene="api-vs-syscall"></div>
+      <div class="explain">
+        <p><b>API (Application Programming Interface)</b> = a set of ready-made functions you call in your code: the C standard library (<code>printf</code>, <code>fopen</code>), Python built-ins (<code>open</code>, <code>print</code>), the Windows API.</p>
+        <table>
+          <tr><th>You write</th><th>Library / API function</th><th>System call it makes (Linux)</th></tr>
+          <tr><td><code>printf("Hi")</code> in C</td><td><code>printf</code> (C library)</td><td><code>write</code></td></tr>
+          <tr><td><code>fopen("a.txt", "r")</code> in C</td><td><code>fopen</code> (C library)</td><td><code>open</code></td></tr>
+          <tr><td><code>open("notes.txt")</code> in Python</td><td>Python's <code>open</code></td><td><code>open</code> (modern Linux uses <code>openat</code>, a newer form)</td></tr>
+          <tr><td><code>print(text)</code> in Python</td><td>Python's <code>print</code></td><td><code>write</code></td></tr>
+        </table>
+        <p><b>Why use the library?</b> Easier (no registers or traps) and <b>portable</b> (same code on Linux, Windows, macOS). One library function can make <b>zero, one or many</b> system calls (<code>strlen</code> makes none).</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="example">
+      <h2>6. Real-world example: a 3-line Python script</h2>
+      <p class="sub">Count the system calls behind open → read → print.</p>
+      <div data-scene="python-read"></div>
+      <div class="explain">
+        <pre><code>with open("notes.txt") as f:    # open the file
+    text = f.read()             # read it
+print(text)                     # show it</code></pre>
+        <table>
+          <tr><th>Line</th><th>What Python asks the kernel</th><th>System call</th></tr>
+          <tr><td><code>open(...)</code></td><td>Open the file; kernel checks it exists and you may read it, then returns a <b>file descriptor</b> (a small number, like a token, naming this open file)</td><td><code>open</code></td></tr>
+          <tr><td><code>f.read()</code></td><td>Give me the contents; kernel reads the disk and copies the data</td><td><code>read</code></td></tr>
+          <tr><td>end of <code>with</code></td><td>I'm done; kernel frees the token</td><td><code>close</code></td></tr>
+          <tr><td><code>print(text)</code></td><td>Show this on the screen</td><td><code>write</code></td></tr>
+        </table>
+        <p>At least <b>4 system calls</b> (Python really makes a few more helper calls). On Linux, <code>strace python3 script.py</code> lists every system call a program makes.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="relevance">
+      <h2>7. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li><b>Every</b> file read, network request, print and new thread in Java/Python/C++ ends up as system calls.</li>
+        <li><b>Performance:</b> system calls are costly, so reading in big chunks (buffering) is faster than byte by byte. That is why Java has <code>BufferedReader</code>.</li>
+        <li>Errors like <b>"Permission denied"</b>, <b>"No such file or directory"</b>, <b>"Too many open files"</b> are the kernel <b>refusing a system call</b>. In C, a failed system call usually returns <b>-1</b> and sets <code>errno</code>.</li>
+        <li><b>Debugging Linux servers:</b> <code>strace</code> shows which file or network call a program is stuck on.</li>
+        <li><b>Containers and security tools</b> (Lesson 36) work by watching or limiting system calls.</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="differences">
+      <h2>8. Important differences</h2>
+      <h3>8.1 System call vs normal function call <span class="pill must">🔴 Common question</span></h3>
+      <div data-scene="vs-function"></div>
+      <table>
+        <tr><th>Normal function call</th><th>System call</th></tr>
+        <tr><td>Jumps to code in your own program / library</td><td>Jumps <b>into the kernel</b></td></tr>
+        <tr><td>Stays in <b>user mode</b></td><td>Switches <b>user → kernel → user</b></td></tr>
+        <tr><td>Normal call instruction</td><td>Special <b>trap</b> instruction</td></tr>
+        <tr><td><b>Fast</b>, cheap</td><td><b>Slower</b> (mode switch + checks)</td></tr>
+        <tr><td>Cannot touch hardware or protected data</td><td>Kernel does protected work (disk, devices, processes)</td></tr>
+        <tr><td>Your own <code>add(a, b)</code>, <code>strlen</code></td><td><code>read</code>, <code>write</code>, <code>fork</code>, <code>open</code></td></tr>
+      </table>
+      <h3>8.2 API (library function) vs system call <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>API / library function</th><th>System call</th></tr>
+        <tr><td>What <b>you</b> call in your code</td><td>What the <b>library</b> calls to enter the kernel</td></tr>
+        <tr><td>Runs in <b>user mode</b></td><td>Kernel code runs in <b>kernel mode</b></td></tr>
+        <tr><td>Easy and portable across OSes</td><td>Different on each OS (Linux <code>fork</code> vs Windows <code>CreateProcess</code>)</td></tr>
+        <tr><td><code>printf</code>, Python <code>open()</code></td><td><code>write</code>, <code>open</code></td></tr>
+      </table>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="interview">
+      <h2>9. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A system call is the programmatic way a program requests a service from the operating system kernel, such as file access, process creation or device I/O. It is the interface between a user program and the OS, and it switches the CPU from user mode to kernel mode."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"User programs run in user mode, so they cannot directly access hardware or other programs' memory. When a program needs something like reading a file, it makes a system call. Usually it calls a library function, like printf or read, which puts the system call number and arguments in registers and executes a trap instruction. The CPU switches to kernel mode, the kernel checks the request, does the work and returns the result, and the CPU switches back to user mode. System calls are grouped into process control, file management, device management, information maintenance and communication, for example fork, open, read, write and pipe. They give protection, but they are slower than normal function calls because of the mode switch."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is a system call?</summary>A program's request to the kernel for a service it cannot do itself (file, process, device work). It switches the CPU from user mode to kernel mode.</details>
+      <details class="qa"><summary>Q2. What is the role of system calls in an operating system?</summary>They are the interface between user programs and the OS. They let programs safely use services like file operations, memory allocation and process management, while the kernel keeps control and protection.</details>
+      <details class="qa"><summary>Q3. Why can't a user program access hardware directly?</summary>It runs in user mode, where hardware access is blocked for protection. Only the kernel (kernel mode) can, so the program must use a system call.</details>
+      <details class="qa"><summary>Q4. How does a system call work?</summary>Library function → system call number + arguments in registers → trap → kernel mode → kernel looks up the system call table, checks and does the work → result returned → back to user mode.</details>
+      <details class="qa"><summary>Q5. What are the types of system calls? Give examples.</summary>Process control (fork, exec, exit, wait), file management (open, read, write, close), device management (ioctl), information maintenance (getpid, alarm, sleep), communication (pipe, shmget, mmap).</details>
+      <details class="qa"><summary>Q6. System call vs function call?</summary>A function call stays in user mode and is fast; a system call traps into the kernel, switches mode and is slower, but can do protected work.</details>
+      <details class="qa"><summary>Q7. Is printf a system call?</summary>No. <code>printf</code> is a C library function. It formats the text and then uses the <code>write</code> system call.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>What is a trap?</summary>A software interrupt: a special instruction that switches the CPU to kernel mode and jumps to the kernel's fixed entry point.</details>
+      <details class="qa"><summary>Which system call creates a process in Unix? In Windows?</summary><code>fork</code> (then <code>exec</code> to load a new program). Windows uses <code>CreateProcess</code>.</details>
+      <details class="qa"><summary>Why are system calls slow?</summary>Two mode switches, saving the program's state, and checking the request.</details>
+      <details class="qa"><summary>What happens if a system call fails?</summary>The kernel returns an error (in C usually -1, with the error code in <code>errno</code>), e.g. "Permission denied".</details>
+      <details class="qa"><summary>What is an API? How is it related to system calls?</summary>A set of ready-made functions (C library, Windows API). API functions make the system calls for you.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Saying "printf / Python open() is a system call". They are <b>library functions</b> that <b>make</b> system calls.</li>
+          <li>Saying "a system call is just a normal function call". It <b>traps into the kernel</b> and switches mode.</li>
+          <li>Forgetting the <b>mode switch</b> (user → kernel → user) when explaining the steps.</li>
+          <li>Mixing up types: <code>getpid</code> = information maintenance, <code>pipe</code> = communication, <code>fork</code> = process control.</li>
+          <li>Saying "every system call causes a context switch". It always causes a <b>mode switch</b>; a context switch only if the process must wait.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="gate">
+      <h2>10. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>System calls are the first item of the GATE CS OS syllabus.</b></li>
+        <li>A system call is a <b>software interrupt (trap)</b>, started on purpose by the program. A <b>hardware interrupt</b> comes from a device (keyboard, disk, timer).</li>
+        <li>Each system call has a <b>number</b>, used as an index into the <b>system call table</b>.</li>
+        <li><b>Passing parameters</b> (three textbook ways): (1) in <b>registers</b>; (2) in a <b>block/table in memory</b>, with its address in a register; (3) on the <b>stack</b>. Linux on x86-64 uses registers (up to 6 arguments) and the <code>syscall</code> instruction; older 32-bit x86 used <code>int 0x80</code>.</li>
+        <li>Textbook vs real Linux names: <code>exec</code> is a family of library functions; the real system call is <code>execve</code>. <code>wait</code> is built on <code>wait4</code> / <code>waitid</code>.</li>
+        <li><code>fork</code> returns twice: 0 in the child, the child's process ID in the parent. "How many processes after n forks" (2ⁿ) is in Lesson 11.</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block links-list" id="watch">
+      <h2>11. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=lhToWeuWWfw" target="_blank" rel="noopener">Neso Academy: System Calls</a></td><td>English lecture with diagrams: user mode, kernel mode, and a file-copy example showing how many system calls a simple task needs.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=EavqupVh8ls" target="_blank" rel="noopener">Neso Academy: Types of System Calls</a></td><td>The five types with examples.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=tWPa-rZiGM8" target="_blank" rel="noopener">Gate Smashers: L-1.7 System Calls in Operating System and its types (Hindi)</a></td><td>Short Hindi explanation of system calls and their types, exam-oriented.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/introduction-of-system-call/" target="_blank" rel="noopener">GeeksforGeeks: Introduction of System Call</a></td><td>Text + diagram of the user → kernel → user flow, types and examples.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf" target="_blank" rel="noopener">OSTEP: Limited Direct Execution (PDF)</a></td><td>Free textbook chapter on traps and user/kernel mode. Optional, deeper than interviews need.</td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="revision">
+      <h2>12. Quick revision</h2>
+      <ol>
+        <li><b>System call = a program's request to the kernel</b> for a protected service (file, process, device, info, communication).</li>
+        <li><b>Why:</b> user programs run in <b>user mode</b> and can't touch hardware → protection + convenience.</li>
+        <li><b>How:</b> library function → number + arguments in registers → <b>trap</b> → <b>kernel mode</b> → kernel checks and works → back to <b>user mode</b>.</li>
+        <li><b>5 types (P-F-D-I-C):</b> Process (fork, exec, exit, wait), File (open, read, write, close), Device (ioctl), Information (getpid), Communication (pipe).</li>
+        <li><b>printf / Python open() are API (library) functions</b> that make system calls (write, open). System calls are <b>slower</b> than function calls because of the mode switch.</li>
+      </ol>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="practice">
+      <h2>13. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 60 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is a system call? Use the words <i>kernel</i> and <i>user mode</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A system call is a request that a program running in <b>user mode</b> makes to the <b>kernel</b>, asking it to do a protected job the program cannot do itself, like reading a file or creating a process. The CPU switches to kernel mode, the kernel does the work, and control returns to the program in user mode.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why can't a normal program just read the disk by itself? What problem would happen if every program could?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Programs run in <b>user mode</b>, where the CPU blocks direct hardware access. If every program could touch the disk and memory directly, a buggy or harmful program could read other programs' data or wipe files, apps would clash over devices, and every app would need hardware-specific code. System calls let the kernel check every request (protection) and handle the hardware for everyone (convenience).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (How / steps)</b> Your C program calls <code>read</code> to read a file. Write the steps from the program to the kernel and back. Mention where the CPU mode changes.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(1) The program calls the C library function <code>read</code> (user mode). (2) The library puts the system call number and arguments (file, buffer, byte count) in registers. (3) It runs the <b>trap</b> instruction: <b>user → kernel mode</b>. (4) The kernel looks up the number in the system call table. (5) It checks the request and reads the data from the disk. (6) It puts the result in a register and switches <b>kernel → user mode</b>; the program continues.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> A Python script opens <code>notes.txt</code>, reads it and prints it on the screen. Name the system calls it makes, in order, and the type of each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><code>open</code> (file management) → <code>read</code> (file management) → <code>close</code> (file management) → <code>write</code> to the screen (file/device management: output to the terminal goes through <code>write</code>). In reality Python makes a few more helper calls; <code>strace</code> on Linux shows them all.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Your friend says "<code>printf</code> is a system call, and a system call is just a normal function call." Correct both parts.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Part 1: <code>printf</code> is a <b>C library (API) function</b>, not a system call; it formats the text and then uses the <code>write</code> system call. Part 2: a system call is <b>not</b> a normal function call: it uses a trap to enter the kernel, switches user → kernel → user mode, and is slower, while a normal function call stays in user mode.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> When a program makes a system call, the CPU switches from:
+        <div class="opts"><button data-k="a">(a) Kernel mode to user mode</button><button data-k="b">(b) User mode to kernel mode</button><button data-k="c">(c) Real mode to protected mode</button><button data-k="d">(d) It does not switch modes</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. The trap switches the CPU from user mode to kernel mode (and back again on return).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> <code>getpid()</code> belongs to which type of system call?
+        <div class="opts"><button data-k="a">(a) Process control</button><button data-k="b">(b) File management</button><button data-k="c">(c) Information maintenance</button><button data-k="d">(d) Communication</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. It only reads information (the process ID); it does not create or end a process.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Which of the following is a C <b>library function</b>, not a system call?
+        <div class="opts"><button data-k="a">(a) write</button><button data-k="b">(b) fork</button><button data-k="c">(c) printf</button><button data-k="d">(d) read</button></div>
+        <div class="feedback explain">Answer: <b>(c) printf</b>. It is in the C library and uses the <code>write</code> system call internally.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../03-kernel-shell-user-kernel-mode/">← Previous: Lesson 3: Kernel, Shell, User mode vs Kernel mode</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../05-booting-process/"><b>Lesson 5: Booting Process →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

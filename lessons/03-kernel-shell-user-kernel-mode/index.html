@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3: Kernel, Shell, User Mode vs Kernel Mode | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 3</h4>
+    <a href="#kernel">1. What is a kernel?</a>
+    <a href="#shell">2. What is a shell?</a>
+    <a href="#modes">3. User vs kernel mode</a>
+    <a href="#crash">4. Crash: user vs kernel</a>
+    <a href="#types">5. Kernel types</a>
+    <a href="#example">6. Real-world example</a>
+    <a href="#relevance">7. Practical relevance</a>
+    <a href="#differences">8. Important differences</a>
+    <a href="#interview">9. Interview preparation</a>
+    <a href="#gate">10. GATE / Govt corner</a>
+    <a href="#watch">11. Watch more</a>
+    <a href="#revision">12. Quick revision</a>
+    <a href="#practice">13. Practice</a>
+    <a href="questions.html">📋 Question bank (62)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 1 · Foundations</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 3: Kernel, Shell, User Mode vs Kernel Mode</h1>
+      <p class="oneliner">In one line: the <b>kernel</b> is the core of the OS that controls the hardware, the <b>shell</b> is the program you use to give it commands, and the CPU runs in <b>two modes</b> (user mode for apps, kernel mode for the kernel) so that apps cannot damage the system.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 62 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="kernel">
+      <h2>1. What is a kernel? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Recap from Lesson 1: kernel = the core part of the OS; OS = kernel + other system programs. Now we open it up.</p>
+      <div data-scene="what-is-kernel"></div>
+      <div class="explain">
+        <p><b>Definition:</b> the <b>kernel</b> is the <b>core (heart) of the operating system</b>. It is loaded into <b>RAM</b> when the computer starts (booting, Lesson 5), <b>stays in RAM until shutdown</b>, and <b>directly controls the hardware</b>. Every app, and the rest of the OS, uses its services.</p>
+        <table>
+          <tr><th>Job</th><th>What the kernel does</th><th>Example</th></tr>
+          <tr><td><b>Process management</b></td><td>Creates and ends running programs (processes); decides who gets the CPU next</td><td>Chrome, Spotify, VS Code taking turns</td></tr>
+          <tr><td><b>Memory management</b></td><td>Gives RAM to programs, takes it back, keeps each one's memory separate</td><td>Closing a game frees its RAM</td></tr>
+          <tr><td><b>Device management</b></td><td>Talks to devices through <b>device drivers</b></td><td>Keyboard, printer, Wi-Fi card</td></tr>
+          <tr><td><b>File system</b></td><td>Reads and writes files on the disk</td><td>Saving <code>notes.txt</code></td></tr>
+          <tr><td><b>Serving apps</b></td><td>Apps ask for these services through <b>system calls</b> (Lesson 4)</td><td>"Open this file", "give me memory"</td></tr>
+        </table>
+        <p><b>Kernel space</b> = the part of RAM reserved only for the kernel. <b>User space</b> = the part of RAM where apps run. Apps cannot touch kernel space.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="shell">
+      <h2>2. What is a shell? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The kernel has no screen or buttons. The shell takes your command and asks the kernel to do it.</p>
+      <div data-scene="shell"></div>
+      <div class="explain">
+        <p><b>Definition:</b> a <b>shell</b> is the <b>user's interface to the OS</b>. It takes your commands (typed or clicked) and gets them done by asking the kernel. It is the <b>outer layer</b> around the kernel, like a shell around a nut.</p>
+        <table>
+          <tr><th>Type</th><th>How you use it</th><th>Examples</th></tr>
+          <tr><td><b>CLI shell</b> (Command Line Interface)</td><td>You <b>type</b> text commands</td><td><b>bash</b> (common on Linux), <b>zsh</b>, <b>Command Prompt (cmd.exe)</b> and <b>PowerShell</b> on Windows</td></tr>
+          <tr><td><b>GUI shell</b> (Graphical User Interface)</td><td>You <b>click</b> icons, windows, menus</td><td><b>Windows shell</b>: desktop, taskbar, Start menu, File Explorer · <b>GNOME Shell</b> on Linux</td></tr>
+        </table>
+        <p>The shell is <b>not</b> the kernel. It is a normal program that runs in <b>user mode</b>. 🟢 <b>Terminal vs shell:</b> the terminal is just the window that shows text; the shell is the program inside it that understands your commands. 🟢 A <b>shell script</b> is a file of shell commands run one after another (e.g. a <code>.sh</code> file).</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="modes">
+      <h2>3. User mode vs kernel mode <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The CPU gives two levels of power, so a buggy app or a virus cannot take over the machine. This is called dual-mode operation.</p>
+      <div data-scene="dual-mode"></div>
+      <div class="explain">
+        <table>
+          <tr><th></th><th>User mode</th><th>Kernel mode</th></tr>
+          <tr><td><b>Who runs here</b></td><td>Apps (Chrome, games) and the shell</td><td>The kernel and most device drivers</td></tr>
+          <tr><td><b>Power</b></td><td>Limited: only its own memory</td><td>Full: any instruction, all memory and hardware</td></tr>
+          <tr><td><b>Other names</b></td><td>Unprivileged mode</td><td>Supervisor / system / privileged mode</td></tr>
+          <tr><td><b>Mode bit (textbook)</b></td><td><b>1</b></td><td><b>0</b></td></tr>
+        </table>
+        <p><b>Mode bit:</b> a single bit in the CPU that shows the current mode. <b>0 = kernel mode, 1 = user mode</b> (the standard textbook convention used in MCQs; real CPUs use their own names, like "rings" on Intel/AMD).</p>
+        <p><b>Privileged instruction</b> = a CPU instruction allowed <b>only in kernel mode</b>. Examples: directly controlling I/O devices, turning interrupts on/off (an <b>interrupt</b> = a signal from hardware, like a key press, asking the CPU for attention), setting the timer, changing memory-protection settings, directly changing the mode bit. If an app tries one in user mode, the CPU refuses and jumps to the kernel (a <b>trap</b>); the kernel usually stops the app.</p>
+        <p><b>User → kernel</b> happens only by: (1) a <b>system call</b>, the door from user mode to kernel mode (Lesson 4); (2) an <b>interrupt</b>; (3) an <b>error / exception</b> (divide by zero, touching memory that is not yours). <b>Kernel → user</b>: the kernel sets the bit back to 1 and returns.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="crash">
+      <h2>4. What happens when something crashes? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The best way to understand why two modes exist.</p>
+      <div data-scene="crash"></div>
+      <table>
+        <tr><th>Crash in user mode</th><th>Crash in kernel mode</th></tr>
+        <tr><td>Only <b>that app</b> closes</td><td>The <b>whole OS</b> can crash</td></tr>
+        <tr><td>Other apps and the OS keep running</td><td>Everything stops; restart needed</td></tr>
+        <tr><td>Each app has its <b>own private memory</b></td><td>All kernel-mode code <b>shares one memory area</b></td></tr>
+        <tr><td>A game freezes, Spotify keeps playing</td><td>Windows <b>blue screen</b> (stop error); Linux <b>kernel panic</b></td></tr>
+      </table>
+      <p>Microsoft's own driver documentation says the same: an app crash does not affect other apps or the OS, but if a kernel-mode driver crashes, the entire OS crashes.</p>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="types">
+      <h2>5. Kernel types: monolithic vs microkernel <span class="pill must">🔴 Very common question</span></h2>
+      <p class="sub">The design question: which services run inside the kernel (kernel mode) and which run outside (user mode)?</p>
+      <div data-scene="kernel-types"></div>
+      <div class="explain">
+        <p><b>Monolithic kernel</b> (monolithic = "one big block"): <b>all</b> OS services (scheduling, memory, file systems, device drivers, networking) are inside the kernel and run in kernel mode. Fast, but one bug can crash the whole OS. Examples: <b>Linux</b>, traditional <b>Unix</b>. 🟡 Linux is monolithic but <b>modular</b>: drivers can be loaded and removed while it runs (loadable kernel modules), and they still run in kernel mode.</p>
+        <p><b>Microkernel</b> (micro = "very small"): only the bare minimum is inside: basic scheduling, basic memory management and <b>IPC</b> (inter-process communication = running programs sending messages to each other). Drivers, file systems and networking run in <b>user mode</b> as separate processes. Safer and easier to extend, but slower. Examples: <b>MINIX 3</b>, <b>QNX</b>.</p>
+      </div>
+      <h3>Hybrid kernel and real examples <span class="pill imp">🟡 Important</span></h3>
+      <div data-scene="kernel-family"></div>
+      <div class="explain">
+        <p><b>Hybrid kernel:</b> designed like a microkernel but keeps more services in kernel mode for speed. Examples: <b>Windows NT kernel</b> (Windows 10/11) and <b>XNU</b> (macOS, iOS). Honest note: some experts, including Linus Torvalds, call "hybrid" just a marketing name for a monolithic kernel. For tests: <b>Linux = monolithic, Windows = hybrid, MINIX/QNX = microkernel</b>.</p>
+        <p>🎯 <b>Exokernel:</b> a tiny kernel that only protects and shares the raw hardware; programs use libraries to build their own abstractions. 🎯 <b>Nanokernel:</b> even smaller than a microkernel; almost every service, even timers and interrupt handling, is handed to drivers.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="example">
+      <h2>6. Real-world example: saving a file in Notepad</h2>
+      <p class="sub">One Ctrl+S = user mode → kernel mode → user mode.</p>
+      <div data-scene="save-file"></div>
+      <div class="explain">
+        <p><b>Flow:</b> you press Ctrl+S (Notepad in user mode, bit 1) → Notepad makes a system call → CPU switches to kernel mode (bit 0) → kernel checks permission → disk driver writes the data → kernel sets bit back to 1 and returns "saved" → Notepad continues in user mode.</p>
+        <p><b>A real crash story (2024):</b> in July 2024, a faulty update to CrowdStrike's security software, which runs parts of its logic <b>inside the Windows kernel (kernel mode)</b>, made Windows PCs crash. Microsoft said <b>8.5 million Windows devices</b> were affected. The same bug in a normal user-mode app would have crashed only that app.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="relevance">
+      <h2>7. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li>When your Java/Python code <b>opens a file, allocates memory or sends network data</b>, it switches from user mode to kernel mode through a system call. Too many such calls make a program slow.</li>
+        <li><b>"Segmentation fault"</b> (Linux) or <b>"Access violation"</b> (Windows) = your program touched memory that is not its own. The kernel stopped <b>only your program</b>, thanks to user mode.</li>
+        <li>On Linux servers you work in a <b>shell</b> (bash) every day: commands, scripts, deployments.</li>
+        <li><b>Android apps</b> run in user mode on top of the <b>Linux kernel</b> (monolithic).</li>
+        <li>Antivirus, security tools and graphics drivers often run in <b>kernel mode</b>, which is why one bad driver update can crash a whole machine.</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="differences">
+      <h2>8. Important differences</h2>
+      <h3>8.1 Kernel vs Shell <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Kernel</th><th>Shell</th></tr>
+        <tr><td><b>Core</b> of the OS</td><td><b>Outer layer</b>: interface between user and OS</td></tr>
+        <tr><td>Directly controls hardware</td><td>Never touches hardware; asks the kernel</td></tr>
+        <tr><td>Runs in <b>kernel mode</b></td><td>Runs in <b>user mode</b> (a normal program)</td></tr>
+        <tr><td>Loaded at boot, always in RAM</td><td>Started when you open a terminal or log in</td></tr>
+        <tr><td>Linux kernel, Windows NT kernel</td><td>bash, zsh, PowerShell, cmd.exe; Windows desktop / File Explorer (GUI)</td></tr>
+      </table>
+      <h3>8.2 OS vs Kernel <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Operating system</th><th>Kernel</th></tr>
+        <tr><td>The <b>complete package</b>: kernel + shell + utilities + UI</td><td>Only the <b>core</b> part</td></tr>
+        <tr><td>Gives users a way to use the computer</td><td>Gives hardware control and services to programs</td></tr>
+        <tr><td>Ubuntu, Android, Windows 11</td><td>Linux kernel (inside Ubuntu and Android), Windows NT kernel</td></tr>
+      </table>
+      <h3>8.3 User mode vs Kernel mode <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>User mode</th><th>Kernel mode</th></tr>
+        <tr><td>Mode bit <b>1</b></td><td>Mode bit <b>0</b></td></tr>
+        <tr><td>Apps and shell run here</td><td>Kernel and most drivers run here</td></tr>
+        <tr><td><b>Cannot</b> run privileged instructions</td><td><b>Can</b> run every instruction</td></tr>
+        <tr><td>Own private memory only</td><td>Can access all memory and hardware</td></tr>
+        <tr><td>Crash → only that app stops</td><td>Crash → whole system can stop</td></tr>
+      </table>
+      <h3>8.4 Monolithic vs Microkernel <span class="pill must">🔴 Most asked</span></h3>
+      <table>
+        <tr><th>Point</th><th>Monolithic kernel</th><th>Microkernel</th></tr>
+        <tr><td>Inside the kernel</td><td><b>Everything</b>: scheduling, memory, file system, drivers, networking</td><td><b>Minimum</b>: basic scheduling, memory, IPC</td></tr>
+        <tr><td>Where drivers run</td><td>Kernel mode</td><td>User mode (separate processes)</td></tr>
+        <tr><td>Speed</td><td><b>Faster</b> (direct function calls)</td><td><b>Slower</b> (messages + mode switches)</td></tr>
+        <tr><td>Reliability</td><td>One driver bug can crash the whole OS</td><td>A driver crash does not crash the kernel</td></tr>
+        <tr><td>Kernel size</td><td>Large</td><td>Small</td></tr>
+        <tr><td>Adding features</td><td>Harder (change the big kernel)</td><td>Easier (add a user-mode server)</td></tr>
+        <tr><td>Examples</td><td><b>Linux</b>, Unix</td><td><b>MINIX 3</b>, <b>QNX</b></td></tr>
+      </table>
+      <p>Hybrid (middle path): <b>Windows NT</b>, <b>macOS (XNU)</b>.</p>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="interview">
+      <h2>9. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"The kernel is the core of the operating system. It is loaded into memory at boot and stays there, and it directly manages the CPU, memory, devices and files. Applications run in user mode with limited rights and ask the kernel for services through system calls; the kernel runs in kernel mode with full access to the hardware."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"The kernel is the heart of the OS. It handles process scheduling, memory management, device drivers and file systems, and it always stays in RAM. The shell is the user's interface to the OS, like bash or PowerShell, or a graphical shell like the Windows desktop. It takes my command and asks the kernel to do it. To protect the system, the CPU has two modes, marked by a mode bit. Apps run in user mode and cannot run privileged instructions like direct I/O. The kernel runs in kernel mode with full access. An app switches to kernel mode only through a system call, an interrupt or an error. So if an app crashes, only that app dies, but a bug in kernel mode can crash the whole OS. Kernels can be monolithic, like Linux, where everything runs in kernel mode and it is fast, or microkernels, like QNX, where drivers run in user mode, which is safer but slower. Windows uses a hybrid kernel."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is the purpose of a kernel in an OS?</summary>It is the core of the OS: it manages processes (CPU scheduling), memory, devices and files, and connects software to hardware. Apps use it through system calls.</details>
+      <details class="qa"><summary>Q2. What is a shell?</summary>The interface between the user and the OS. It takes commands (typed or clicked) and asks the kernel to carry them out. CLI shells: bash, PowerShell. GUI shell: Windows desktop / File Explorer.</details>
+      <details class="qa"><summary>Q3. User mode vs kernel mode?</summary>User mode: limited rights, for apps, mode bit 1, cannot run privileged instructions, a crash affects only that app. Kernel mode: full rights, for the kernel, mode bit 0, a crash can bring down the OS.</details>
+      <details class="qa"><summary>Q4. Why do we need dual mode?</summary>Protection: it stops apps from directly controlling hardware, touching other apps' or the kernel's memory, or keeping the CPU forever.</details>
+      <details class="qa"><summary>Q5. What is a privileged instruction? Give examples.</summary>An instruction that can run only in kernel mode: I/O instructions, turning interrupts on/off, setting the timer, changing memory-protection settings.</details>
+      <details class="qa"><summary>Q6. Monolithic kernel vs microkernel?</summary>Monolithic: all services (drivers, file system, networking) inside the kernel in kernel mode; fast, but one bug can crash everything (Linux). Microkernel: only the minimum (scheduling, memory, IPC) in the kernel; other services in user mode; safer, slower (MINIX 3, QNX).</details>
+      <details class="qa"><summary>Q7. OS vs kernel?</summary>The kernel is the core part; the OS is the kernel plus shell, utilities and user interface.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Is the shell part of the kernel?</summary>No. It is a separate user-mode program that uses the kernel.</details>
+      <details class="qa"><summary>Which kernel does Linux use? Windows?</summary>Linux: monolithic (modular). Windows: hybrid (Windows NT kernel).</details>
+      <details class="qa"><summary>How does an app move from user mode to kernel mode?</summary>Through a system call (also by an interrupt, or an error/exception).</details>
+      <details class="qa"><summary>What happens if an app runs a privileged instruction?</summary>The CPU traps to the kernel, which usually ends the app with an error.</details>
+      <details class="qa"><summary>Why is a microkernel slower?</summary>Services in user mode talk by messages through the kernel, which needs extra mode switches and copying.</details>
+      <details class="qa"><summary>Is the terminal the same as the shell?</summary>No. The terminal is the window; the shell is the program that understands the commands.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Saying "shell = kernel" or "the shell controls the hardware". The shell only <b>asks</b> the kernel.</li>
+          <li>Mixing up the mode bit: <b>0 = kernel, 1 = user</b> (textbook convention).</li>
+          <li>Saying "Linux is a microkernel". Linux is <b>monolithic</b> (modular).</li>
+          <li>Saying "a microkernel is faster". It is <b>more reliable</b> but usually <b>slower</b>.</li>
+          <li>Saying "all drivers always run in kernel mode". Most do on Windows/Linux, but some run in user mode, and in a microkernel drivers run in user mode.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="gate">
+      <h2>10. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Which instructions must be privileged?</b> Classic answers: accessing I/O devices, turning off interrupts, setting the timer, changing memory-management settings, directly changing the mode bit. <b>Reading the clock</b> is usually <b>not</b> privileged.</li>
+        <li><b>Is "issue a trap instruction" privileged?</b> It must be usable in <b>user mode</b>, otherwise apps could never make a system call. (A few student answer sheets online mark it privileged; the reasoning in OSTEP and university course notes says it is not. If an exam's answer key differs, follow the key.)</li>
+        <li><b>Mode bit:</b> set to 0 by hardware on a system call, interrupt or trap; set back to 1 before returning to the user program.</li>
+        <li><b>Trap</b> = a software-generated interrupt, caused by an error or by a system call request.</li>
+        <li>Kernel types also appear as "OS structures" in GATE books: simple, monolithic, layered, microkernel, modular.</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block links-list" id="watch">
+      <h2>11. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=5S-tTDeFZfY" target="_blank" rel="noopener">Techquickie: What is a Kernel?</a></td><td>Short, simple explainer of what a kernel is (YouTube; title and channel confirmed).</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=XXPBl20J22w" target="_blank" rel="noopener">Neso Academy: Structures of Operating System</a></td><td>Lecture with diagrams of OS structures: simple, monolithic, layered, microkernel, modular (YouTube; title and channel confirmed).</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=user+mode+vs+kernel+mode+operating+system" target="_blank" rel="noopener">YouTube search: user mode vs kernel mode</a></td><td>This is a <b>search link</b>, not one specific video. Pick a short one with diagrams.</td></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode" target="_blank" rel="noopener">Microsoft Learn: User mode and kernel mode</a></td><td>Short official page with a diagram: apps in user mode, drivers in kernel mode, and why a kernel-mode crash brings down the OS.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/dual-mode-operations-os/" target="_blank" rel="noopener">GeeksforGeeks: Dual mode operations in OS</a></td><td>Text + diagram of the mode bit and switching between user and kernel mode.</td></tr>
+        <tr><td><a href="https://en.wikipedia.org/wiki/Kernel_(operating_system)" target="_blank" rel="noopener">Wikipedia: Kernel (operating system)</a></td><td>Diagrams comparing monolithic, microkernel and hybrid structures. Optional; more detail than needed.</td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="revision">
+      <h2>12. Quick revision</h2>
+      <ol>
+        <li><b>Kernel</b> = core of the OS, always in RAM, directly manages CPU, memory, devices, files.</li>
+        <li><b>Shell</b> = user's interface to the OS (CLI: bash, PowerShell; GUI: Windows desktop). It runs in user mode and asks the kernel.</li>
+        <li><b>Dual mode:</b> user mode (bit <b>1</b>, limited) vs kernel mode (bit <b>0</b>, full). <b>Privileged instructions</b> run only in kernel mode.</li>
+        <li>User → kernel only through a <b>system call</b>, an <b>interrupt</b> or an <b>error</b>. User-mode crash = one app; kernel-mode crash = whole OS.</li>
+        <li><b>Monolithic</b> (Linux): all in kernel, fast, less safe. <b>Microkernel</b> (MINIX 3, QNX): minimum in kernel, safer, slower. <b>Hybrid</b>: Windows NT, macOS.</li>
+      </ol>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="practice">
+      <h2>13. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 62 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a kernel? Name 3 things it manages.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The kernel is the <b>core of the operating system</b>. It is loaded into RAM at boot, stays there until shutdown, and directly controls the hardware. It manages <b>processes</b> (who gets the CPU), <b>memory</b> (RAM for each program), <b>devices</b> (through drivers) and <b>files</b> on the disk. Apps use it through system calls.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does the CPU have two modes? What could go wrong if every app ran in kernel mode?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">For <b>protection</b>. In kernel mode code has full power. If every app ran there, a buggy app could erase the disk or overwrite the kernel, a virus could read other apps' memory (passwords), and one app could turn off the timer and keep the CPU forever. With two modes, apps stay in user mode and must ask the kernel through system calls.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You type <code>mkdir projects</code> in a Linux terminal. What does the shell do, and what does the kernel do? In which mode does each run?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The <b>shell</b> (e.g. bash) reads and understands the command, then asks the kernel through a system call to create a folder. It runs in <b>user mode</b>. The <b>kernel</b> creates the folder on the disk (using the file system and disk driver) and returns the result. It runs in <b>kernel mode</b>. Then the shell shows the prompt again.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give 3 differences between a monolithic kernel and a microkernel, with one example each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Any 3: (1) Monolithic has all services (drivers, file system, networking) inside the kernel; microkernel keeps only scheduling, memory and IPC inside. (2) Monolithic drivers run in kernel mode; microkernel drivers run in user mode. (3) Monolithic is faster (direct calls); microkernel is slower (messages + mode switches). (4) In monolithic, one driver bug can crash the OS; in a microkernel, a driver crash does not crash the kernel. Examples: <b>Linux</b> (monolithic), <b>QNX</b> or <b>MINIX 3</b> (microkernel).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Thinking)</b> A game crashes but Chrome and Spotify keep running. Another day, a bad graphics driver update gives a blue screen and the whole laptop restarts. Why the difference?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The game runs in <b>user mode</b> with its own private memory, so its crash cannot damage other apps or the kernel; the kernel just closes it. The graphics driver runs in <b>kernel mode</b>, where all code shares one memory area with the kernel, so its bug can corrupt the kernel and crash the whole OS (blue screen).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> In the textbook convention, when the mode bit is 0, the CPU is in:
+        <div class="opts"><button data-k="a">(a) User mode</button><button data-k="b">(b) Kernel mode</button><button data-k="c">(c) Safe mode</button><button data-k="d">(d) Sleep mode</button></div>
+        <div class="feedback explain">Answer: <b>(b) Kernel mode</b>. 0 = kernel, 1 = user.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which of these instructions should be privileged (allowed only in kernel mode)?
+        <div class="opts"><button data-k="a">(a) Adding two numbers</button><button data-k="b">(b) Reading the time of day</button><button data-k="c">(c) Turning off interrupts</button><button data-k="d">(d) Calling a function in your own program</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. If an app could turn off interrupts, it could stop the OS from ever taking the CPU back. The others are safe in user mode.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> Which operating system kernel is an example of a monolithic kernel?
+        <div class="opts"><button data-k="a">(a) Linux</button><button data-k="b">(b) QNX</button><button data-k="c">(c) MINIX 3</button><button data-k="d">(d) None of these</button></div>
+        <div class="feedback explain">Answer: <b>(a) Linux</b>. QNX and MINIX 3 are microkernels.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../02-types-of-operating-systems/">← Lesson 2: Types of Operating Systems</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../04-system-calls/"><b>Lesson 4: System Calls →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+/* Lesson 4 question bank.
+ * type: 'w' = write your answer, 'mcq' = multiple choice, 'tf' = true/false
+ * tag:  'verified' = found on an opened fresher interview question page (src = where)
+ *       'core'   = core basic definition/concept (standard, not tied to one source)
+ *       'mcq'    = MCQ practice in standard textbook pattern
+ *       'new'    = new practice question (relevant, written for this lesson)
+ *       'gate'   = mainly GATE / Govt exams
+ * scene: anchor of the section on the lesson page that explains it
+ */
+const SRC_UNSTOP = 'Unstop: "Top 50 Operating System Interview Questions And Answers"';
+const SRC_GFG = 'GeeksforGeeks: "Operating Systems Interview Questions"';
+const QBANK = {
+  lesson: 'Lesson 4: System Calls',
+  lessonUrl: 'index.html',
+  sections: [
+    { title: 'A. Definitions: say these in 1–2 lines', note: 'The most basic questions. Know each one in 1–2 lines.', qs: [
+      { type: 'w', tag: 'core', scene: 'what', q: 'What is a system call?',
+        a: 'A system call is a program\'s request to the kernel for a service it is not allowed to do itself, such as reading a file, creating a process or using a device. It switches the CPU from user mode to kernel mode and back.' },
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Advanced, Q8)', scene: 'what', q: 'What is the role of system calls in an operating system?',
+        a: 'System calls are the interface between user programs and the OS. They let programs request services such as file operations, memory allocation and process management, while the kernel keeps control and checks every request (protection).' },
+      { type: 'w', tag: 'verified', src: SRC_GFG + ' (Q53)', scene: 'how', q: 'What are Trap and Trapdoor?',
+        a: 'A trap is a software-generated interrupt, caused by an error/exception or by a system call; it hands control from the running program to the OS (kernel mode). A trapdoor (backdoor) is a hidden, undocumented entry point in a program that bypasses normal security checks; it is a security risk. Only the trap is part of this lesson.' },
+      { type: 'w', tag: 'core', scene: 'how', q: 'What is a trap (software interrupt) in the context of system calls?',
+        a: 'A special CPU instruction that stops the program, switches the CPU to kernel mode and jumps to a fixed entry point in the kernel. Libraries use it to make system calls.' },
+      { type: 'w', tag: 'core', scene: 'how', q: 'What is a register, and why is it used in a system call?',
+        a: 'A register is a tiny, very fast storage box inside the CPU. The library puts the system call number and its arguments in registers so the kernel can read them after the trap.' },
+      { type: 'w', tag: 'core', scene: 'how', q: 'What is the system call table?',
+        a: 'A table inside the kernel that maps each system call number to the kernel code that handles it. After the trap, the kernel uses the number to look up the right function.' },
+      { type: 'w', tag: 'core', scene: 'api', q: 'What is an API? Give two examples.',
+        a: 'An Application Programming Interface is a set of ready-made functions a program can call. Examples: the C standard library (printf, fopen), the Windows API, Python\'s built-in functions.' },
+      { type: 'w', tag: 'core', scene: 'example', q: 'What is a file descriptor?',
+        a: 'A small number the kernel returns when a file is opened. The program uses it like a token in later read, write and close system calls to say which open file it means.' },
+      { type: 'w', tag: 'core', scene: 'types', q: 'What does the fork system call do (one line)?',
+        a: 'fork creates a new process that is a copy of the calling process (parent and child). Details in Lesson 11.' },
+      { type: 'w', tag: 'core', scene: 'types', q: 'What does the exec system call do?',
+        a: 'exec replaces the program running in the current process with a new program (the process stays, its code and data are replaced). Often used right after fork.' },
+    ]},
+
+    { title: 'B. Concepts: the "why" questions', note: 'These check whether you really understand, not just memorised.', qs: [
+      { type: 'w', tag: 'core', scene: 'why', q: 'Why do we need system calls?',
+        a: 'User programs run in user mode and cannot touch hardware or other programs\' memory. System calls give them a controlled way to get kernel services: the kernel checks each request (protection) and handles the hardware for every app (convenience).' },
+      { type: 'w', tag: 'core', scene: 'why', q: 'Why can\'t a user program access hardware directly?',
+        a: 'Because it runs in user mode, where the CPU blocks hardware access and privileged instructions. This stops buggy or harmful programs from damaging the system or other programs. Only the kernel, in kernel mode, can access hardware.' },
+      { type: 'w', tag: 'core', scene: 'how', q: 'Explain step by step how a system call works.',
+        a: '1) Program calls a library function. 2) Library puts the system call number and arguments in registers. 3) Library executes a trap; CPU switches to kernel mode. 4) Kernel looks up the number in the system call table. 5) Kernel checks the request and does the work. 6) Kernel returns the result and switches back to user mode; the program continues.' },
+      { type: 'w', tag: 'new', scene: 'how', q: 'Why is a system call slower than a normal function call?',
+        a: 'It needs two mode switches (user to kernel and back), the program\'s state must be saved and restored, and the kernel checks the request. A normal function call just jumps to other code in user mode.' },
+      { type: 'w', tag: 'new', scene: 'how', q: 'Why does the kernel check every system call before doing the work?',
+        a: 'To keep the system safe: the request must be valid (correct arguments, real file) and allowed (the user has permission). Otherwise any program could read others\' data or damage files.' },
+      { type: 'w', tag: 'new', scene: 'api', q: 'Why do programmers use library functions instead of making system calls directly?',
+        a: 'Library functions are easier (no registers, numbers or traps) and portable: the same code works on Linux, Windows and macOS because the library makes the correct system call for each OS.' },
+      { type: 'w', tag: 'new', scene: 'how', q: 'Why does printf usually collect text in a buffer instead of making a system call for every character?',
+        a: 'Because each system call is costly (mode switches and checks). Collecting text and writing it in bigger pieces means fewer system calls and faster programs.' },
+      { type: 'w', tag: 'new', scene: 'how', q: 'Does every system call cause a context switch? Explain.',
+        a: 'No. Every system call causes a mode switch (user to kernel and back) for the same process. A context switch (moving the CPU to a different process) happens only if the process has to wait, for example for the disk.' },
+      { type: 'w', tag: 'new', scene: 'why', q: 'What two benefits do system calls give the operating system and the programmer?',
+        a: 'Protection (every request goes through one checked gate in the kernel) and convenience (programs use a small, fixed set of requests like open, read and write instead of hardware details).' },
+    ]},
+
+    { title: 'C. Real-world scenarios', note: 'Interviewers like to see you connect theory to code you write daily.', qs: [
+      { type: 'w', tag: 'new', scene: 'example', q: 'A Python script opens notes.txt, reads it and prints it. Which system calls does it make, in order?',
+        a: 'open → read → close (when the with block ends) → write (for print). Python also makes a few extra helper calls; strace on Linux shows all of them.' },
+      { type: 'w', tag: 'new', scene: 'api', q: 'You write printf("Hello") in C. What happens until the text appears on the screen?',
+        a: 'printf (a C library function, user mode) formats the text and usually buffers it. When the buffer is flushed, the library makes the write system call: trap → kernel mode → kernel sends the bytes to the terminal → back to user mode.' },
+      { type: 'w', tag: 'new', scene: 'why', q: 'Your program gets "Permission denied" when opening /etc/shadow on Linux. What happened, in system call terms?',
+        a: 'The program made the open system call. The kernel checked the file\'s permissions, found the user is not allowed to read it, and refused the call with an error (in C: return value -1 and errno set to a "permission denied" code).' },
+      { type: 'w', tag: 'new', scene: 'example', q: 'A Java program reads a 1 GB file one byte at a time and is very slow. Why, and how do you fix it?',
+        a: 'Reading byte by byte without buffering can mean a huge number of read system calls, each with mode-switch overhead. Use a buffered reader (e.g. BufferedReader / BufferedInputStream) so the data is read in big chunks with far fewer system calls.' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'You type ls in a Linux terminal. Which kinds of system calls are involved (at a high level)?',
+        a: 'The shell uses process control calls to start ls (fork and exec) and waits for it (wait). ls uses file/directory calls to read the folder, and write to print the names. When ls ends it calls exit.' },
+      { type: 'w', tag: 'new', scene: 'example', q: 'A program on a Linux server seems stuck. Which tool can show what system call it is waiting on?',
+        a: 'strace: it lists every system call a program makes (for example, it may show the program waiting in a read on a network socket or a file).' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'On Windows, which API function would you use to start a new program? What is the Unix equivalent?',
+        a: 'CreateProcess. On Unix the usual way is fork (make a copy of the process) followed by exec (load the new program).' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'Two programs need to send data to each other on the same machine. Which type of system call do they use? Give examples.',
+        a: 'Communication system calls: pipe (one-way channel), shared memory (shmget, mmap), or sockets for network connections.' },
+      { type: 'w', tag: 'new', scene: 'relevance', q: 'Your program crashes with "Too many open files". What does this tell you?',
+        a: 'Each successful open system call uses a file descriptor, and the OS limits how many one process can hold. The program is opening files (or sockets) and not closing them, so new open calls are refused.' },
+    ]},
+
+    { title: 'D. Differences', note: 'Comparison questions are very common. Answer in 2–3 points.', qs: [
+      { type: 'w', tag: 'core', scene: 'differences', q: 'System call vs normal function call?',
+        a: 'A function call jumps to code in the same program, stays in user mode and is fast. A system call uses a trap to enter the kernel, switches user → kernel → user mode, is slower, and can do protected work (hardware, other processes).' },
+      { type: 'w', tag: 'core', scene: 'api', q: 'API (library function) vs system call?',
+        a: 'An API function is what the programmer calls (printf, Python open()); it runs in user mode and is portable. The system call is what the library uses to enter the kernel (write, open); it is OS-specific and its kernel part runs in kernel mode.' },
+      { type: 'w', tag: 'new', scene: 'how', q: 'Mode switch vs context switch?',
+        a: 'A mode switch changes the CPU between user mode and kernel mode for the same process (happens on every system call). A context switch saves one process and runs a different process (happens when a process waits or its time slice ends).' },
+      { type: 'w', tag: 'gate', scene: 'gate', q: 'Software interrupt (trap) vs hardware interrupt?',
+        a: 'A trap is caused on purpose by the running program (a system call) or by an error in it. A hardware interrupt comes from a device such as the keyboard, disk or timer, at any time.' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'fork vs exec?',
+        a: 'fork creates a new process (a copy of the caller). exec does not create a process; it replaces the current process\'s program with a new one. Together: fork then exec = start a new program.' },
+      { type: 'w', tag: 'new', scene: 'api', q: 'printf vs write?',
+        a: 'printf is a C library function that formats text and buffers it (user mode). write is the system call that actually asks the kernel to output bytes. printf uses write internally.' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'Unix fork + exec vs Windows CreateProcess?',
+        a: 'Unix uses two calls: fork (copy the process) then exec (load the new program). Windows uses one API function, CreateProcess, which creates a new process running the new program; Windows has no direct fork equivalent.' },
+    ]},
+
+    { title: 'E. Interviewer follow-ups', note: 'Short questions that come right after "What is a system call?".', qs: [
+      { type: 'w', tag: 'core', scene: 'types', q: 'Name the five types of system calls.',
+        a: 'Process control, file management, device management, information maintenance, communication. (Some books add protection as a sixth.)' },
+      { type: 'w', tag: 'core', scene: 'api', q: 'Is printf a system call?',
+        a: 'No. It is a C library function that uses the write system call internally.' },
+      { type: 'w', tag: 'core', scene: 'types', q: 'Which system call creates a new process in Unix/Linux?',
+        a: 'fork.' },
+      { type: 'w', tag: 'new', scene: 'relevance', q: 'What happens when a system call fails?',
+        a: 'The kernel returns an error instead of doing the work. In C, the call usually returns -1 and sets errno to the error code (e.g. permission denied, no such file).' },
+      { type: 'w', tag: 'new', scene: 'how', q: 'Which mode does the kernel code of a system call run in?',
+        a: 'Kernel mode. The CPU switches back to user mode before the program continues.' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'Which type of system call is getpid? And pipe?',
+        a: 'getpid = information maintenance. pipe = communication.' },
+      { type: 'w', tag: 'new', scene: 'example', q: 'What does the open system call return on success?',
+        a: 'A file descriptor: a small number used to refer to the open file in later read, write and close calls.' },
+      { type: 'w', tag: 'new', scene: 'api', q: 'Can one library function make more than one system call?',
+        a: 'Yes. A library function can make zero (strlen), one, or many system calls; Python\'s open, for example, makes a few helper calls besides open.' },
+    ]},
+
+    { title: 'F. MCQs (placement test / IBPS SO style)', note: 'Click an option. The correct answer is shown after you choose.', qs: [
+      { type: 'mcq', tag: 'mcq', scene: 'what', q: 'A system call is used by a program to:', opts: ['Call another function in the same program', 'Request a service from the operating system kernel', 'Compile source code', 'Connect two computers'], ans: 1, a: 'A system call is a request to the kernel for a service.' },
+      { type: 'mcq', tag: 'mcq', scene: 'how', q: 'During a system call, the CPU switches from:', opts: ['Kernel mode to user mode', 'User mode to kernel mode', 'Real mode to virtual mode', 'It does not switch'], ans: 1, a: 'The trap switches user → kernel mode (and it switches back on return).' },
+      { type: 'mcq', tag: 'mcq', scene: 'types', q: 'Which system call is used to create a new process in Unix?', opts: ['exec()', 'fork()', 'open()', 'pipe()'], ans: 1, a: 'fork() creates a new process; exec() replaces the program.' },
+      { type: 'mcq', tag: 'mcq', scene: 'types', q: 'getpid() belongs to which category of system calls?', opts: ['Process control', 'File management', 'Information maintenance', 'Communication'], ans: 2, a: 'It only returns information (the process ID).' },
+      { type: 'mcq', tag: 'mcq', scene: 'types', q: 'pipe() is an example of which type of system call?', opts: ['Device management', 'Communication', 'File management', 'Information maintenance'], ans: 1, a: 'A pipe lets processes communicate.' },
+      { type: 'mcq', tag: 'mcq', scene: 'api', q: 'Which of these is a C library function and NOT a system call?', opts: ['write', 'fork', 'printf', 'read'], ans: 2, a: 'printf is a library function that uses write.' },
+      { type: 'mcq', tag: 'mcq', scene: 'types', q: 'The Windows API function equivalent to Unix fork() + exec() is:', opts: ['CreateFile()', 'CreateProcess()', 'ExitProcess()', 'CreatePipe()'], ans: 1, a: 'CreateProcess starts a new process running a new program.' },
+      { type: 'mcq', tag: 'mcq', scene: 'differences', q: 'Compared with a normal function call, a system call is generally:', opts: ['Faster, because the kernel is optimised', 'Slower, because of the mode switch and checks', 'Exactly the same speed', 'Only used in Windows'], ans: 1, a: 'Mode switches and checks make it slower.' },
+      { type: 'mcq', tag: 'gate', scene: 'gate', q: 'A system call is implemented using a:', opts: ['Hardware interrupt from a device', 'Software interrupt (trap)', 'Page fault only', 'DMA transfer'], ans: 1, a: 'The program executes a trap (software interrupt) on purpose.' },
+      { type: 'mcq', tag: 'gate', scene: 'gate', q: 'Which is NOT a standard method of passing parameters to a system call?', opts: ['In registers', 'In a block in memory, with its address in a register', 'On the stack', 'By sending an email to the kernel'], ans: 3, a: 'The three textbook methods are registers, a memory block (address in a register), and the stack.' },
+    ]},
+
+    { title: 'G. True or False: common misconceptions', note: 'These catch the most common mistakes freshers make.', qs: [
+      { type: 'tf', tag: 'new', scene: 'api', q: 'printf is a system call.', ans: false, a: 'False. It is a C library function that uses the write system call.' },
+      { type: 'tf', tag: 'new', scene: 'differences', q: 'A system call is exactly the same as a normal function call.', ans: false, a: 'False. It traps into the kernel and switches mode.' },
+      { type: 'tf', tag: 'new', scene: 'why', q: 'User programs can access hardware directly in user mode.', ans: false, a: 'False. Hardware access is blocked in user mode; they must use system calls.' },
+      { type: 'tf', tag: 'new', scene: 'how', q: 'Every system call causes a context switch.', ans: false, a: 'False. Every system call causes a mode switch; a context switch happens only if the process must wait.' },
+      { type: 'tf', tag: 'new', scene: 'types', q: 'Windows has a system call named fork, exactly like Unix.', ans: false, a: 'False. Windows uses CreateProcess; it has no direct fork equivalent.' },
+      { type: 'tf', tag: 'new', scene: 'api', q: 'One library function can make several system calls.', ans: true, a: 'True. It can make zero, one or many.' },
+      { type: 'tf', tag: 'new', scene: 'how', q: 'The kernel part of a system call runs in kernel mode.', ans: true, a: 'True. The CPU returns to user mode before the program continues.' },
+    ]},
+  ],
+};

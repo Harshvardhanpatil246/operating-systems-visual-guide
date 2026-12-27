@@ -1,0 +1,141 @@
+/* Lesson 3 question bank.
+ * type: 'w' = write your answer, 'mcq' = multiple choice, 'tf' = true/false
+ * tag:  'verified' = found on an opened fresher interview question page (src = where)
+ *       'core'   = core basic definition/concept (standard, not tied to one source)
+ *       'mcq'    = MCQ practice in standard textbook pattern
+ *       'new'    = new practice question (relevant, written for this lesson)
+ *       'gate'   = mainly GATE / Govt exams
+ * scene: anchor of the section on the lesson page that explains it
+ */
+const SRC_UNSTOP = 'Unstop: "Top 50 Operating System Interview Questions And Answers"';
+const SRC_GFG = 'GeeksforGeeks: "Operating System Interview Questions"';
+const QBANK = {
+  lesson: 'Lesson 3: Kernel, Shell, User Mode vs Kernel Mode',
+  lessonUrl: 'index.html',
+  sections: [
+    { title: 'A. Definitions: say these in 1–2 lines', note: 'The most basic questions. Know each one in 1–2 lines.', qs: [
+      { type: 'w', tag: 'verified', src: SRC_GFG + ' (Q11)', scene: 'kernel', q: 'What is a kernel?',
+        a: 'The kernel is the core (heart) of the operating system. It is loaded into RAM at boot, stays there until shutdown, and directly controls the hardware: CPU, memory and devices. Apps and the rest of the OS use its services.' },
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Basic, Q11)', scene: 'kernel', q: 'What is the purpose of a kernel in an OS?',
+        a: 'It connects software to hardware and manages the key resources: process management (CPU scheduling), memory management, device management (through drivers) and the file system. Apps get these services through system calls.' },
+      { type: 'w', tag: 'core', scene: 'shell', q: 'What is a shell?',
+        a: 'The user\'s interface to the OS. It takes commands (typed or clicked) and gets them done by asking the kernel. It is the outer layer around the kernel. Examples: bash, PowerShell (CLI); Windows desktop / File Explorer (GUI).' },
+      { type: 'w', tag: 'core', scene: 'shell', q: 'What is a CLI shell and what is a GUI shell? Give examples.',
+        a: 'CLI shell: you type text commands (bash, zsh, Command Prompt, PowerShell). GUI shell: you click icons, windows and menus (Windows shell: desktop, taskbar, Start menu, File Explorer; GNOME Shell on Linux).' },
+      { type: 'w', tag: 'core', scene: 'modes', q: 'What is user mode?',
+        a: 'A restricted CPU mode in which apps (and the shell) run. Code can use only its own memory and cannot run privileged instructions. Mode bit = 1 in the textbook convention.' },
+      { type: 'w', tag: 'core', scene: 'modes', q: 'What is kernel mode?',
+        a: 'The fully privileged CPU mode in which the kernel (and most drivers) run. Code can run any instruction and access all memory and hardware. Also called supervisor, system or privileged mode. Mode bit = 0.' },
+      { type: 'w', tag: 'core', scene: 'modes', q: 'What is the mode bit?',
+        a: 'A bit in the CPU that shows the current mode: 0 = kernel mode, 1 = user mode (textbook convention). Hardware sets it to 0 on a system call, interrupt or trap; the kernel sets it back to 1 before returning to the app.' },
+      { type: 'w', tag: 'core', scene: 'modes', q: 'What is a privileged instruction? Give 3 examples.',
+        a: 'An instruction that can run only in kernel mode. Examples: directly accessing I/O devices, turning interrupts on/off, setting the timer, changing memory-protection settings, directly changing the mode bit.' },
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Advanced, Q11)', scene: 'types', q: 'What is a monolithic kernel?',
+        a: 'A kernel in which all OS services (scheduling, memory management, file systems, device drivers, networking) are part of one big kernel running in kernel mode. Fast because parts call each other directly, but one bug can crash the whole OS. Examples: Linux, traditional Unix.' },
+      { type: 'w', tag: 'core', scene: 'types', q: 'What is a microkernel?',
+        a: 'A kernel that keeps only the bare minimum inside (basic scheduling, basic memory management, IPC). Drivers, file systems and networking run as separate processes in user mode. More reliable and secure, but slower. Examples: MINIX 3, QNX.' },
+      { type: 'w', tag: 'core', scene: 'types', q: 'What is a hybrid kernel? Give examples.',
+        a: 'A kernel designed like a microkernel but keeping more services in kernel mode for speed. Examples: the Windows NT kernel (Windows 10/11) and XNU (macOS, iOS). Some experts say it is really monolithic with a marketing name.' },
+    ]},
+
+    { title: 'B. Concepts: the "why" questions', note: 'These check whether you really understand, not just memorised.', qs: [
+      { type: 'w', tag: 'core', scene: 'modes', q: 'Why do we need dual-mode operation (user mode and kernel mode)?',
+        a: 'For protection. It stops apps from directly controlling hardware, reading or overwriting other apps\' or the kernel\'s memory, and keeping the CPU forever. Only the trusted kernel gets full power.' },
+      { type: 'w', tag: 'core', scene: 'kernel', q: 'Why must the kernel always stay in RAM?',
+        a: 'Every app needs its services all the time (CPU scheduling, memory, devices, interrupts, system calls). If it were not in RAM, nothing could manage the hardware or respond to apps and devices.' },
+      { type: 'w', tag: 'new', scene: 'shell', q: 'Why do we need a shell if the kernel already does all the work?',
+        a: 'The kernel has no user interface. The shell reads human commands (typed or clicked), turns them into requests to the kernel (system calls) and shows the results back to the user.' },
+      { type: 'w', tag: 'new', scene: 'modes', q: 'Why is "setting the timer" a privileged instruction?',
+        a: 'The OS uses the timer to take the CPU back from a program after its time slice. If an app could change the timer, it could keep the CPU forever and the OS could never run.' },
+      { type: 'w', tag: 'new', scene: 'modes', q: 'Why must the instruction that makes a system call (the trap) work in user mode?',
+        a: 'It is the only legal door from user mode to kernel mode. If it were privileged, apps could never ask the kernel for help. It is safe because it jumps straight into the kernel\'s own code.' },
+      { type: 'w', tag: 'new', scene: 'crash', q: 'Why does a crash in a kernel-mode driver crash the whole OS, while an app crash does not?',
+        a: 'Each user-mode app has its own private memory, so its crash cannot damage others. All kernel-mode code shares one memory area, so a bad driver can corrupt the kernel itself.' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'Why is a monolithic kernel faster than a microkernel?',
+        a: 'All its services are in one program in kernel mode, so they call each other directly. In a microkernel, services in user mode must send messages through the kernel, which needs extra mode switches and copying.' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'Why is a microkernel considered more reliable and secure?',
+        a: 'Less code runs in kernel mode. Drivers and file systems run as separate user-mode processes, so if one crashes, the kernel keeps running and the service can be restarted.' },
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Advanced, Q8)', scene: 'modes', q: 'What is the role of system calls in an operating system? (first look)',
+        a: 'A system call is how a user-mode program asks the kernel for a service, such as opening a file or getting memory. It is the door from user mode to kernel mode. Full lesson: Lesson 4.' },
+    ]},
+
+    { title: 'C. Real-world scenarios', note: 'Interviewers like to see you connect theory to things you use daily.', qs: [
+      { type: 'w', tag: 'new', scene: 'example', q: 'Explain, step by step, what happens in user mode and kernel mode when you press Ctrl+S in Notepad.',
+        a: 'Notepad (user mode, bit 1) makes a system call → CPU switches to kernel mode (bit 0) → kernel checks permission → disk driver writes the data → kernel sets the bit back to 1 and returns "saved" → Notepad continues in user mode.' },
+      { type: 'w', tag: 'new', scene: 'shell', q: 'You type "mkdir projects" in a Linux terminal. Who does what?',
+        a: 'The shell (bash) reads the command and asks the kernel via a system call to create a folder. The kernel creates it on the disk. The shell then shows the prompt again. Shell = user mode, kernel = kernel mode.' },
+      { type: 'w', tag: 'new', scene: 'crash', q: 'A game crashes, but Chrome and Spotify keep running. Which OS feature made this possible?',
+        a: 'User mode with private memory for each process: the game\'s crash cannot touch other apps or the kernel, so the kernel just closes the game.' },
+      { type: 'w', tag: 'new', scene: 'crash', q: 'After a graphics driver update, Windows shows a blue screen and restarts. Explain why.',
+        a: 'The graphics driver runs in kernel mode. Its bug corrupted kernel memory (all kernel-mode code shares one memory area), so the whole OS crashed. Windows shows this as a blue screen (stop error).' },
+      { type: 'w', tag: 'new', scene: 'example', q: 'In July 2024, a faulty CrowdStrike update crashed millions of Windows PCs. Why could one update cause so much damage?',
+        a: 'That security software runs parts of its logic inside the Windows kernel, in kernel mode (CrowdStrike says so itself). A crash in kernel mode crashes the whole OS, not just one app. Microsoft said 8.5 million Windows devices were affected.' },
+      { type: 'w', tag: 'new', scene: 'relevance', q: 'Your C program prints "Segmentation fault" and stops, but the rest of Linux keeps working. What happened?',
+        a: 'The program touched memory that is not its own. The CPU raised an error, the kernel stopped only that program, and nothing else was affected because the program was in user mode.' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'A car company wants an OS for its dashboard where a crashing driver must never stop the whole system. Which kernel design fits, and why?',
+        a: 'A microkernel (for example QNX), because drivers run in user mode as separate processes; if one crashes, the kernel keeps running and the driver can be restarted.' },
+      { type: 'w', tag: 'new', scene: 'shell', q: 'You open Windows Terminal and run PowerShell. Which one is the terminal and which one is the shell?',
+        a: 'Windows Terminal is the terminal (the window that shows text). PowerShell is the shell (the program that understands and runs your commands).' },
+    ]},
+
+    { title: 'D. Differences', note: 'Comparison questions are very common. Answer in 2–3 points.', qs: [
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Intermediate, Q13)', scene: 'types', q: 'What is the difference between a monolithic kernel and a microkernel?',
+        a: 'Monolithic: all services and drivers in one big kernel in kernel mode; fast; one bug can crash the OS (Linux). Microkernel: only scheduling, memory and IPC in the kernel; drivers and file systems in user mode; safer, easier to extend, slower (MINIX 3, QNX).' },
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Advanced, Q12)', scene: 'types', q: 'What is a microkernel, and how does it differ from a monolithic kernel?',
+        a: 'A microkernel keeps only essential functions (basic scheduling, memory, IPC) and runs other services as user-mode processes. Compared with a monolithic kernel it is more modular and stable (a service crash does not bring down the kernel) but has performance overhead from frequent user–kernel communication.' },
+      { type: 'w', tag: 'verified', src: SRC_GFG + ' (Q49)', scene: 'differences', q: 'What is the difference between an operating system and a kernel?',
+        a: 'The kernel is only the core part that controls hardware and gives services to programs. The OS is the complete package: kernel + shell + utilities + user interface. Example: Ubuntu is an OS; the Linux kernel is inside it.' },
+      { type: 'w', tag: 'core', scene: 'differences', q: 'Kernel vs shell.',
+        a: 'Kernel: core of the OS, controls hardware, runs in kernel mode, always in RAM. Shell: outer layer and user interface, never touches hardware, asks the kernel, runs in user mode as a normal program.' },
+      { type: 'w', tag: 'core', scene: 'differences', q: 'User mode vs kernel mode: give 4 differences.',
+        a: 'Mode bit 1 vs 0; apps/shell vs kernel/drivers; cannot vs can run privileged instructions; own memory only vs all memory and hardware; crash affects one app vs can crash the whole OS.' },
+      { type: 'w', tag: 'new', scene: 'shell', q: 'Terminal vs shell.',
+        a: 'Terminal: the window that shows text input and output. Shell: the program inside it that understands and runs commands (bash, PowerShell).' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'Monolithic vs hybrid kernel: one difference and one example of each.',
+        a: 'Monolithic: everything inside one kernel in kernel mode (Linux). Hybrid: microkernel-style structure but many services kept in kernel mode for speed (Windows NT, macOS XNU).' },
+    ]},
+
+    { title: 'E. Interviewer follow-ups', note: 'Short questions that come right after "What is a kernel?".', qs: [
+      { type: 'w', tag: 'verified', src: SRC_GFG + ' (Q47)', scene: 'types', q: 'Write about the monolithic kernel.',
+        a: 'All OS services (process and memory management, file systems, device drivers, networking) run inside the kernel in kernel mode, in one address space. Pros: fast, direct calls. Cons: large, a bug in one part can crash the whole system. Example: Linux (monolithic but modular, with loadable kernel modules).' },
+      { type: 'w', tag: 'new', scene: 'shell', q: 'Is the shell part of the kernel?',
+        a: 'No. The shell is a separate program that runs in user mode and uses the kernel through system calls.' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'Which type of kernel does Linux use? And Windows?',
+        a: 'Linux: monolithic (modular). Windows: hybrid (Windows NT kernel).' },
+      { type: 'w', tag: 'new', scene: 'modes', q: 'In which three ways can the CPU switch from user mode to kernel mode?',
+        a: 'A system call (app asks for a service), an interrupt (hardware needs attention), or an error/exception (illegal action such as divide by zero or a bad memory access).' },
+      { type: 'w', tag: 'new', scene: 'modes', q: 'What happens if a user program tries to run a privileged instruction?',
+        a: 'The CPU refuses and traps to the kernel. The kernel usually ends the program with an error. The system stays safe.' },
+      { type: 'w', tag: 'new', scene: 'types', q: 'Linux lets you load drivers while it runs. Does that make it a microkernel?',
+        a: 'No. Loadable kernel modules still run in kernel mode, inside the kernel\'s memory. Linux is monolithic but modular.' },
+      { type: 'w', tag: 'new', scene: 'crash', q: 'Do all device drivers run in kernel mode?',
+        a: 'No. Most drivers on Windows and Linux run in kernel mode, but some can run in user mode (Microsoft documents both kinds), and in a microkernel drivers run in user mode.' },
+    ]},
+
+    { title: 'F. MCQs (placement test / IBPS SO style)', note: 'Click an option. The correct answer is shown after you choose.', qs: [
+      { type: 'mcq', tag: 'mcq', scene: 'kernel', q: 'The core part of the OS that always stays in memory is the:', opts: ['Shell', 'Kernel', 'Compiler', 'File Explorer'], ans: 1, a: 'Kernel.' },
+      { type: 'mcq', tag: 'mcq', scene: 'shell', q: 'Which of these is a shell?', opts: ['Linux kernel', 'bash', 'Device driver', 'BIOS'], ans: 1, a: 'bash is a command-line shell.' },
+      { type: 'mcq', tag: 'mcq', scene: 'modes', q: 'In the textbook convention, mode bit = 1 means:', opts: ['Kernel mode', 'User mode', 'Boot mode', 'Interrupt mode'], ans: 1, a: '1 = user mode, 0 = kernel mode.' },
+      { type: 'mcq', tag: 'mcq', scene: 'modes', q: 'Which instruction should be privileged?', opts: ['Add two registers', 'Read the time of day', 'Set the value of the timer', 'Call a library function'], ans: 2, a: 'Setting the timer: otherwise an app could keep the CPU forever.' },
+      { type: 'mcq', tag: 'mcq', scene: 'modes', q: 'A user program requests a service from the kernel using a:', opts: ['Device driver', 'System call', 'Shell script', 'Compiler'], ans: 1, a: 'System call (Lesson 4).' },
+      { type: 'mcq', tag: 'mcq', scene: 'types', q: 'Linux uses which type of kernel?', opts: ['Microkernel', 'Monolithic', 'Exokernel', 'Nanokernel'], ans: 1, a: 'Monolithic (modular).' },
+      { type: 'mcq', tag: 'mcq', scene: 'types', q: 'Which is an example of a microkernel-based OS?', opts: ['Linux', 'QNX', 'Windows 11', 'Android'], ans: 1, a: 'QNX (also MINIX 3).' },
+      { type: 'mcq', tag: 'mcq', scene: 'types', q: 'The Windows NT kernel is usually classified as:', opts: ['Monolithic', 'Microkernel', 'Hybrid', 'Exokernel'], ans: 2, a: 'Hybrid.' },
+      { type: 'mcq', tag: 'mcq', scene: 'types', q: 'In a microkernel, device drivers usually run in:', opts: ['Kernel mode', 'User mode', 'BIOS', 'The shell'], ans: 1, a: 'User mode, as separate processes.' },
+      { type: 'mcq', tag: 'mcq', scene: 'types', q: 'Main disadvantage of a microkernel compared with a monolithic kernel:', opts: ['Less secure', 'Slower due to message passing', 'Larger kernel size', 'Cannot run drivers'], ans: 1, a: 'Message passing and extra mode switches make it slower.' },
+      { type: 'mcq', tag: 'gate', scene: 'gate', q: 'Which of the following can safely be executed in user mode?', opts: ['Turn off interrupts', 'Set the timer', 'Read the clock', 'Access an I/O device directly'], ans: 2, a: 'Reading the clock is not privileged; the others are.' },
+      { type: 'mcq', tag: 'gate', scene: 'gate', q: 'A trap is best described as:', opts: ['A hardware interrupt from the keyboard', 'A software-generated interrupt caused by an error or a system call', 'A type of shell', 'A memory chip'], ans: 1, a: 'Trap = software-generated interrupt (error or system call request).' },
+    ]},
+
+    { title: 'G. True or False: common misconceptions', note: 'These catch the most common mistakes freshers make.', qs: [
+      { type: 'tf', tag: 'new', scene: 'shell', q: 'The shell and the kernel are the same thing.', ans: false, a: 'False. The shell is the user interface (user mode); the kernel is the core (kernel mode).' },
+      { type: 'tf', tag: 'new', scene: 'shell', q: 'The shell runs in user mode.', ans: true, a: 'True. It is a normal program that asks the kernel through system calls.' },
+      { type: 'tf', tag: 'new', scene: 'types', q: 'Linux is a microkernel.', ans: false, a: 'False. Linux is monolithic (modular).' },
+      { type: 'tf', tag: 'new', scene: 'types', q: 'A microkernel is usually faster than a monolithic kernel.', ans: false, a: 'False. It is usually slower because of message passing, but more reliable.' },
+      { type: 'tf', tag: 'new', scene: 'modes', q: 'A user-mode program can turn off interrupts.', ans: false, a: 'False. That is a privileged instruction, allowed only in kernel mode.' },
+      { type: 'tf', tag: 'new', scene: 'crash', q: 'If one app crashes in user mode, the whole OS must restart.', ans: false, a: 'False. Only that app is closed; others keep running.' },
+      { type: 'tf', tag: 'new', scene: 'kernel', q: 'The kernel is loaded into RAM at boot and stays there until shutdown.', ans: true, a: 'True.' },
+      { type: 'tf', tag: 'new', scene: 'types', q: 'Android is built on a monolithic kernel.', ans: true, a: 'True. Android is built on the Linux kernel, which is monolithic.' },
+    ]},
+  ],
+};

@@ -29,8 +29,12 @@ Each lesson also has:
 | # | Lesson | Priority | Animated lesson | Question bank | Notes (GitHub) |
 |---|---|---|---|---|---|
 | 01 | Introduction to Operating Systems | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/01-introduction-to-operating-systems/) | [📋 60 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/01-introduction-to-operating-systems/questions.html) | [📁 Folder](lessons/01-introduction-to-operating-systems/) |
-| 02 | Types of Operating Systems | 🔴 Must learn | coming soon | | |
-| 03 | Kernel, Shell, User mode vs Kernel mode | 🔴 Must learn | coming soon | | |
+| 02 | Types of Operating Systems | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/02-types-of-operating-systems/) | [📋 64 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/02-types-of-operating-systems/questions.html) | [📁 Folder](lessons/02-types-of-operating-systems/) |
+| 03 | Kernel, Shell, User mode vs Kernel mode | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/03-kernel-shell-user-kernel-mode/) | [📋 62 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/03-kernel-shell-user-kernel-mode/questions.html) | [📁 Folder](lessons/03-kernel-shell-user-kernel-mode/) |
+| 04 | System Calls | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/04-system-calls/) | [📋 60 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/04-system-calls/questions.html) | [📁 Folder](lessons/04-system-calls/) |
+| 05 | Booting Process (BIOS / UEFI, Bootloader) | 🟡 Important | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/05-booting-process/) | [📋 60 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/05-booting-process/questions.html) | [📁 Folder](lessons/05-booting-process/) |
+| 06 | Interrupts, Buffering and Spooling | 🟡 Important | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/06-interrupts-buffering-spooling/) | [📋 60 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/06-interrupts-buffering-spooling/questions.html) | [📁 Folder](lessons/06-interrupts-buffering-spooling/) |
+| 07 | Program vs Process | 🔴 Must learn | coming soon | | |
 
 Full 38-topic roadmap, with exam analysis: **[ROADMAP.md](ROADMAP.md)**
 

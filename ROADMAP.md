@@ -47,11 +47,11 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | # | Topic | Priority | Status |
 |---|---|---|---|
 | 01 | Introduction to Operating Systems (what, why, functions) | 🔴 | ✅ Lesson ready |
-| 02 | Types of OS (batch, multiprogramming, multitasking, multiprocessing, real-time, distributed) | 🔴 | ⬜ |
-| 03 | Kernel, Shell, User mode vs Kernel mode, Monolithic vs Microkernel | 🔴 | ⬜ |
-| 04 | System Calls | 🔴 | ⬜ |
-| 05 | Booting process (BIOS/UEFI, bootloader) | 🟡 | ⬜ |
-| 06 | Interrupts, Buffering and Spooling | 🟡 | ⬜ |
+| 02 | Types of OS (batch, multiprogramming, multitasking, multiprocessing, real-time, distributed) | 🔴 | ✅ Lesson ready |
+| 03 | Kernel, Shell, User mode vs Kernel mode, Monolithic vs Microkernel | 🔴 | ✅ Lesson ready |
+| 04 | System Calls | 🔴 | ✅ Lesson ready |
+| 05 | Booting process (BIOS/UEFI, bootloader) | 🟡 | ✅ Lesson ready |
+| 06 | Interrupts, Buffering and Spooling | 🟡 | ✅ Lesson ready |
 
 ### Module 2: Processes & Threads
 | # | Topic | Priority | Status |

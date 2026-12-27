@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6: Interrupts, Buffering and Spooling | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 6</h4>
+    <a href="#what">1. What is an interrupt?</a>
+    <a href="#how">2. How it is handled</a>
+    <a href="#types">3. Types of interrupts</a>
+    <a href="#timer">4. Timer interrupt</a>
+    <a href="#buffering">5. Buffering</a>
+    <a href="#spooling">6. Spooling</a>
+    <a href="#example">7. Real-world example</a>
+    <a href="#relevance">8. Practical relevance</a>
+    <a href="#differences">9. Important differences</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (60)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 1 · Foundations</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 6: Interrupts, Buffering and Spooling</h1>
+      <p class="oneliner">In one line: an <b>interrupt</b> is a signal that makes the CPU pause and handle an event; <b>buffering</b> smooths speed differences with a small temporary memory area; <b>spooling</b> queues jobs for a slow device (like a printer) on the disk.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 60 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. What is an interrupt, and why do we need it? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Devices are slow and the CPU doesn't know when they will need it. Should the CPU keep asking, or should the device tell it?</p>
+      <div data-scene="polling-vs-interrupt"></div>
+      <div class="explain">
+        <h3>Words you need first</h3>
+        <table>
+          <tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+          <tr><td><b>I/O device</b></td><td>Puts data in or takes data out. Much slower than the CPU</td><td>Keyboard, disk, printer, network card</td></tr>
+          <tr><td><b>Event</b></td><td>Something that happens and needs attention</td><td>Key pressed, file finished loading</td></tr>
+          <tr><td><b>Register</b></td><td>A tiny, very fast storage box inside the CPU</td><td>Holds values the CPU is using now</td></tr>
+          <tr><td><b>Program counter (PC)</b></td><td>Register holding the address of the next instruction</td><td>"Next: instruction 44"</td></tr>
+          <tr><td><b>State</b></td><td>Program counter + register values at one moment. Save it to continue later</td><td>Like a bookmark</td></tr>
+        </table>
+        <p><b>Interrupt:</b> a <b>signal</b> to the CPU that says "stop for a moment, an event needs attention". The CPU pauses, runs a small piece of OS code called the <b>Interrupt Service Routine (ISR)</b> or <b>interrupt handler</b>, then <b>resumes</b> exactly where it stopped.</p>
+        <p><b>Polling</b> = the CPU keeps asking every device "do you need me?". Most answers are "no", so CPU time is wasted. <b>Interrupts</b> = the device tells the CPU only when needed. Like a phone that rings, instead of you checking it every minute.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="how">
+      <h2>2. How an interrupt is handled, step by step <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The answer to "How does the OS handle an interrupt?"</p>
+      <div data-scene="interrupt-steps"></div>
+      <div class="explain">
+        <table>
+          <tr><th>#</th><th>Step</th><th>What happens</th></tr>
+          <tr><td>1</td><td><b>Signal</b></td><td>The device raises an interrupt (keyboard: "a key was pressed")</td></tr>
+          <tr><td>2</td><td><b>Finish</b></td><td>The CPU finishes the current instruction (never stops half-way)</td></tr>
+          <tr><td>3</td><td><b>Save</b></td><td>The CPU saves the state: program counter + registers</td></tr>
+          <tr><td>4</td><td><b>Look up</b></td><td>It finds the right handler's address in the <b>interrupt vector table</b> (and switches to kernel mode)</td></tr>
+          <tr><td>5</td><td><b>Run ISR</b></td><td>The interrupt service routine handles the event (reads the key)</td></tr>
+          <tr><td>6</td><td><b>Restore &amp; resume</b></td><td>The saved state is put back and the program continues where it stopped</td></tr>
+        </table>
+        <p><b>Interrupt vector table</b> = a table in memory listing, for each type of interrupt, the address of its handler. Like a phone directory: "keyboard → this code, disk → that code".</p>
+        <p><b>Kernel mode</b> (Lesson 3) = the mode in which the OS's core code runs with full control of the hardware.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="types">
+      <h2>3. Types of interrupts <span class="pill must">🔴 Common question</span></h2>
+      <p class="sub">Group them by who caused the interrupt.</p>
+      <div data-scene="interrupt-types"></div>
+      <table>
+        <tr><th>Type</th><th>Caused by</th><th>Examples</th></tr>
+        <tr><td><b>Hardware interrupt</b></td><td>A <b>device</b>; can come at any moment (asynchronous)</td><td>Key press, disk read done, network data, timer tick</td></tr>
+        <tr><td><b>Software interrupt / trap</b></td><td>A <b>program</b>, on purpose, asking the OS for a service</td><td>A <b>system call</b> (Lesson 4): open or read a file</td></tr>
+        <tr><td><b>Exception</b></td><td>An <b>error</b> or special case while running an instruction</td><td>Divide by zero, invalid memory access, page fault</td></tr>
+      </table>
+      <p><b>Page fault</b> (name only) = the program needs data that is not in RAM yet; the OS loads it (Lesson 29). <b>Honest note:</b> books use "trap", "exception" and "software interrupt" a little differently; some call every software-generated interrupt a trap. For interviews: <b>device → hardware; program asking the OS → software/trap; error → exception</b>.</p>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="timer">
+      <h2>4. The timer interrupt: how multitasking really works <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">While an app runs, the OS is not running. A hardware timer gives the CPU back to the OS every few milliseconds.</p>
+      <div data-scene="timer-interrupt"></div>
+      <div class="explain">
+        <p>Lesson 1 said the OS gives each app a <b>time slice</b>. The <b>timer interrupt</b> is how the OS enforces it: the timer fires → the OS handler runs → the scheduler saves the current app's state and picks the next app. Without it, a program in an infinite loop could keep the CPU forever. (More in CPU scheduling, Module 3.)</p>
+        <p><b>🎯 DMA (Direct Memory Access), one line:</b> a special hardware controller copies a big block of data between a device and RAM by itself. The CPU only starts the transfer, does other work, and gets <b>one interrupt when the whole block is done</b>.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="buffering">
+      <h2>5. Buffering <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">A small temporary memory area that smooths out speed differences. That is why a YouTube video keeps playing when Wi-Fi dips.</p>
+      <div data-scene="buffering"></div>
+      <div class="explain">
+        <p><b>Buffer</b> = a small temporary memory area (usually in RAM) that holds data while it moves from one place to another. <b>Buffering</b> = using it to handle the speed difference between the <b>producer</b> (who sends data) and the <b>consumer</b> (who uses it).</p>
+        <table>
+          <tr><th>Type</th><th>How it works</th></tr>
+          <tr><td><b>Single buffer</b> 🟡</td><td>One buffer: filled by the device, then emptied by the program, again and again</td></tr>
+          <tr><td><b>Double buffer</b> 🟡</td><td>Two buffers: the device fills one while the program reads the other, then they swap ("buffer swapping")</td></tr>
+          <tr><td><b>Circular buffer</b> 🎯</td><td>More than two slots in a ring; the writer wraps around but must never overwrite unread data</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="spooling">
+      <h2>6. Spooling <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">SPOOL = Simultaneous Peripheral Operations On-Line. The print queue is the classic example.</p>
+      <div data-scene="print-spooling"></div>
+      <div class="explain">
+        <p><b>Peripheral</b> = a device outside the CPU, like a printer. <b>Spooling</b> = the OS writes whole jobs for a slow, shared device into a <b>queue on the disk</b> (the spool). Programs hand over their job at full speed and continue working; the device takes jobs one by one, usually <b>first in, first out (FIFO)</b>.</p>
+        <p>On Windows, open your printer in Settings → <b>"Open print queue"</b>: that list is the spool.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="example">
+      <h2>7. Real-world example: one minute on your laptop</h2>
+      <p class="sub">You watch a YouTube lecture, type notes in Word, and print your resume. All three ideas are working together.</p>
+      <table>
+        <tr><th>What you do</th><th>What the OS uses</th></tr>
+        <tr><td>Press a key in Word</td><td>Keyboard <b>hardware interrupt</b> → ISR reads the key → letter appears</td></tr>
+        <tr><td>(every few milliseconds)</td><td><b>Timer interrupt</b> → OS switches between Chrome, Word, Spotify</td></tr>
+        <tr><td>Watch the YouTube video</td><td>Data fills a <b>buffer</b> in RAM → smooth playback even if Wi-Fi dips</td></tr>
+        <tr><td>Save the file in Word</td><td><b>System call</b> (software interrupt / trap) → OS writes to disk → disk raises a <b>hardware interrupt</b> when done</td></tr>
+        <tr><td>Click Print</td><td>Job goes into the <b>spool</b> (print queue) → Word is free at once → printer prints when its turn comes</td></tr>
+      </table>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="relevance">
+      <h2>8. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li>Every key press, click and network packet reaches your program through <b>interrupts</b>. Your app waits; the OS wakes it up.</li>
+        <li><b>Buffered I/O</b> in code: Java's <code>BufferedReader</code>, C's <code>printf</code> output and Python file writes collect data in a buffer and write it in bigger pieces. That is why output sometimes appears only after a <b>flush</b>.</li>
+        <li><b>Streaming, downloads and network sockets</b> all use buffers.</li>
+        <li><b>Print servers and job queues</b> use spooling; the same "queue the jobs, process one by one" idea appears in message queues at work.</li>
+        <li>Your code stuck in an infinite loop? The rest of the system still works because the <b>timer interrupt</b> lets the OS take the CPU back.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Important differences</h2>
+      <h3>9.1 Polling vs Interrupts <span class="pill must">🔴 Very common</span></h3>
+      <table>
+        <tr><th>Point</th><th>Polling</th><th>Interrupt</th></tr>
+        <tr><td>Who starts it</td><td>The CPU keeps asking the device</td><td>The device tells the CPU</td></tr>
+        <tr><td>How</td><td>Software loop checks the device's status ("ready") bit</td><td>Hardware signal on an interrupt request line (a wire from the device to the CPU)</td></tr>
+        <tr><td>CPU time</td><td>Wasted on repeated checks</td><td>Used for real work; disturbed only when needed</td></tr>
+        <tr><td>When serviced</td><td>Only when the CPU next checks</td><td>Soon after the event, at any time</td></tr>
+        <tr><td>Serviced by</td><td>The CPU, inside the checking loop</td><td>The interrupt handler (ISR)</td></tr>
+        <tr><td>Analogy</td><td>Checking your phone every minute</td><td>Phone rings when a message comes</td></tr>
+      </table>
+      <p>🎯 Follow-up: interrupts have a cost too (save, look up, restore). When events come <b>extremely often</b>, polling can sometimes be cheaper. For normal devices, interrupts win.</p>
+
+      <h3>9.2 Hardware interrupt vs Software interrupt (trap) <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Hardware interrupt</th><th>Software interrupt / trap</th></tr>
+        <tr><td>Caused by a device</td><td>Caused by a program (an instruction in it)</td></tr>
+        <tr><td>Can come at any moment (asynchronous)</td><td>Comes at a known point in the program (synchronous)</td></tr>
+        <tr><td>Key press, disk done, timer, network</td><td>System call; some books also count errors like divide by zero</td></tr>
+      </table>
+
+      <h3>9.3 Buffering vs Spooling vs Caching <span class="pill must">🔴 Very common</span></h3>
+      <div data-scene="buffer-spool-cache"></div>
+      <p><b>Cache</b> = a small, fast memory that keeps a <b>copy</b> of often-used data so it can be reused quickly (browser cache, CPU cache).</p>
+      <table>
+        <tr><th>Point</th><th>Buffering</th><th>Spooling</th><th>Caching</th></tr>
+        <tr><td>Purpose</td><td>Smooth a speed difference</td><td>Queue whole jobs for a slow shared device</td><td>Reuse often-used data faster</td></tr>
+        <tr><td>Where</td><td>Small area in RAM</td><td>On the disk</td><td>Fast memory (CPU cache, RAM); some (browser) on disk</td></tr>
+        <tr><td>Holds</td><td>Data passing through</td><td>Complete jobs waiting</td><td>A copy of data stored elsewhere</td></tr>
+        <tr><td>Overlap</td><td>I/O with the <b>same</b> job's work</td><td>I/O of one job with <b>other</b> jobs' work</td><td>Not about overlap; about fast access</td></tr>
+        <tr><td>Full form</td><td>None</td><td>Simultaneous Peripheral Operations On-Line</td><td>None</td></tr>
+        <tr><td>Example</td><td>YouTube buffering</td><td>Print queue</td><td>Browser cache</td></tr>
+      </table>
+      <p><b>One line:</b> buffer smooths, spool queues, cache reuses. (Some books call a spool "a kind of buffer" that is on disk and holds whole jobs.)</p>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say them like this</h3>
+      <p class="say">"An interrupt is a signal from hardware or software that tells the CPU an event needs immediate attention. The CPU saves its current state, runs the matching interrupt service routine, and then resumes the interrupted program."</p>
+      <p class="say">"Buffering means temporarily storing data in a memory area called a buffer while it moves between two devices or programs, to handle the difference in their speeds."</p>
+      <p class="say">"Spooling stands for Simultaneous Peripheral Operations On-Line. The OS places jobs for a slow device, like a printer, in a queue on the disk, so programs don't wait and the device processes the jobs one by one."</p>
+      <h3>🗣️ 30-second answer: "What are interrupts? How are they handled?"</h3>
+      <p class="say">"An interrupt is a signal to the CPU that some event needs attention, like a key press or a disk finishing a read. Without interrupts, the CPU would have to keep polling every device, which wastes CPU time. When an interrupt comes, the CPU finishes its current instruction, saves the program counter and registers, looks up the interrupt vector table to find the right interrupt service routine, runs it, and then restores the state and resumes the program. There are hardware interrupts from devices, software interrupts or traps from programs, for example system calls, and exceptions like divide by zero. The timer interrupt is especially important, because it lets the OS take back the CPU and switch between processes."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is an interrupt?</summary>A signal from hardware or software that tells the CPU an event needs immediate attention; the CPU pauses, runs the handler (ISR), then resumes.</details>
+      <details class="qa"><summary>Q2. What is the role of interrupts in an OS?</summary>They let devices get the CPU's attention only when needed (no wasteful polling), let programs ask the OS for services (system calls), report errors (exceptions), and the timer interrupt lets the OS switch between processes.</details>
+      <details class="qa"><summary>Q3. How is an interrupt handled? What is an ISR?</summary>Finish the current instruction → save state → look up the interrupt vector table → run the ISR → restore state and resume. The ISR (interrupt handler) is the OS code that handles one type of interrupt.</details>
+      <details class="qa"><summary>Q4. Polling vs interrupts?</summary>Polling: the CPU keeps checking the device, wasting time. Interrupt: the device signals the CPU when it needs service.</details>
+      <details class="qa"><summary>Q5. What is a trap?</summary>A software-generated interrupt caused by a program, for example a system call or an error like divide by zero. It passes control from the program to the OS.</details>
+      <details class="qa"><summary>Q6. What is a buffer? What is buffering?</summary>A temporary memory area that holds data while it is transferred. Buffering handles speed differences between producer and consumer (YouTube video buffering).</details>
+      <details class="qa"><summary>Q7. What is spooling? Give an example.</summary>Simultaneous Peripheral Operations On-Line: jobs for a slow device are queued on the disk and processed one by one, e.g. the print spooler.</details>
+      <details class="qa"><summary>Q8. Difference between buffering and spooling?</summary>Buffering uses a small area in RAM to smooth speed differences, usually for one job's data. Spooling uses the disk to queue whole jobs from many programs for a shared device. Buffering overlaps I/O with the same job's work; spooling overlaps I/O of one job with other jobs.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Why does the CPU finish the current instruction first?</summary>So the program is at a clean point; it can then be saved and resumed correctly.</details>
+      <details class="qa"><summary>Why save the program counter?</summary>It tells the CPU where to continue after the interrupt.</details>
+      <details class="qa"><summary>How does the OS get the CPU back from a running program?</summary>The timer interrupt.</details>
+      <details class="qa"><summary>Is a system call an interrupt?</summary>Yes. It is done with a software interrupt / trap that switches to kernel mode.</details>
+      <details class="qa"><summary>Why is the spool on the disk and not in RAM?</summary>Print jobs can be big and many; the disk has lots of space, and the jobs wait there until the printer is free.</details>
+      <details class="qa"><summary>Buffer vs cache?</summary>A buffer holds data passing through, to handle speed differences; a cache holds a copy of data for faster reuse.</details>
+      <details class="qa"><summary>What is DMA? (🎯)</summary>A controller copies a block of data between a device and RAM without the CPU; the CPU gets one interrupt at the end.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Saying "polling is better because it's simpler". For normal devices polling <b>wastes CPU time</b>.</li>
+          <li>Forgetting that the CPU <b>saves the state</b> and <b>resumes</b> the program. That is the heart of the answer.</li>
+          <li>Mixing <b>buffering</b> and <b>caching</b>. A buffer smooths a speed gap; a cache reuses a copy.</li>
+          <li>Saying the spool is kept in RAM. It is on the <b>disk</b>.</li>
+          <li>Saying "spooling = buffering". Related, but spooling queues <b>whole jobs</b> for a <b>shared device</b>.</li>
+          <li>Not knowing the full form: <b>Simultaneous Peripheral Operations On-Line</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Maskable vs non-maskable:</b> a maskable interrupt can be temporarily turned off (masked) by the CPU; a <b>non-maskable interrupt (NMI)</b> cannot be ignored and is used for very serious events like hardware failure.</li>
+        <li><b>Synchronous vs asynchronous:</b> exceptions and traps happen at a fixed instruction (synchronous); hardware interrupts can come any time (asynchronous).</li>
+        <li><b>DMA modes:</b> <b>burst mode</b> sends a whole block in one go while the CPU waits for the memory bus (the path between CPU and RAM); <b>cycle stealing</b> takes the bus for one word at a time.</li>
+        <li><b>MCQ line:</b> buffering overlaps the I/O of a job with its <b>own</b> computation; spooling overlaps the I/O of one job with the computation of <b>other</b> jobs.</li>
+        <li><b>IBPS SO IT</b> lists "buffering and spooling": know the definitions, the printer example and the SPOOL full form.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=tGMSARJk7cA" target="_blank" rel="noopener">CPU Interrupts: Computerphile</a></td><td>~17-minute talk (Matt Godbolt) on how the CPU deals with the "outside world" using interrupts. A bit deeper into hardware than interviews need.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=VjPgYcQqqN0" target="_blank" rel="noopener">Basics of OS (Computer System Operation): Neso Academy</a></td><td>~18-minute board-style video; its topic list includes device controllers, the bootstrap program, and interrupts and system calls. Good revision of Lessons 4–6.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=UQWV3DJ9Zj0" target="_blank" rel="noopener">Spooling in Operating System: KnowledgeGATE (Hindi)</a></td><td>~15-minute Hindi explanation of spooling.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/interrupts/" target="_blank" rel="noopener">GeeksforGeeks: Interrupts</a></td><td>Text + diagram: handling steps, vector table, hardware vs software interrupts.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/difference-between-spooling-and-buffering/" target="_blank" rel="noopener">GeeksforGeeks: Spooling vs Buffering</a></td><td>Comparison table with printer and video-streaming examples.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/i-o-buffering-and-its-various-techniques/" target="_blank" rel="noopener">GeeksforGeeks: I/O Buffering techniques</a></td><td>Single, double and circular buffers with diagrams.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Interrupt</b> = signal that makes the CPU pause, run the <b>ISR</b>, and resume. Better than <b>polling</b>, which wastes CPU time asking.</li>
+        <li><b>Handling:</b> Signal → Finish instruction → Save state → Look up <b>interrupt vector table</b> → Run ISR → Restore &amp; resume.</li>
+        <li><b>Types:</b> hardware (devices, timer) · software / trap (system calls) · exceptions (divide by zero, page fault).</li>
+        <li><b>Timer interrupt</b> lets the OS take back the CPU → multitasking with time slices.</li>
+        <li><b>Buffer smooths</b> (RAM, speed gap) · <b>Spool queues</b> (disk, print jobs) · <b>Cache reuses</b> (copy of data).</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 60 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is an interrupt? Use the words <i>signal</i>, <i>CPU</i> and <i>resume</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">An interrupt is a <b>signal</b> from a device or a program that tells the <b>CPU</b> an event needs attention. The CPU pauses what it is doing, saves its state, runs the interrupt handler (ISR), and then <b>resumes</b> the paused program exactly where it stopped.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why do operating systems use interrupts instead of polling? Give one everyday analogy.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">With polling, the CPU keeps asking every device whether it needs service, and most answers are "no", so CPU time is wasted. With interrupts, the CPU does real work and the device signals only when needed. Analogy: polling = unlocking your phone every minute to check for messages; interrupt = the phone rings or shows a notification when a message arrives.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Steps)</b> You press "A" while Chrome is running. Write the steps the CPU follows to handle this keyboard interrupt.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">1) The keyboard raises an interrupt. 2) The CPU finishes its current instruction. 3) It saves Chrome's state (program counter + registers). 4) It looks up the interrupt vector table to find the keyboard handler (and switches to kernel mode). 5) It runs the keyboard ISR, which reads "A" and stores it for Chrome. 6) It restores the saved state and resumes Chrome where it stopped.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> Three people click "Print" at the same time on one shared printer. How does spooling handle this, and why does nobody wait at their desk?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The OS (print spooler) writes each print job into a queue on the disk, called the spool, very quickly. Each person's program is then free to continue working. The printer takes the jobs from the spool one by one, usually first in, first out, so pages from different people don't get mixed.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> "Buffering, spooling and caching are the same thing." Give one difference for each pair, with an example of each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Buffering vs spooling:</b> a buffer is a small RAM area smoothing a speed gap for data passing through (YouTube video); a spool is a queue of whole jobs on the disk for a shared slow device (print queue). <b>Buffering vs caching:</b> a buffer holds data in transit; a cache holds a copy of often-used data for reuse (browser cache). <b>Spooling vs caching:</b> spooling makes jobs wait their turn; caching makes repeated access faster.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="a">
+        <b>M1.</b> SPOOL stands for:
+        <div class="opts"><button data-k="a">(a) Simultaneous Peripheral Operations On-Line</button><button data-k="b">(b) Sequential Program Output On Line</button><button data-k="c">(c) System Peripheral Output Overlap</button><button data-k="d">(d) Simultaneous Processing Of Online Logs</button></div>
+        <div class="feedback explain">Answer: <b>(a)</b>. Simultaneous Peripheral Operations On-Line.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> A system call made by a program to the OS is an example of a:
+        <div class="opts"><button data-k="a">(a) Hardware interrupt</button><button data-k="b">(b) Software interrupt (trap)</button><button data-k="c">(c) Timer interrupt</button><button data-k="d">(d) Polling loop</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. The program itself asks the OS for a service using a trap.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Which helps a YouTube video keep playing smoothly when the Internet speed drops for a moment?
+        <div class="opts"><button data-k="a">(a) Spooling</button><button data-k="b">(b) Polling</button><button data-k="c">(c) Buffering</button><button data-k="d">(d) Booting</button></div>
+        <div class="feedback explain">Answer: <b>(c) Buffering</b>. Extra data stored in the buffer keeps the video playing while the network is slow.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../05-booting-process/">← Lesson 5: Booting Process</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 7: Program vs Process</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

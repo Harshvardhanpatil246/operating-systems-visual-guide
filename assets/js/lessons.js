@@ -8,11 +8,11 @@ const PRIORITY = {
 const MODULES = [
   { title: 'Module 1: Foundations', lessons: [
     [1, 'Introduction to Operating Systems', 'must', 'lessons/01-introduction-to-operating-systems/'],
-    [2, 'Types of OS (Batch, Multiprogramming, Multitasking, Real-time…)', 'must'],
-    [3, 'Kernel, Shell, User mode vs Kernel mode', 'must'],
-    [4, 'System Calls', 'must'],
-    [5, 'Booting Process (BIOS / UEFI, Bootloader)', 'imp'],
-    [6, 'Interrupts, Buffering and Spooling', 'imp'],
+    [2, 'Types of OS (Batch, Multiprogramming, Multitasking, Real-time…)', 'must', 'lessons/02-types-of-operating-systems/'],
+    [3, 'Kernel, Shell, User mode vs Kernel mode', 'must', 'lessons/03-kernel-shell-user-kernel-mode/'],
+    [4, 'System Calls', 'must', 'lessons/04-system-calls/'],
+    [5, 'Booting Process (BIOS / UEFI, Bootloader)', 'imp', 'lessons/05-booting-process/'],
+    [6, 'Interrupts, Buffering and Spooling', 'imp', 'lessons/06-interrupts-buffering-spooling/'],
   ]},
   { title: 'Module 2: Processes & Threads', lessons: [
     [7, 'Program vs Process, Process Memory Layout', 'must'],

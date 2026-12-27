@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5: Booting Process (BIOS / UEFI, Bootloader) | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 5</h4>
+    <a href="#what">1. What is booting? Why?</a>
+    <a href="#steps">2. Boot steps</a>
+    <a href="#bios-uefi">3. BIOS vs UEFI</a>
+    <a href="#mbr-gpt">4. MBR vs GPT</a>
+    <a href="#example">5. Real-world example</a>
+    <a href="#types">6. Cold / warm / dual / safe</a>
+    <a href="#relevance">7. Practical relevance</a>
+    <a href="#differences">8. Important differences</a>
+    <a href="#interview">9. Interview preparation</a>
+    <a href="#gate">10. GATE / Govt corner</a>
+    <a href="#watch">11. Watch more</a>
+    <a href="#revision">12. Quick revision</a>
+    <a href="#practice">13. Practice</a>
+    <a href="questions.html">📋 Question bank (60)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 1 · Foundations</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 5: Booting Process (BIOS / UEFI, Bootloader)</h1>
+      <p class="oneliner">In one line: <b>booting</b> is the process of <b>starting a computer and loading the operating system from the disk into RAM</b>, so the OS can take control.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 60 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. What is booting, and why is it needed? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">At power-on, RAM is empty and the OS is on the disk. Someone has to load it.</p>
+      <div data-scene="why-boot"></div>
+      <div class="explain">
+        <h3>Words you need first</h3>
+        <table>
+          <tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+          <tr><td><b>RAM</b> (recap)</td><td>Fast working memory. <b>Volatile</b>: loses everything at power-off</td><td>8 GB RAM</td></tr>
+          <tr><td><b>ROM / flash chip</b></td><td>Memory chip on the motherboard that <b>keeps its data without power</b></td><td>Holds the BIOS / UEFI</td></tr>
+          <tr><td><b>Firmware</b> (recap, Lesson 1)</td><td>Software stored permanently in that chip; the <b>first code the CPU runs</b></td><td>BIOS, UEFI</td></tr>
+          <tr><td><b>Kernel</b> (recap, Lesson 3)</td><td>Core of the OS; stays in RAM and controls CPU, memory, devices</td><td>Linux kernel</td></tr>
+          <tr><td><b>Bootloader</b></td><td>Small program that <b>loads the kernel into RAM and starts it</b></td><td>GRUB, Windows Boot Manager</td></tr>
+          <tr><td><b>POST</b></td><td><b>Power-On Self-Test</b>: quick hardware check by the firmware</td><td>Beep codes if RAM is missing</td></tr>
+        </table>
+        <p><b>Definition:</b> <b>booting</b> (short for <i>bootstrapping</i>) = starting the computer, from pressing the power button until the OS is running and you see the login screen.</p>
+        <p><b>Why needed:</b> RAM is empty at power-on, and the CPU can only run instructions that are in memory. So the CPU always starts by running the <b>firmware</b> in the ROM/flash chip, which begins loading the OS.</p>
+        <h3>Bootstrap program <span class="pill imp">🟡 appears in prep lists</span></h3>
+        <p>The <b>bootstrap program</b> is the <b>first small program that runs at power-on</b>. It is stored in ROM/flash (firmware) and starts the chain that loads the OS. Sources use the word a little differently: textbooks often mean the firmware's start-up code, while GeeksforGeeks says "a bootstrap program, also known as a bootloader". Name origin: "pull yourself up by your own bootstraps": a tiny program loads a bigger one, which loads the OS.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="steps">
+      <h2>2. Step by step: from power button to login screen <span class="pill must">🔴 Most asked</span></h2>
+      <p class="sub">The answer to "What happens when you turn on a computer?"</p>
+      <div data-scene="boot-steps"></div>
+      <div class="explain">
+        <table>
+          <tr><th>#</th><th>Step</th><th>What happens</th></tr>
+          <tr><td>1</td><td><b>Power on</b></td><td>Power supply gives stable power; the CPU starts at a fixed address that points into the firmware</td></tr>
+          <tr><td>2</td><td><b>Firmware</b></td><td>BIOS (older PCs) or UEFI (newer PCs) starts from ROM/flash</td></tr>
+          <tr><td>3</td><td><b>POST</b></td><td>Checks CPU, RAM, storage, video. Errors = on-screen message or beep codes</td></tr>
+          <tr><td>4</td><td><b>Boot device</b></td><td>Firmware follows the saved <b>boot order</b> (SSD, USB, network…) and picks the first bootable device</td></tr>
+          <tr><td>5</td><td><b>Bootloader</b></td><td>BIOS: code in the <b>MBR</b> (first sector). UEFI: a file in the <b>EFI System Partition</b>. e.g. GRUB, Windows Boot Manager</td></tr>
+          <tr><td>6</td><td><b>Kernel</b></td><td>Bootloader loads the kernel into RAM and hands over control</td></tr>
+          <tr><td>7</td><td><b>init / systemd</b></td><td>Kernel sets up memory and drivers, then starts the first process in user space, where normal programs run (Linux: init, usually systemd)</td></tr>
+          <tr><td>8</td><td><b>Login</b></td><td>Services start; the login screen appears</td></tr>
+        </table>
+        <p><b>Boot order</b> = a saved list in the firmware settings saying which device to try first. You change it to install Windows or Linux from a pen drive.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="bios-uefi">
+      <h2>3. BIOS vs UEFI <span class="pill must">🔴 Most common comparison</span></h2>
+      <p class="sub">Both are firmware. UEFI is the modern replacement for BIOS.</p>
+      <div data-scene="bios-uefi"></div>
+      <table>
+        <tr><th>BIOS (Basic Input/Output System)</th><th>UEFI (Unified Extensible Firmware Interface)</th></tr>
+        <tr><td>Older firmware, from early PCs</td><td>Modern replacement for BIOS</td></tr>
+        <tr><td>Uses <b>MBR</b>; bootloader code in the first sector</td><td>Uses <b>GPT</b>; bootloader is a <b>file</b> in the EFI System Partition</td></tr>
+        <tr><td>Cannot boot from disks above about <b>2 TB</b></td><td>Boots from disks <b>larger than 2 TB</b></td></tr>
+        <tr><td>Text-only setup, keyboard</td><td>Setup can be graphical, may support a mouse</td></tr>
+        <tr><td><b>16-bit</b> mode; starts hardware slowly</td><td><b>32/64-bit</b> mode; starts hardware faster</td></tr>
+        <tr><td>No Secure Boot</td><td><b>Secure Boot</b>: runs only bootloaders with a trusted digital signature</td></tr>
+      </table>
+      <p>Many UEFI systems also have a <b>CSM (Compatibility Support Module)</b> that lets UEFI behave like an old BIOS.</p>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="mbr-gpt">
+      <h2>4. MBR vs GPT <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Two ways to store the partition table of a disk.</p>
+      <div data-scene="mbr-gpt"></div>
+      <div class="explain">
+        <p><b>Partition</b> = a separate section of a disk that acts like its own drive (C:, D:). The <b>partition table</b> records where each one starts and ends.</p>
+        <table>
+          <tr><th>MBR (Master Boot Record)</th><th>GPT (GUID Partition Table)</th></tr>
+          <tr><td>Older, used with BIOS</td><td>Newer, part of the UEFI standard</td></tr>
+          <tr><td>First sector, <b>512 bytes</b>: boot code + partition table + signature</td><td>GPT header + table, with a <b>backup copy at the end</b> of the disk</td></tr>
+          <tr><td>Only <b>4 primary partitions</b> (more needs an extended partition)</td><td>Many partitions: <b>Windows allows 128</b></td></tr>
+          <tr><td>Disk up to <b>2 TB</b></td><td>Disks <b>far larger than 2 TB</b></td></tr>
+          <tr><td>Damaged MBR → computer may not boot</td><td>Backup table + checksum → more reliable</td></tr>
+        </table>
+        <p>GUID = Globally Unique Identifier. A GPT disk keeps a <b>protective MBR</b> at the start so old tools don't think the disk is empty.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="example">
+      <h2>5. Real-world example: switching on your Windows laptop</h2>
+      <p class="sub">Every step from the power button to the login screen.</p>
+      <div data-scene="laptop-boot"></div>
+      <div class="explain">
+        <p><b>Flow:</b> power button → UEFI firmware + POST (maker's logo) → boot order entry "Windows Boot Manager" in the EFI System Partition → Secure Boot checks its signature → boot manager (with the Windows loader) loads the Windows kernel into RAM → drivers and services start (spinning logo) → login screen.</p>
+        <p>On <b>Linux</b>, the same chain runs, but the bootloader is usually <b>GRUB</b> (it can show a menu) and the first process is <b>systemd</b>.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="types">
+      <h2>6. Cold boot, warm boot, dual boot, safe mode <span class="pill imp">🟡 Cold vs warm</span> <span class="pill aware">🟢 Dual boot, safe mode</span></h2>
+      <p class="sub">Different ways a computer can start.</p>
+      <div data-scene="boot-types"></div>
+      <table>
+        <tr><th>Cold boot (hard boot)</th><th>Warm boot (soft boot)</th></tr>
+        <tr><td>Starting the computer when it was completely off</td><td>Restarting while the power stays on</td></tr>
+        <tr><td>Power button</td><td>Restart option (older: Ctrl+Alt+Del)</td></tr>
+        <tr><td>Full start-up; RAM starts empty</td><td>Usually quicker; some hardware checks may be skipped (depends on the machine)</td></tr>
+      </table>
+      <p><b>Dual boot</b> 🟢 = two operating systems on one computer (e.g. Windows + Linux); the bootloader shows a menu to choose. <b>Safe mode</b> 🟢 (Windows) = starts Windows "in a basic state, using a limited set of files and drivers" (Microsoft), to troubleshoot problems.</p>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="relevance">
+      <h2>7. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li><b>Installing an OS</b> from a pen drive (Windows, Ubuntu): you change the <b>boot order</b> in the BIOS/UEFI setup.</li>
+        <li><b>Dual boot</b> Windows + Linux for development: you work with the bootloader (GRUB) and partitions.</li>
+        <li>Some Linux installs need <b>Secure Boot</b> settings checked in UEFI.</li>
+        <li><b>Servers and cloud VMs</b> boot too: when a VM does not start, the logs show which step failed (bootloader, kernel, or a service).</li>
+        <li>"Stuck on the logo" = firmware/bootloader problem; "crashes after login" = driver/app problem → try <b>safe mode</b>.</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="differences">
+      <h2>8. Important differences</h2>
+      <h3>8.1 Firmware vs Bootloader vs Kernel <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Firmware (BIOS/UEFI)</th><th>Bootloader (GRUB, Windows Boot Manager)</th><th>Kernel</th></tr>
+        <tr><td>In a chip on the motherboard</td><td>On the disk (MBR / EFI System Partition)</td><td>On the disk, then loaded into RAM</td></tr>
+        <tr><td>Runs 1st: POST, picks boot device</td><td>Runs 2nd: loads the kernel</td><td>Runs 3rd: <b>is</b> the OS core, keeps running</td></tr>
+      </table>
+      <h3>8.2 BIOS vs MBR: not the same thing! <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>BIOS</th><th>MBR</th></tr>
+        <tr><td>Firmware (a program) in a chip</td><td>A 512-byte area (first sector) on the disk</td></tr>
+        <tr><td>Runs POST and looks for a boot device</td><td>Holds the first bootloader code + the partition table</td></tr>
+      </table>
+      <p>Full BIOS vs UEFI, MBR vs GPT and cold vs warm tables are in sections 3, 4 and 6.</p>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="interview">
+      <h2>9. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Booting is the process of starting a computer and loading the operating system into main memory. At power-on, the CPU runs the firmware, BIOS or UEFI, stored in ROM, which performs POST, finds a boot device and starts the bootloader. The bootloader loads the OS kernel into RAM, and the kernel then starts the first process and the rest of the system."</p>
+      <h3>🗣️ 30-second answer: "What happens when you switch on a computer?"</h3>
+      <p class="say">"When I press the power button, the power supply gives stable power and the CPU starts executing the firmware, BIOS on older machines or UEFI on newer ones, which is stored in a ROM or flash chip. The firmware runs POST, the power-on self-test, to check RAM, CPU and disks. Then it checks the boot order and picks a bootable device. On BIOS it runs the bootloader code from the MBR, the first sector of the disk; on UEFI it loads a bootloader file from the EFI system partition. The bootloader, like GRUB or Windows Boot Manager, loads the kernel into RAM. The kernel initialises memory and drivers and starts the first process, init or systemd on Linux, which starts services and finally the login screen."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is booting?</summary>Starting a computer and loading the OS from disk into RAM so it can take control.</details>
+      <details class="qa"><summary>Q2. What is a bootstrap program?</summary>The first small program that runs at power-on. It is stored in firmware (ROM/flash), initialises the hardware and starts loading the OS via the bootloader. Some sources use "bootstrap program" and "bootloader" for the same thing.</details>
+      <details class="qa"><summary>Q3. What are the steps of the boot process?</summary>Power on → firmware (BIOS/UEFI) → POST → boot device from the boot order → bootloader → kernel loaded into RAM → init/systemd → login screen.</details>
+      <details class="qa"><summary>Q4. What is BIOS?</summary>Basic Input/Output System: older firmware on the motherboard that runs first at power-on, does POST and starts the bootloader.</details>
+      <details class="qa"><summary>Q5. What is the purpose of the Master Boot Record (MBR)?</summary>It is the first sector (512 bytes) of the disk. It holds the first bootloader code and the partition table, so the computer knows how to start loading the OS. If it is damaged, the computer may not boot.</details>
+      <details class="qa"><summary>Q6. BIOS vs UEFI?</summary>UEFI is the modern replacement: GPT, boots disks larger than 2 TB, faster start, can have a graphical setup, Secure Boot. BIOS: MBR, 16-bit mode, text setup.</details>
+      <details class="qa"><summary>Q7. Cold boot vs warm boot?</summary>Cold boot = start from power off. Warm boot = restart without cutting the power.</details>
+      <details class="qa"><summary>Q8. What is POST?</summary>Power-On Self-Test: the firmware checks critical hardware (CPU, RAM, storage, video) before loading the OS. Errors appear as messages or beep codes.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Where is the BIOS stored?</summary>In a ROM chip on the motherboard; modern systems use rewritable flash memory.</details>
+      <details class="qa"><summary>Why can't the OS start directly from RAM?</summary>RAM is volatile, so it is empty at power-on.</details>
+      <details class="qa"><summary>Name some bootloaders.</summary>GRUB (Linux), Windows Boot Manager (Windows).</details>
+      <details class="qa"><summary>What is the first process on Linux?</summary>init; on most modern distributions it is systemd.</details>
+      <details class="qa"><summary>What is Secure Boot?</summary>A UEFI feature that only lets bootloaders with a trusted digital signature run, so malware cannot start before the OS.</details>
+      <details class="qa"><summary>What is safe mode?</summary>Windows starts with only a limited set of files and drivers, to help troubleshoot problems.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Saying "the OS starts the BIOS". It is the opposite: <b>firmware first</b>, then the bootloader, then the OS.</li>
+          <li>Saying "the BIOS is stored on the hard disk". It is <b>firmware in a chip on the motherboard</b>.</li>
+          <li>Mixing up <b>MBR</b> (first sector / partition style) with <b>BIOS</b> (firmware).</li>
+          <li>Saying "the bootloader is the kernel". The bootloader only <b>loads</b> the kernel.</li>
+          <li>Saying MBR has no limits. Only <b>4 primary</b> partitions and disks up to <b>2 TB</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="gate">
+      <h2>10. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>MBR layout (512 bytes): <b>446 bytes</b> bootstrap code + <b>64 bytes</b> partition table (4 × 16-byte entries) + <b>2-byte signature 0x55AA</b>.</li>
+        <li>The MBR <b>2 TiB</b> limit = 32-bit sector numbers × 512-byte sectors.</li>
+        <li>A classic BIOS loads the boot sector into memory at address <b>0x7C00</b> and jumps to it.</li>
+        <li><b>Two-stage boot loader:</b> a small first stage loads a bigger second stage (e.g. GRUB), which loads the kernel.</li>
+        <li>Linux uses a temporary <b>initrd / initramfs</b> (initial RAM disk) to find the real root file system before starting init/systemd.</li>
+        <li>The bootstrap program is kept in <b>ROM / flash</b> (firmware) because RAM is volatile.</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block links-list" id="watch">
+      <h2>11. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=WN76aZqggPM" target="_blank" rel="noopener">What is Booting? - Windows Boot Process Explained (Max's Tech, YouTube)</a></td><td>A video on the steps from the power button to Windows loading. YouTube confirms the title and channel; its content was not reviewed in detail.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/what-happens-when-we-turn-on-computer/" target="_blank" rel="noopener">GeeksforGeeks: What Happens When We Turn on Computer?</a></td><td>Text: power supply → POST → bootloader (MBR/GPT) → kernel → init/systemd → login. Matches section 2.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/uefiunified-extensible-firmware-interface-and-how-is-it-different-from-bios/" target="_blank" rel="noopener">GeeksforGeeks: UEFI and how is it different from BIOS</a></td><td>Text comparison of BIOS vs UEFI: partitions, Secure Boot, speed, 16-bit vs 32/64-bit.</td></tr>
+        <tr><td><a href="https://www.freecodecamp.org/news/the-linux-booting-process-6-steps-described-in-detail/" target="_blank" rel="noopener">freeCodeCamp: The Linux Booting Process, 6 Steps</a></td><td>Text + one diagram: BIOS → MBR → GRUB → kernel → init → runlevels. Optional (Linux view).</td></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-and-gpt-faq" target="_blank" rel="noopener">Microsoft: Windows and GPT FAQ</a></td><td>Official text on MBR limits, GPT, 128 partitions, protective MBR, EFI System Partition. Optional.</td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="revision">
+      <h2>12. Quick revision</h2>
+      <ol>
+        <li><b>Booting</b> = loading the OS from disk into RAM at power-on. Needed because <b>RAM is empty</b> at start.</li>
+        <li><b>Chain:</b> Power → <b>Firmware (BIOS/UEFI)</b> → <b>POST</b> → boot device → <b>bootloader</b> → <b>kernel</b> → <b>init/systemd</b> → login.</li>
+        <li><b>Bootstrap program</b> = first program at power-on, stored in <b>ROM/firmware</b>.</li>
+        <li><b>BIOS vs UEFI:</b> UEFI is modern: GPT, &gt;2 TB, faster, Secure Boot. <b>MBR:</b> 512-byte first sector, 4 primary partitions, 2 TB.</li>
+        <li><b>Cold boot</b> = from power off; <b>warm boot</b> = restart. <b>Safe mode</b> = basic drivers for troubleshooting.</li>
+      </ol>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="practice">
+      <h2>13. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 60 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is booting? Use the words <i>firmware</i>, <i>bootloader</i> and <i>kernel</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Booting is starting the computer and loading the OS into RAM. At power-on the CPU runs the <b>firmware</b> (BIOS/UEFI) from a ROM/flash chip; it checks the hardware (POST) and starts the <b>bootloader</b> from the boot disk; the bootloader loads the <b>kernel</b> into RAM and hands over control, and the kernel starts the rest of the OS.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why can't the OS simply start by itself when you press the power button? Why is a bootstrap program needed?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">RAM is volatile, so it is empty at power-on, and the CPU can only run instructions that are in memory. The OS is on the disk. So a small <b>bootstrap program</b>, stored permanently in ROM/flash (firmware), must run first to initialise the hardware and load the bootloader / OS into RAM.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You see the maker's logo, then the Windows logo, then the login screen. List the boot steps in between, in order.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Maker's logo: UEFI firmware runs and does <b>POST</b>. Then it reads the <b>boot order</b> and finds <b>Windows Boot Manager</b> in the EFI System Partition (Secure Boot checks its signature). The boot manager loads the <b>Windows kernel</b> into RAM. Windows logo: the kernel starts drivers and services. Finally the <b>login screen</b> appears.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give 3 differences between BIOS and UEFI.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Any 3: BIOS is old, UEFI is the modern replacement; BIOS uses MBR, UEFI uses GPT and loads the bootloader file from the EFI System Partition; BIOS can't boot disks over ~2 TB, UEFI can; BIOS is 16-bit and slower, UEFI is 32/64-bit and faster; BIOS has a text setup, UEFI can be graphical with mouse; only UEFI has Secure Boot.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Thinking)</b> A new 4 TB disk shows only about 2 TB usable in Windows. Most likely reason and fix?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The disk was set up with the <b>MBR</b> partition style, which cannot use space beyond about <b>2 TB</b>. Fix: back up the data and convert/initialise the disk as <b>GPT</b> (e.g. in Disk Management or diskpart). Converting needs the disk to be empty, so backup first.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which of these runs FIRST when a computer is switched on?
+        <div class="opts"><button data-k="a">(a) The OS kernel</button><button data-k="b">(b) The bootloader (e.g. GRUB)</button><button data-k="c">(c) The firmware (BIOS / UEFI)</button><button data-k="d">(d) The login screen</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Firmware → bootloader → kernel → login.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M2.</b> POST stands for:
+        <div class="opts"><button data-k="a">(a) Power-On Self-Test</button><button data-k="b">(b) Primary Operating System Test</button><button data-k="c">(c) Power Output Start Timer</button><button data-k="d">(d) Program Operating Startup Task</button></div>
+        <div class="feedback explain">Answer: <b>(a) Power-On Self-Test</b>, the firmware's hardware check.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> How many primary partitions does the MBR partition table support?
+        <div class="opts"><button data-k="a">(a) 2</button><button data-k="b">(b) 4</button><button data-k="c">(c) 16</button><button data-k="d">(d) 128</button></div>
+        <div class="feedback explain">Answer: <b>(b) 4</b>. (128 is the Windows limit for GPT.)</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../04-system-calls/">← Lesson 4: System Calls</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../06-interrupts-buffering-spooling/"><b>Lesson 6: Interrupts, Buffering and Spooling →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

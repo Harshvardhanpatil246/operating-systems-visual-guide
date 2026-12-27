@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 6 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 6 (animations)</a>
+  <h1>Lesson 6 Question Bank: Interrupts, Buffering and Spooling</h1>
+  <p class="sub">Every interview and MCQ question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>MCQ / True-False:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on a fresher OS interview question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+
+  <div class="explain company">
+    <h3>🏢 Where these topics appear: research notes (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Source</th><th>What it has for this lesson</th></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>"How do you define spooling in an OS?" (Basic Q12), "How does caching improve system performance?" (Advanced Q4), "What is the role of interrupts in an OS?" (Advanced Q5), "How does the OS handle interrupt-driven I/O?" (Advanced Q15)</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>"What is a Buffer?" (Q7), "What is Caching?" (Q31), "What is Spooling?" (Q32), "What are Interrupts?" (Q34), "What are Trap and Trapdoor?" (Q53; only the trap part belongs to this lesson)</td></tr>
+      <tr><td>IBPS SO IT Officer</td><td>"Buffering and spooling" is listed in the IT syllabus, according to the course plan. I did not open the syllabus page again for this lesson</td></tr>
+      <tr><td>Company pages (TCS, Capgemini, Deloitte, Cognizant, HCLTech, Wipro)</td><td>The pages read for Lesson 1 did not name interrupts, buffering or spooling. They focus on scheduling, deadlock and memory</td></tr>
+    </table>
+    <p style="color:var(--muted);font-size:.9rem">Honest note: interrupts, buffering and spooling appear in general fresher OS question lists, not on any company-specific page I could verify. So no question here carries a company name. Only nine questions were found on an opened page and are tagged ✅. Polling vs interrupts, timer interrupts, DMA and buffer types are standard textbook follow-ups, tagged 📚 or ✨. All sources are third-party prep sites, not official company material.</p>
+  </div>
+
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+
+  <div id="bank"></div>
+
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/interrupts/" target="_blank" rel="noopener">GeeksforGeeks: Interrupts</a> (handling steps, vector table, types)</li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/difference-between-interrupt-and-polling/" target="_blank" rel="noopener">GeeksforGeeks: Difference between interrupt and polling</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/difference-between-spooling-and-buffering/" target="_blank" rel="noopener">GeeksforGeeks: Difference between spooling and buffering</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/spooling-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Spooling in operating system</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/i-o-buffering-and-its-various-techniques/" target="_blank" rel="noopener">GeeksforGeeks: I/O buffering and its techniques</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Interrupt" target="_blank" rel="noopener">Wikipedia: Interrupt</a> (timer interrupts, vector tables, instruction boundary, polling trade-off)</li>
+      <li><a href="https://en.wikipedia.org/wiki/Direct_memory_access" target="_blank" rel="noopener">Wikipedia: Direct memory access</a> (CPU starts the transfer, gets an interrupt when done)</li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 6 animations</a></p>
+</main>
+
+<footer>OS Visual Guide · Question bank for Lesson 6</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l06-bank');</script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2: Types of Operating Systems | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 2</h4>
+    <a href="#what">1. Types at a glance</a>
+    <a href="#batch">2. Batch OS</a>
+    <a href="#multiprogramming">3. Multiprogramming</a>
+    <a href="#multitasking">4. Multitasking / time-sharing</a>
+    <a href="#multiprocessing">5. Multiprocessing</a>
+    <a href="#distributed">6. Network vs distributed</a>
+    <a href="#realtime">7. Real-time OS</a>
+    <a href="#mobile">8. Mobile &amp; embedded</a>
+    <a href="#example">9. Real-world example</a>
+    <a href="#relevance">10. Practical relevance</a>
+    <a href="#differences">11. Important differences</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 1 · Foundations</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 2: Types of Operating Systems</h1>
+      <p class="oneliner">In one line: operating systems are grouped by <b>how they share the CPU and who they serve</b>: batch, multiprogramming, multitasking (time-sharing), multiprocessing, distributed, network, real-time, and mobile/embedded.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. The types at a glance <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">"What are the different types of operating systems?" is a common basic question. First, a few words you need.</p>
+      <div class="explain">
+        <table>
+          <tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+          <tr><td><b>Job</b></td><td>A program + its input data, given to the computer to run</td><td>"Calculate salary for 5,000 employees"</td></tr>
+          <tr><td><b>I/O wait</b></td><td>Time a program waits for a slow device (disk, printer, network, keyboard)</td><td>Waiting for a file to load</td></tr>
+          <tr><td><b>CPU idle</b></td><td>The CPU has nothing to run, so it does nothing</td><td>CPU waits while a job reads the disk</td></tr>
+          <tr><td><b>CPU utilisation</b></td><td>How much of the time the CPU is actually busy</td><td>90% busy = good use</td></tr>
+          <tr><td><b>Response time</b></td><td>Time from your action until the system <b>first reacts</b></td><td>You press a key → the letter appears</td></tr>
+          <tr><td><b>Throughput</b></td><td>Jobs/tasks finished per unit of time</td><td>100 jobs per hour</td></tr>
+          <tr><td><b>Deadline</b></td><td>The latest time by which a task <b>must</b> finish</td><td>The airbag must open in time</td></tr>
+        </table>
+        <p><b>Time slice</b> (from Lesson 1) = a tiny, fixed amount of CPU time (a few milliseconds) given to one program before the OS switches to the next. Also called a <b>quantum</b>.</p>
+      </div>
+      <table>
+        <tr><th>Type</th><th>Core idea</th><th>Priority</th></tr>
+        <tr><td><b>Batch</b></td><td>Similar jobs grouped, run one by one, no user interaction</td><td>🟡</td></tr>
+        <tr><td><b>Multiprogramming</b></td><td>Many programs in RAM; CPU switches when one waits for I/O</td><td>🔴</td></tr>
+        <tr><td><b>Multitasking / Time-sharing</b></td><td>Each task gets a time slice; quick response</td><td>🔴</td></tr>
+        <tr><td><b>Multiprocessing</b></td><td>2 or more CPUs; true parallel work</td><td>🔴</td></tr>
+        <tr><td><b>Distributed</b></td><td>Many computers look like one system</td><td>🟡</td></tr>
+        <tr><td><b>Network</b></td><td>A server shares files, printers and users</td><td>🟡</td></tr>
+        <tr><td><b>Real-time</b></td><td>Must meet deadlines (hard / soft)</td><td>🔴</td></tr>
+        <tr><td><b>Mobile / Embedded</b></td><td>Phones; small OS inside devices</td><td>🟢</td></tr>
+      </table>
+      <p><b>Why different types?</b> Different computers have different goals (no one watching, quick response, deadlines, many machines). Each type also <b>fixed a problem of the one before it</b>: batch wasted CPU time → multiprogramming kept the CPU busy → but users waited → multitasking gave quick response.</p>
+      <p><b>Important:</b> these are not separate boxes. Windows on a quad-core laptop is multiprogramming + multitasking + multiprocessing at the same time.</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="batch">
+      <h2>2. Batch operating system <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Jobs are grouped into batches and run one after another, with no user interaction.</p>
+      <div data-scene="batch"></div>
+      <div class="explain">
+        <p><b>How:</b> users give jobs to an <b>operator</b> → the operator groups <b>similar jobs</b> into a batch → the OS runs them one by one.</p>
+        <p><b>Problems:</b> the <b>CPU sits idle</b> while a job waits for slow I/O; no interaction; hard to give priority to an urgent job.</p>
+        <p><b>Example today:</b> "batch jobs" like monthly payroll or end-of-day reports that run at night. GeeksforGeeks lists insurance-claim processing and stock-market reports.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="multiprogramming">
+      <h2>3. Multiprogramming <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Several programs in RAM; when one waits for I/O, the CPU runs another. Goal: keep the CPU busy.</p>
+      <div data-scene="multiprogramming"></div>
+      <div class="explain">
+        <ul>
+          <li><b>One CPU</b>, many programs in memory. Not true parallelism.</li>
+          <li>Switch happens <b>only when the running program waits for I/O (or finishes)</b>. No time limit.</li>
+          <li><b>Goal:</b> maximise <b>CPU utilisation</b>.</li>
+          <li><b>Weakness:</b> a long job without I/O can hold the CPU; not designed for interactive users.</li>
+          <li>🎯 <b>Degree of multiprogramming</b> = number of programs in memory at one time.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="multitasking">
+      <h2>4. Multitasking / Time-sharing <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">A logical extension of multiprogramming: every task gets a fixed time slice. Goal: quick response time.</p>
+      <div data-scene="multitasking"></div>
+      <div class="explain">
+        <ul>
+          <li>When the slice ends, the OS <b>takes the CPU away</b>, even if the task is not waiting, and gives it to the next task.</li>
+          <li><b>Multitasking</b> usually = one user, many apps (your laptop). <b>Time-sharing</b> = many users share one computer through terminals (a screen + keyboard connected to it). Interviews usually treat them as the same.</li>
+          <li><b>Preemptive vs cooperative</b> <span class="pill imp">🟡</span>: preemptive = the OS can force a switch (Windows, Linux, macOS). Cooperative = each program must give up the CPU itself; one bad program can freeze everything.</li>
+          <li><b>Context switch (first look)</b> = saving where the current task stopped and loading the next one. Full lesson: Lesson 9.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="multiprocessing">
+      <h2>5. Multiprocessing <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Two or more CPUs in one computer, sharing memory, running tasks at the same instant.</p>
+      <div data-scene="multiprocessing"></div>
+      <div class="explain">
+        <p><b>Core</b> = a complete CPU inside one processor chip. A quad-core laptop = 4 CPUs = a multiprocessing system.</p>
+        <p><b>Benefits:</b> more <b>throughput</b> and better <b>reliability</b> (one CPU failing does not stop the whole system).</p>
+        <p>🎯 <b>Symmetric (SMP)</b>: all CPUs are equal and share memory. <b>Asymmetric (AMP)</b>: one master CPU controls the subordinate CPUs; simpler, but the master is a single point of failure.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="distributed">
+      <h2>6. Network OS vs Distributed OS <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Network OS: a server shares resources, each PC keeps its own OS. Distributed OS: many computers look like one.</p>
+      <div data-scene="distributed"></div>
+      <table>
+        <tr><th>Network OS</th><th>Distributed OS</th></tr>
+        <tr><td>Each computer has its own OS</td><td>One OS manages all the computers together</td></tr>
+        <tr><td>User <b>knows</b> which machine has the file</td><td>User sees <b>one single system</b></td></tr>
+        <tr><td>Main use: share files and printers via a server</td><td>Main use: split work across machines</td></tr>
+        <tr><td>Windows Server, Linux, Unix, Novell NetWare</td><td>Mostly research systems (GeeksforGeeks lists LOCUS, Amoeba)</td></tr>
+      </table>
+      <p>🎯 Distributed systems are <b>loosely coupled</b> (no shared memory; they talk over a network). Multiprocessors are <b>tightly coupled</b> (CPUs share memory).</p>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="realtime">
+      <h2>7. Real-time OS (RTOS): hard vs soft <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The result must be correct AND on time. Real-time means predictable, not just fast.</p>
+      <div data-scene="realtime"></div>
+      <table>
+        <tr><th>Hard real-time</th><th>Soft real-time</th></tr>
+        <tr><td>Missing a deadline = system failure</td><td>Missing a deadline sometimes is OK; quality drops</td></tr>
+        <tr><td>Every deadline is guaranteed</td><td>Critical tasks get priority, no strict guarantee</td></tr>
+        <tr><td>Car airbag, air traffic control, industrial control</td><td>Video streaming, online games, multimedia</td></tr>
+      </table>
+      <p>Real RTOS example: <b>FreeRTOS</b>, a "real-time operating system for microcontrollers" (its official site; a microcontroller is a tiny computer chip inside a device). 🎯 Hard real-time systems usually avoid virtual memory (Lesson 29), because it adds unpredictable delay.</p>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="mobile">
+      <h2>8. Mobile and embedded OS <span class="pill aware">🟢 Awareness</span></h2>
+      <ul>
+        <li><b>Mobile OS:</b> runs phones and tablets; manages the touch screen, battery, camera, sensors and apps. Examples: <b>Android</b> (built on the Linux kernel), <b>iOS</b>.</li>
+        <li><b>Embedded OS:</b> a small OS inside a device that does one fixed job (washing machine, smart TV, router, car systems). Many embedded devices use an <b>RTOS</b>.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="example">
+      <h2>9. Real-world example: which OS type is working?</h2>
+      <p class="sub">Match everyday systems to their OS type.</p>
+      <div data-scene="example"></div>
+      <table>
+        <tr><th>Situation</th><th>OS type</th></tr>
+        <tr><td>Salaries calculated overnight, no one watching</td><td><b>Batch</b></td></tr>
+        <tr><td>Coding while Spotify plays and Chrome is open</td><td><b>Multitasking</b></td></tr>
+        <tr><td>8-core laptop running apps truly in parallel</td><td><b>Multiprocessing</b></td></tr>
+        <tr><td>Office PCs printing through a central server</td><td><b>Network OS</b></td></tr>
+        <tr><td>Car airbag controller</td><td><b>Hard real-time</b></td></tr>
+        <tr><td>YouTube / Netflix playback</td><td><b>Soft real-time</b></td></tr>
+        <tr><td>WhatsApp on an Android phone</td><td><b>Mobile OS</b></td></tr>
+      </table>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="relevance">
+      <h2>10. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li>Every laptop and server you use is <b>multitasking + multiprocessing</b>. That is why <b>multithreading</b> can speed up programs on multi-core CPUs (Lesson 10).</li>
+        <li><b>Batch jobs</b> are everywhere at work: nightly data loads, report generation, scheduled scripts.</li>
+        <li>Company backends (cloud, microservices) use <b>many computers together</b>: the same idea as distributed systems.</li>
+        <li>Embedded/IoT and automotive jobs use <b>RTOS</b> ideas: deadlines and priorities.</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="differences">
+      <h2>11. Important differences</h2>
+      <h3>11.1 Multiprogramming vs Multitasking vs Multiprocessing <span class="pill must">🔴 Very common</span></h3>
+      <table>
+        <tr><th>Point</th><th>Multiprogramming</th><th>Multitasking</th><th>Multiprocessing</th></tr>
+        <tr><td>Basic idea</td><td>Many programs in RAM; switch on I/O wait</td><td>Tasks share the CPU with time slices</td><td>2+ CPUs run tasks at the same time</td></tr>
+        <tr><td>CPUs</td><td>1</td><td>1 (can be more)</td><td>2 or more</td></tr>
+        <tr><td>When does it switch?</td><td>Running program waits for I/O or finishes</td><td>Time slice ends</td><td>Each CPU has its own task</td></tr>
+        <tr><td>Main goal</td><td><b>Maximise CPU utilisation</b></td><td><b>Minimise response time</b></td><td><b>Throughput + reliability</b></td></tr>
+        <tr><td>True parallelism?</td><td>No</td><td>No</td><td><b>Yes</b></td></tr>
+        <tr><td>Interactive?</td><td>Not designed for it</td><td>Yes</td><td>Yes</td></tr>
+      </table>
+      <p><b>Multithreading</b> (one line): one program split into smaller parts called threads that can run concurrently. Full lesson: Lesson 10.</p>
+      <h3>11.2 Batch vs Time-sharing <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Batch</th><th>Time-sharing</th></tr>
+        <tr><td>No user interaction</td><td>Interactive</td></tr>
+        <tr><td>Goal: maximise processor use</td><td>Goal: minimise response time</td></tr>
+        <tr><td>Jobs run one after another</td><td>Each task gets time slices</td></tr>
+      </table>
+      <p>Hard vs soft real-time: see <a href="#realtime">section 7</a>. Network vs distributed: see <a href="#distributed">section 6</a>.</p>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Operating systems can be classified by how they manage the CPU and users: batch, multiprogramming, multitasking or time-sharing, multiprocessing, distributed, network, real-time, and mobile or embedded operating systems."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"The main types are batch, multiprogramming, multitasking, multiprocessing, distributed, network and real-time. In a batch OS, similar jobs are grouped and run one by one without user interaction. Multiprogramming keeps several programs in memory and switches the CPU when one waits for I/O, to keep the CPU busy. Multitasking, or time-sharing, gives each task a small time slice so every user gets a quick response. Multiprocessing uses two or more CPUs for true parallel execution. A distributed OS makes many computers look like one system, and a network OS lets a server share files and printers. A real-time OS must meet deadlines: hard real-time, like airbag control, can never miss one, while soft real-time, like video streaming, can tolerate small delays."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What are the different types of operating systems?</summary>Batch, multiprogramming, multitasking/time-sharing, multiprocessing, distributed, network, real-time, mobile/embedded.</details>
+      <details class="qa"><summary>Q2. What is the objective of multiprogramming?</summary>To keep the CPU busy (maximise CPU utilisation): when one program waits for I/O, the CPU runs another program from memory.</details>
+      <details class="qa"><summary>Q3. What is a time-sharing system?</summary>An OS where many users or tasks share one CPU, each getting a small time slice in turn, so everyone gets a quick response.</details>
+      <details class="qa"><summary>Q4. Multiprogramming vs multitasking?</summary>Multiprogramming switches only when a program waits for I/O (goal: CPU utilisation). Multitasking switches when the time slice ends (goal: response time). Multitasking is a logical extension of multiprogramming.</details>
+      <details class="qa"><summary>Q5. Multitasking vs multiprocessing?</summary>Multitasking = many tasks share one CPU by fast switching (looks parallel). Multiprocessing = two or more CPUs running tasks at the same time (truly parallel).</details>
+      <details class="qa"><summary>Q6. What is a real-time OS? Hard vs soft?</summary>An OS that must give correct results within a deadline. Hard: missing a deadline is failure (airbag). Soft: occasional misses are tolerated (video streaming).</details>
+      <details class="qa"><summary>Q7. Advantages of a multiprocessor system?</summary>More throughput (more work per second) and better reliability (one CPU failing does not stop the whole system).</details>
+      <details class="qa"><summary>Q8. Cooperative vs preemptive multitasking?</summary>Cooperative: each program gives up the CPU by itself. Preemptive: the OS can take the CPU away at any time (modern OSes).</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Is Windows multitasking or multiprocessing?</summary>Both. It is multitasking, and on a multi-core CPU it is also multiprocessing.</details>
+      <details class="qa"><summary>Is Android a real-time OS?</summary>No. It is a mobile (general-purpose) OS. An RTOS example is FreeRTOS.</details>
+      <details class="qa"><summary>Can a single-core CPU do multiprocessing?</summary>No. It can do multitasking (fast switching), but multiprocessing needs 2 or more CPUs/cores.</details>
+      <details class="qa"><summary>What problem of batch OS did multiprogramming solve?</summary>CPU idle time while a job waits for I/O.</details>
+      <details class="qa"><summary>Which type is your laptop's OS?</summary>A general-purpose OS that is multiprogramming + multitasking + multiprocessing.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"Multiprogramming and multiprocessing are the same." No: multiprogramming = many programs on <b>one</b> CPU; multiprocessing = <b>many CPUs</b>.</li>
+          <li>"Multitasking means tasks run at the exact same time." On one CPU it is <b>fast switching</b>.</li>
+          <li>"Real-time means very fast." It means <b>predictable</b>: always meets deadlines.</li>
+          <li>Mixing up examples: video streaming is <b>soft</b>, airbag is <b>hard</b>.</li>
+          <li>Thinking an OS can be only one type. Modern OSes combine several.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Symmetric multiprocessing (SMP):</b> all CPUs equal, share memory, each runs OS tasks. <b>Asymmetric (AMP):</b> one master CPU controls the others.</li>
+        <li><b>Tightly coupled</b> = CPUs share memory (multiprocessor). <b>Loosely coupled</b> = separate computers with their own memory over a network (distributed).</li>
+        <li><b>Degree of multiprogramming</b> = number of processes in memory at a time.</li>
+        <li><b>Batch goal:</b> maximise processor use. <b>Time-sharing goal:</b> minimise response time.</li>
+        <li>Hard real-time systems usually avoid virtual memory (it adds unpredictable delay).</li>
+      </ul>
+    </section>
+
+    <!-- 14 -->
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=povNcHSasgs" target="_blank" rel="noopener">Gate Smashers L-1.2: Batch Operating System (YouTube, Hindi)</a></td><td>Batch OS explained on a whiteboard with its drawbacks.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=3MqyDWDpZoI" target="_blank" rel="noopener">Gate Smashers L-1.3: Multiprogramming and Multitasking (YouTube, Hindi)</a></td><td>Multiprogramming vs multitasking with real-life examples.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/types-of-operating-systems/" target="_blank" rel="noopener">GeeksforGeeks: Types of Operating Systems</a></td><td>Text + diagrams for each type with examples.</td></tr>
+        <tr><td><a href="https://www.tutorialspoint.com/operating_system/os_types.htm" target="_blank" rel="noopener">TutorialsPoint: Types of Operating System</a></td><td>Short text: batch, time-sharing, distributed, network, real-time (hard/soft).</td></tr>
+      </table>
+    </section>
+
+    <!-- 15 -->
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>Batch:</b> jobs grouped, run one by one, no interaction → CPU idle during I/O.</li>
+        <li><b>Multiprogramming:</b> many programs in RAM, switch on I/O wait → <b>maximise CPU use</b>.</li>
+        <li><b>Multitasking / time-sharing:</b> time slices → <b>minimise response time</b>. <b>Multiprocessing:</b> 2+ CPUs → <b>true parallelism</b>.</li>
+        <li><b>Distributed</b> = many computers look like one; <b>Network OS</b> = a server shares files/printers, each PC keeps its own OS.</li>
+        <li><b>Real-time</b> = must meet deadlines. <b>Hard</b> (airbag) never misses; <b>soft</b> (video streaming) can miss a little.</li>
+      </ol>
+    </section>
+
+    <!-- 16 -->
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a real-time operating system? Explain hard and soft real-time with one example each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A real-time OS must give a correct result <b>within a deadline</b>; timing must be predictable. <b>Hard real-time:</b> missing a deadline means failure (car airbag control). <b>Soft real-time:</b> an occasional missed deadline is acceptable, quality just drops (video streaming).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why was multiprogramming introduced? Which problem of the batch OS did it solve?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">In a batch OS the CPU sat <b>idle</b> whenever the running job waited for slow I/O. Multiprogramming keeps several programs in RAM, so when one waits for I/O, the CPU runs another. This <b>maximises CPU utilisation</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> Name the OS type for each: (a) salaries for 50,000 employees calculated every night with no one at the computer; (b) a car's crash sensor telling the airbag to open; (c) watching YouTube on your phone while WhatsApp messages arrive.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) <b>Batch</b>: big repeated job, no interaction. (b) <b>Hard real-time</b>: a late airbag is a failure. (c) <b>Mobile OS</b> (Android/iOS) doing <b>multitasking</b>; the video playback itself is a <b>soft real-time</b> task.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give the difference between multiprogramming, multitasking and multiprocessing (at least 3 points).
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>CPUs:</b> 1, 1, 2 or more. <b>Switch:</b> on I/O wait; when the time slice ends; each CPU runs its own task. <b>Goal:</b> CPU utilisation; response time; throughput and reliability. <b>Parallel:</b> only multiprocessing is truly parallel.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Thinking)</b> Your laptop has a quad-core CPU and 10 apps are open. Multitasking, multiprocessing, or both?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Both.</b> 4 cores can run 4 tasks at the same instant (multiprocessing). With 10 apps, each core also switches between tasks using time slices (multitasking). Modern OSes combine several types.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> The main objective of multiprogramming is to:
+        <div class="opts"><button data-k="a">(a) Minimise response time</button><button data-k="b">(b) Maximise CPU utilisation</button><button data-k="c">(c) Allow many CPUs to work together</button><button data-k="d">(d) Meet strict deadlines</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. (a) is the goal of time-sharing, (c) is multiprocessing, (d) is real-time.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which of the following is a <b>hard</b> real-time system?
+        <div class="opts"><button data-k="a">(a) Video streaming</button><button data-k="b">(b) Online gaming</button><button data-k="c">(c) Car airbag control</button><button data-k="d">(d) A spreadsheet program</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. A late airbag is a failure. (a) and (b) are soft real-time; (d) is not real-time.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> A system in which two or more CPUs run processes at the same time is called:
+        <div class="opts"><button data-k="a">(a) Multiprogramming</button><button data-k="b">(b) Multitasking</button><button data-k="c">(c) Multiprocessing</button><button data-k="d">(d) Batch processing</button></div>
+        <div class="feedback explain">Answer: <b>(c) Multiprocessing</b>: more than one CPU, true parallelism.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../01-introduction-to-operating-systems/">← Lesson 1: Introduction to Operating Systems</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../03-kernel-shell-user-kernel-mode/"><b>Lesson 3: Kernel, Shell, User mode vs Kernel mode →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>
