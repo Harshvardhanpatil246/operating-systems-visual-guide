@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7: Program vs Process, Process Memory Layout | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 7</h4>
+    <a href="#what">1. Program vs process</a>
+    <a href="#many">2. One program, many processes</a>
+    <a href="#contents">3. What a process has</a>
+    <a href="#layout">4. Memory layout</a>
+    <a href="#grow">5. Stack and heap in action</a>
+    <a href="#overflow">6. Stack overflow</a>
+    <a href="#example">7. Real-world example</a>
+    <a href="#relevance">8. Practical relevance</a>
+    <a href="#differences">9. Important differences</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (60)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 2 · Processes &amp; Threads</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 7: Program vs Process, Process Memory Layout</h1>
+      <p class="oneliner">In one line: a <b>program</b> is a file of instructions on the disk (passive); a <b>process</b> is that program <b>while it is running</b> in memory (active). Every process gets its own memory, split into <b>text, data, heap and stack</b>.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 60 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. Program vs process <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">A program sits on the disk. A process is that program running in RAM.</p>
+      <div data-scene="program-to-process"></div>
+      <div class="explain">
+        <h3>Words you need first</h3>
+        <table>
+          <tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+          <tr><td><b>Instruction</b></td><td>One small order the CPU can carry out</td><td>"add these two numbers"</td></tr>
+          <tr><td><b>Executable file</b></td><td>A file holding a program's machine instructions, ready to run</td><td><code>chrome.exe</code>, <code>/usr/bin/python3</code></td></tr>
+          <tr><td><b>Register</b> (Lesson 6)</td><td>A tiny, very fast storage box inside the CPU</td><td>Holds numbers being worked on</td></tr>
+          <tr><td><b>Program counter (PC)</b> (Lesson 6)</td><td>Register holding the address of the next instruction</td><td>"Next: instruction 44"</td></tr>
+          <tr><td><b>Variable</b></td><td>A named box in memory holding a value</td><td><code>int count = 5;</code></td></tr>
+          <tr><td><b>Function call</b></td><td>Code jumps into a function, runs it, comes back</td><td><code>main()</code> calls <code>add(2, 3)</code></td></tr>
+        </table>
+        <p><b>Program</b> = a set of instructions stored in a file on the disk. It does nothing by itself and uses no CPU or RAM: a <b>passive</b> entity.</p>
+        <p><b>Process</b> = a <b>program in execution</b>: loaded into RAM and running, using CPU time, memory and files. It changes every moment: an <b>active</b> entity. (First look in Lesson 1: Chrome on disk = program; Chrome open on screen = process.)</p>
+        <p><b>Analogy:</b> a recipe in a cookbook is the program. Cooking it in the kitchen is the process. One recipe can be cooked by three cooks at once.</p>
+        <p><b>How it happens:</b> you start the program → the OS makes a <b>system call</b> to create a process (Lesson 4: <code>fork</code> + <code>exec</code> on Linux, <code>CreateProcess</code> on Windows) → loads the code into RAM → gives it a <b>PID</b> and its own memory → the CPU runs it. Close it → the process ends; the program file stays on the disk.</p>
+        <p><b>Why the OS needs "processes":</b> to keep each run of a program <b>separate</b> (own memory, own progress), to <b>protect</b> runs from each other, and to <b>pause and resume</b> each one when sharing the CPU.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="many">
+      <h2>2. One program, many processes <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Run the same program three times and you get three processes: same code, different data.</p>
+      <div data-scene="many-processes"></div>
+      <div class="explain">
+        <ul>
+          <li>Each process has its <b>own PID</b>, its <b>own memory</b> and its <b>own data</b>, even though the code is the same.</li>
+          <li>If one crashes or is closed, the others keep running. The program file is not affected.</li>
+          <li><b>Chrome goes further:</b> even one window uses several processes (a main browser process plus separate processes for tabs and sites). That is why Task Manager shows many Chrome entries.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="contents">
+      <h2>3. What does a process have? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">A process is not just code: it is code plus everything the OS needs to run it.</p>
+      <div data-scene="process-contents"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Part</th><th>What it is</th><th>Simple meaning</th></tr>
+          <tr><td><b>PID (Process ID)</b></td><td>A unique number given by the OS</td><td>Like a roll number; used to find, watch or kill the process</td></tr>
+          <tr><td><b>Own memory (address space)</b></td><td>The memory range only this process may use</td><td>Holds its text, data, heap and stack</td></tr>
+          <tr><td><b>CPU state</b></td><td>Program counter + other registers</td><td>"Where am I, what was I doing?" Saved on pause, restored on resume</td></tr>
+          <tr><td><b>Open files / resources</b></td><td>Files, network connections in use</td><td>Word has <code>resume.docx</code> open</td></tr>
+          <tr><td><b>State</b></td><td>New, ready, running, waiting, finished</td><td>Full lesson: Lesson 8</td></tr>
+        </table>
+        <p>🔜 <b>Preview only:</b> the OS keeps all this in a record called the <b>PCB (Process Control Block)</b>: Lesson 8. Saving one process's CPU state and loading another's is a <b>context switch</b>: Lesson 9. A process can have several <b>threads</b> (smaller paths of execution inside it): Lesson 10.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="layout">
+      <h2>4. Process memory layout: text, data, heap, stack <span class="pill must">🔴 Very common question</span></h2>
+      <p class="sub">The answer to "What are the sections of a process in memory?"</p>
+      <div data-scene="memory-layout"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Section</th><th>What it stores</th><th>Size</th><th>Example in C</th></tr>
+          <tr><td><b>Text (code)</b></td><td>The program's machine instructions; usually <b>read-only</b></td><td>Fixed</td><td>Compiled code of <code>main()</code></td></tr>
+          <tr><td><b>Data</b></td><td><b>Global</b> and <b>static</b> variables</td><td>Fixed</td><td><code>int total = 0;</code> outside functions</td></tr>
+          <tr><td><b>Heap</b></td><td>Memory asked for <b>at run time</b>; stays until freed</td><td>Grows <b>up</b></td><td><code>malloc(...)</code>; Java <code>new Student()</code></td></tr>
+          <tr><td><b>Stack</b></td><td>One <b>stack frame</b> per function call: local variables, parameters, return address; freed automatically</td><td>Grows <b>down</b></td><td><code>int x = 5;</code> inside a function</td></tr>
+        </table>
+        <p><b>Global variable</b> = declared outside all functions. <b>Static variable</b> = keeps its value between calls. <b>Stack frame</b> = the block of stack memory for one function call. <b>Return address</b> = where to go back when the function ends.</p>
+        <p><b>Order, bottom to top:</b> Text → Data → Heap ⬆ … free space … ⬇ Stack. Memory trick: "<b>T</b>hat <b>D</b>og <b>H</b>as <b>S</b>pots". Stack and heap grow <b>towards each other</b>, sharing the free space, so neither needs a fixed size in advance.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="grow">
+      <h2>5. Stack and heap in action <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Function calls push and pop stack frames; malloc and new take memory from the heap.</p>
+      <div data-scene="stack-heap-grow"></div>
+      <div class="explain">
+<pre><code>int add(int a, int b) {   // a, b → stack (parameters)
+    int sum = a + b;      // sum  → stack (local variable)
+    return sum;
+}
+int main() {
+    int x = add(2, 3);                    // x → stack
+    int *arr = malloc(100 * sizeof(int)); // arr (pointer) → stack, the 100 ints → heap
+}</code></pre>
+        <p>Each call <b>pushes</b> a frame; each return <b>pops</b> it. Last in, first out, like a stack of plates. Heap memory stays until it is freed: by you (<code>free</code> / <code>delete</code>) in C/C++, or by the <b>garbage collector</b> in Java and Python.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="overflow">
+      <h2>6. Stack overflow: a real crash <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The stack has a fixed, limited size. Infinite recursion fills it up.</p>
+      <div data-scene="stack-overflow"></div>
+      <div class="explain">
+<pre><code>int fact(int n) {
+    return n * fact(n - 1);   // ❌ no base case: never stops
+}
+// ✅ fix:  if (n &lt;= 1) return 1;   before the recursive call</code></pre>
+        <p><b>Stack overflow</b> = the stack needs more space than it has, and the program crashes. <b>Most common cause:</b> infinite or very deep recursion. You usually see a <b>segmentation fault</b> in C on Linux, or a <code>StackOverflowError</code> in Java. (<b>Recursion</b> = a function calling itself; <b>base case</b> = where it stops; <b>segmentation fault</b> = the OS stops a program that used memory it is not allowed to use.) <b>Another cause:</b> a huge local array inside a function. Put big arrays on the heap instead.</p>
+        <p>💡 The website <b>Stack Overflow</b> is named after this error.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="example">
+      <h2>7. Real-world example: see processes on your laptop</h2>
+      <p class="sub">Task Manager on Windows, <code>ps</code> on Linux / macOS.</p>
+      <div data-scene="task-manager"></div>
+      <div class="explain">
+        <p><b>Windows:</b> press <b>Ctrl + Shift + Esc</b> → Task Manager → <b>Details</b> tab: every row is a process, with its PID. <b>Linux / macOS:</b> type <code>ps</code> (or <code>ps aux</code> for all processes).</p>
+        <p><b>End task</b> (or <code>kill &lt;PID&gt;</code> on Linux) ends the <b>process</b>; the <b>program</b> stays on the disk. Your code can get its own PID with the <code>getpid</code> system call (Lesson 4). The numbers in the animation are only an example; your PIDs will differ.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="relevance">
+      <h2>8. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li><b><code>StackOverflowError</code> in Java / segmentation fault in C</b> on a recursion problem in a coding test = missing or wrong <b>base case</b>.</li>
+        <li><b>Memory leak</b> = heap memory taken but never freed (C/C++). The process keeps growing until it slows down or crashes. Garbage-collected languages (Java, Python) free unused objects, but leaks are still possible if you keep references.</li>
+        <li>In Java, <code>int x = 5;</code> inside a method lives on the stack; <code>new Student()</code> creates an object on the heap, and the stack holds only a reference to it.</li>
+        <li><b>"Not responding" → End task</b>, or <code>kill PID</code> on a Linux server, is everyday process management.</li>
+        <li>Servers often run <b>one program as several processes</b> to serve more users.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Important differences</h2>
+      <h3>9.1 Program vs Process <span class="pill must">🔴 Very common question</span></h3>
+      <table>
+        <tr><th>Point</th><th>Program</th><th>Process</th></tr>
+        <tr><td>What it is</td><td>A set of instructions in a file</td><td>A program <b>in execution</b></td></tr>
+        <tr><td>Nature</td><td><b>Passive</b></td><td><b>Active</b></td></tr>
+        <tr><td>Where</td><td><b>Disk</b> (secondary storage)</td><td><b>RAM</b> (main memory), while running</td></tr>
+        <tr><td>Lifetime</td><td>Until the file is deleted</td><td>Until it finishes or is killed</td></tr>
+        <tr><td>Resources</td><td>Only disk space</td><td>CPU time, memory, open files, I/O</td></tr>
+        <tr><td>Identity</td><td>File name, e.g. <code>chrome.exe</code></td><td>Unique <b>PID</b></td></tr>
+        <tr><td>Tracking record</td><td>None</td><td><b>PCB</b> (Lesson 8)</td></tr>
+        <tr><td>Count</td><td>One file</td><td><b>Many processes</b> can run one program</td></tr>
+      </table>
+      <h3>9.2 Stack vs Heap <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Point</th><th>Stack</th><th>Heap</th></tr>
+        <tr><td>Stores</td><td>Local variables, parameters, return addresses</td><td>Memory asked for at run time (<code>malloc</code>, <code>new</code>)</td></tr>
+        <tr><td>Who frees it</td><td><b>Automatic</b>, when the function returns</td><td><b>You</b> (<code>free</code>/<code>delete</code>) or the <b>garbage collector</b></td></tr>
+        <tr><td>Lifetime</td><td>Only while the function runs</td><td>Until freed; can outlive the function</td></tr>
+        <tr><td>Speed</td><td>Generally faster</td><td>Generally slower to allocate</td></tr>
+        <tr><td>Size</td><td>Smaller, limited</td><td>Larger</td></tr>
+        <tr><td>Grows</td><td><b>Down</b></td><td><b>Up</b></td></tr>
+        <tr><td>Typical error</td><td><b>Stack overflow</b></td><td><b>Memory leak</b>, fragmentation</td></tr>
+      </table>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say them like this</h3>
+      <p class="say">"A process is a program in execution. It is an active entity that has its own memory, a process ID, a program counter and registers, and resources such as open files."</p>
+      <p class="say">"A program is a passive set of instructions stored on disk. When it is loaded into memory and starts running, it becomes a process, which is active and uses CPU, memory and I/O. One program can have many processes."</p>
+      <h3>🗣️ 30-second answer: "What is a process? How is it laid out in memory?"</h3>
+      <p class="say">"A process is a program in execution. A program is just a passive file of instructions on the disk; when the OS loads it into RAM and starts running it, it becomes an active process. The OS gives each process a unique PID, its own memory, and saves its CPU state, that is the program counter and registers, so it can pause and resume it. One program, like Chrome, can run as many processes. A process's memory has four sections: text, which holds the code; data, for global and static variables; the heap, for dynamic memory like malloc or new, which grows upward; and the stack, for function calls and local variables, which grows downward. If recursion never stops, the stack runs out of space and we get a stack overflow."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is a process?</summary>A program in execution: an active entity with its own memory, PID, CPU state (program counter, registers) and resources.</details>
+      <details class="qa"><summary>Q2. Difference between a program and a process?</summary>Program = passive instructions on disk; process = active, running instance in RAM, using CPU and memory, with a PID and a PCB. One program can create many processes.</details>
+      <details class="qa"><summary>Q3. What are the sections of a process in memory?</summary>Text (code), data (global/static variables), heap (dynamic memory), stack (function calls, local variables).</details>
+      <details class="qa"><summary>Q4. What is stored on the stack and what on the heap?</summary>Stack: local variables, parameters, return addresses; one frame per call; freed automatically. Heap: memory allocated at run time with <code>malloc</code>/<code>new</code>; freed by the programmer or the garbage collector.</details>
+      <details class="qa"><summary>Q5. What is a stack overflow? Give an example.</summary>The stack runs out of its limited space and the program crashes. Common cause: infinite or very deep recursion, e.g. factorial without a base case.</details>
+      <details class="qa"><summary>Q6. What is a PID?</summary>Process ID: a unique number the OS gives each process, used to identify, monitor or kill it.</details>
+      <details class="qa"><summary>Q7. Can one program have multiple processes?</summary>Yes. Opening the same program several times creates several processes, each with its own PID and memory. Chrome even uses several processes for one window.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Where are global, local and <code>new</code> variables stored?</summary>Globals/statics → data section. Locals → stack. Objects from <code>new</code> / memory from <code>malloc</code> → heap.</details>
+      <details class="qa"><summary>Why do the stack and heap grow towards each other?</summary>So both share the free space in the middle and neither needs a fixed size in advance.</details>
+      <details class="qa"><summary>Why is the text section read-only?</summary>So the program cannot accidentally change its own instructions.</details>
+      <details class="qa"><summary>What happens to the program when you close the process?</summary>Nothing. The process ends and its memory is freed; the program file stays on the disk.</details>
+      <details class="qa"><summary>What is a memory leak?</summary>Heap memory that is allocated but never freed, so the process keeps using more and more memory.</details>
+      <details class="qa"><summary>How do you see processes on Windows / Linux?</summary>Task Manager (Details tab shows PIDs) / the <code>ps</code> command.</details>
+      <details class="qa"><summary>How does the OS create a process?</summary>Through a system call: <code>fork</code> + <code>exec</code> on Linux, <code>CreateProcess</code> on Windows (Lesson 4; more in Lesson 11).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"A program and a process are the same." A program is <b>passive</b> (on disk); a process is <b>active</b> (running in RAM).</li>
+          <li>"A process is stored on the disk." The <b>program</b> is on the disk; the <b>process</b> lives in RAM while running.</li>
+          <li>Mixing up stack and heap: locals → <b>stack</b>; <code>malloc</code>/<code>new</code> → <b>heap</b>.</li>
+          <li>Putting global variables on the stack. They are in the <b>data</b> section.</li>
+          <li>"Stack overflow happens when the heap is full." It is the <b>stack</b> that runs out, usually from deep or infinite recursion.</li>
+          <li>Forgetting that the stack frees memory <b>automatically</b>, but heap memory must be freed (in C/C++).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>The data section is often split into <b>initialized data</b> (globals/statics given a value, e.g. <code>int a = 5;</code>) and <b>BSS</b> (globals/statics not given a value; set to <b>zero</b>). The <code>size</code> command shows text, data and bss sizes of an executable.</li>
+        <li>A process is sometimes called a <b>job</b> or <b>task</b> in older books.</li>
+        <li>A stack frame is also called an <b>activation record</b>.</li>
+        <li>When the heap needs more memory, <code>malloc</code> (a library function) asks the OS with a system call (Lesson 4).</li>
+        <li>MCQ lines: "<b>A process is a program in execution</b>"; program = <b>passive</b> entity, process = <b>active</b> entity.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=OrM7nZcxXZU" target="_blank" rel="noopener">Process Management (Processes and Threads): Neso Academy</a></td><td>Board-style lecture introducing processes (threads come in Lesson 10). Title and channel checked on YouTube.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=process+memory+layout+stack+heap+text+data" target="_blank" rel="noopener">YouTube search: process memory layout</a></td><td>⚠️ A <b>search link</b>, not one checked video. Pick a short video that shows the four sections.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/difference-between-program-and-process/" target="_blank" rel="noopener">GeeksforGeeks: Difference between Program and Process</a></td><td>Comparison table: passive vs active, disk vs RAM, lifetime, resources, PCB.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/c/memory-layout-of-c-program/" target="_blank" rel="noopener">GeeksforGeeks: Memory Layout of C Program</a></td><td>Diagram of text, initialized data, BSS, heap and stack, with small C examples.</td></tr>
+        <tr><td><a href="https://www.tutorialspoint.com/operating_system/os_processes.htm" target="_blank" rel="noopener">TutorialsPoint: Processes</a></td><td>Short text: "a process is a program in execution" and the stack / heap / text / data picture.</td></tr>
+        <tr><td><a href="https://en.wikipedia.org/wiki/Stack_overflow" target="_blank" rel="noopener">Wikipedia: Stack overflow</a></td><td>What a stack overflow is, with infinite-recursion and large-array examples in C.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Program = passive</b> file of instructions on the disk. <b>Process = program in execution</b>, active, in RAM.</li>
+        <li><b>One program → many processes</b>, each with its own PID, memory and CPU state.</li>
+        <li>A process has: <b>PID, own memory, CPU state (program counter + registers), open files</b>, and a state (Lesson 8).</li>
+        <li><b>Layout (bottom → top): Text → Data → Heap ⬆ … ⬇ Stack.</b> Stack and heap grow towards each other.</li>
+        <li><b>Stack overflow</b> = stack runs out, usually from infinite/deep recursion → add a <b>base case</b>.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 60 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is a process? Use the words <i>program</i>, <i>RAM</i> and <i>active</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A process is a <b>program</b> in execution. When a program is loaded from the disk into <b>RAM</b> and starts running, it becomes a process. It is <b>active</b>: it uses CPU time, memory and files, and it has its own PID, memory and CPU state.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does the OS give every process its own memory and its own PID? Give two reasons.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Own memory:</b> protection, so a buggy or crashing process cannot damage another, and the same program can run many times with different data. <b>PID:</b> so the OS (and you) can identify each process separately, for scheduling, monitoring or killing it, even when many processes run the same program.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You run <code>python3 bot.py</code> in two terminal windows. How many programs and processes are there? Then you stop the first one. What happens to the program file and to the second process?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>One program, two processes</b>, each with its own PID and memory. Stopping the first ends only that process and frees its memory. The second process keeps running, and the program files stay on the disk unchanged.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Layout)</b> In this code, where is each of <code>total</code>, <code>x</code>, <code>p</code> and the memory from <code>malloc</code>: text, data, heap or stack?<br><code>int total = 0; int main() { int x = 10; int *p = malloc(100 * sizeof(int)); }</code>
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><code>total</code> (global) → <b>data</b>. <code>x</code> (local) → <b>stack</b>. <code>p</code> (a local pointer variable) → <b>stack</b>. The 100 ints that <code>malloc</code> returns → <b>heap</b>. The compiled instructions of <code>main</code> → <b>text</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Debugging)</b> Your recursive factorial crashes with a <code>StackOverflowError</code> in Java. Most likely reason, why it crashes, and the fix?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The base case is missing or never reached, so the function keeps calling itself. Each call pushes a new frame on the stack and none is removed, so the limited stack fills up and the program crashes. Fix: add a correct base case, e.g. <code>if (n &lt;= 1) return 1;</code> (or use a loop for very deep cases).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> A process is best described as:
+        <div class="opts"><button data-k="a">(a) A program stored on the hard disk</button><button data-k="b">(b) A program in execution</button><button data-k="c">(c) A compiled source file</button><button data-k="d">(d) A part of the CPU</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. A program on disk is still just a program; it becomes a process when it runs.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M2.</b> Local variables of a function are stored in the:
+        <div class="opts"><button data-k="a">(a) Text section</button><button data-k="b">(b) Data section</button><button data-k="c">(c) Heap</button><button data-k="d">(d) Stack</button></div>
+        <div class="feedback explain">Answer: <b>(d) Stack</b>, inside the function's stack frame.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Infinite recursion in a program most likely causes:
+        <div class="opts"><button data-k="a">(a) Heap overflow</button><button data-k="b">(b) Deadlock</button><button data-k="c">(c) Stack overflow</button><button data-k="d">(d) Page fault</button></div>
+        <div class="feedback explain">Answer: <b>(c) Stack overflow</b>. Every call adds a stack frame and none is removed.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../06-interrupts-buffering-spooling/">← Lesson 6: Interrupts, Buffering and Spooling</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../08-process-states-and-pcb/"><b>Lesson 8: Process States and PCB →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

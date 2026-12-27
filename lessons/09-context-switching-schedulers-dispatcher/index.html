@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 9: Context Switching, Schedulers and Dispatcher | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 9</h4>
+    <a href="#context">1. Context switch</a>
+    <a href="#overhead">2. Pure overhead</a>
+    <a href="#triggers">3. What triggers it</a>
+    <a href="#schedulers">4. Three schedulers</a>
+    <a href="#mix">5. CPU-bound vs I/O-bound</a>
+    <a href="#dispatcher">6. Dispatcher</a>
+    <a href="#example">7. Real-world example</a>
+    <a href="#relevance">8. Practical relevance</a>
+    <a href="#differences">9. Important differences</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (63)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill must">🔴 Context switching: must learn</span><span class="pill">Module 2 · Processes &amp; Threads</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 9: Context Switching, Schedulers and Dispatcher</h1>
+      <p class="oneliner">In one line: a <b>context switch</b> saves the running process's state in its PCB and loads another process's state. <b>Schedulers</b> decide <i>which</i> process goes next; the <b>dispatcher</b> actually <i>hands the CPU</i> to it.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 63 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="context">
+      <h2>1. What is a context switch? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Save the state of one process, load the state of another. Save → Pick → Load → Resume.</p>
+      <div data-scene="context-switch"></div>
+      <div class="explain">
+        <p><b>Quick recall (Lesson 8):</b> a process moves through <b>New → Ready → Running → Waiting → Terminated</b>; on one CPU core only one process is <i>Running</i>. Each process has a <b>PCB (Process Control Block)</b>: the OS's record of it (process ID, state, program counter, registers, priority, memory info…).</p>
+        <h3>Words you need first</h3>
+        <table>
+          <tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+          <tr><td><b>Register</b></td><td>A tiny, very fast storage box inside the CPU (Lesson 6)</td><td>Holds the numbers the CPU is working on</td></tr>
+          <tr><td><b>Program counter (PC)</b></td><td>Register holding the address of the <b>next instruction</b></td><td>"Next: instruction 105 of Chrome"</td></tr>
+          <tr><td><b>Ready queue</b></td><td>The waiting line of processes that only need the CPU</td><td>Spotify, Chrome, VS Code waiting for a turn</td></tr>
+          <tr><td><b>Time slice</b> (time quantum)</td><td>Small amount of CPU time given before the OS may switch (Lesson 1)</td><td>A few milliseconds</td></tr>
+          <tr><td><b>Overhead</b></td><td>Time spent on management, not on the real job</td><td>Filling forms before the actual work</td></tr>
+        </table>
+        <p><b>Context</b> = the saved state of a process: program counter + CPU registers + other information needed to continue it later. It is kept in the process's <b>PCB</b>. Like a <b>bookmark</b> in a book.</p>
+        <p><b>Context switch</b> = the CPU stops one process, <b>saves its context into its PCB</b>, and <b>loads the saved context of another process</b> from that process's PCB, so the other one continues where it stopped.</p>
+        <p><b>Why?</b> Without it there is no multitasking: one program would have to finish completely before the next could start.</p>
+        <pre><code>P1 RUNNING
+  │ 1. timer interrupt / system call / I/O request → OS takes control (kernel mode)
+  │ 2. SAVE    P1's program counter + registers → PCB1  (P1 becomes Ready or Waiting)
+  │ 3. PICK    scheduler chooses P2
+  │ 4. LOAD    P2's program counter + registers ← PCB2
+  ▼ 5. RESUME  P2 continues exactly where it stopped</code></pre>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="overhead">
+      <h2>2. Context switching is pure overhead <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">While states are being saved and loaded, no program does useful work.</p>
+      <div data-scene="overhead"></div>
+      <ul>
+        <li>Context-switch time = <b>overhead</b>: the CPU only does bookkeeping.</li>
+        <li><b>Too many switches</b> → a big share of CPU time is wasted → the system gets slower.</li>
+        <li>How long one switch takes depends on the <b>hardware</b> (number of registers, memory speed) and on the OS. There is no fixed number to memorise.</li>
+        <li><b>Time slice size matters:</b> very small → too many switches; very large → other processes wait long and apps feel slow. (Round Robin: Lesson 16.)</li>
+      </ul>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="triggers">
+      <h2>3. What triggers a context switch? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Timer, I/O wait, higher priority, or the process finishes.</p>
+      <div data-scene="triggers"></div>
+      <table>
+        <tr><th>Trigger</th><th>What happens</th><th>Example</th></tr>
+        <tr><td><b>Timer interrupt</b> (time slice over)</td><td>The timer fires; the OS takes the CPU back and gives it to the next process</td><td>Chrome used its few milliseconds; Spotify's turn</td></tr>
+        <tr><td><b>Process waits for I/O</b></td><td>It asks for something slow and cannot continue; it goes to <i>Waiting</i></td><td>VS Code waits for your next key</td></tr>
+        <tr><td><b>Higher-priority process becomes ready</b></td><td>With preemptive scheduling, the OS stops the current process for the more important one</td><td>A more important OS task becomes ready</td></tr>
+        <tr><td><b>Process finishes</b></td><td>It terminates; the CPU goes to the next ready process</td><td>You close a program</td></tr>
+      </table>
+      <p><b>Preemptive</b> = the OS may take the CPU away from a running process before it finishes (Lesson 13).</p>
+      <p>🟡 <b>Mode switch ≠ context switch</b> (Lesson 4): a system call switches the <b>mode</b> (user ↔ kernel) of the <b>same</b> process. A context switch moves the CPU to a <b>different</b> process. A system call causes one only if the process must wait.</p>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="schedulers">
+      <h2>4. The three schedulers <span class="pill must">🔴 Comparison is commonly asked</span></h2>
+      <p class="sub">Long-term: New → Ready. Short-term: Ready → Running. Medium-term: swap out / swap in.</p>
+      <div data-scene="schedulers"></div>
+      <div class="explain">
+        <p>A <b>scheduler</b> is the part of the OS that <b>chooses</b> which process moves to the next step.</p>
+        <ul>
+          <li><b>Long-term scheduler (job scheduler)</b> 🟡: picks jobs from the <b>job pool</b> (programs waiting on the disk) and loads them into memory (New → Ready). Controls the <b>degree of multiprogramming</b> = how many processes are in memory. Runs <b>rarely</b> (every few seconds or minutes).</li>
+          <li><b>Short-term scheduler (CPU scheduler)</b> 🔴: picks one process from the <b>ready queue</b> and gives it the CPU (Ready → Running). Runs <b>very often</b> (every few milliseconds), so it must be very fast. Uses an algorithm: FCFS, SJF, Priority, Round Robin… (Module 3).</li>
+          <li><b>Medium-term scheduler (swapper)</b> 🟡: when memory is short, <b>swaps out</b> a process (often inactive or low-priority) to the disk, where it is <b>suspended</b>; later <b>swaps it back in</b>. Swapping out <b>reduces</b> the degree of multiprogramming.</li>
+        </ul>
+        <p><b>Swapping</b> = moving a whole process from RAM to a reserved area on the disk (the <b>swap space</b>) and back again later.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="mix">
+      <h2>5. CPU-bound vs I/O-bound processes <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">A good mix keeps both the CPU and the devices busy.</p>
+      <div data-scene="cpu-io-mix"></div>
+      <ul>
+        <li><b>CPU-bound:</b> mostly <b>computing</b>, long CPU bursts, rare I/O. Video rendering, compiling a big project.</li>
+        <li><b>I/O-bound:</b> mostly <b>waiting for I/O</b> (disk, network, keyboard), short CPU bursts. Text editor, copying files.</li>
+        <li><b>All I/O-bound</b> → ready queue nearly empty → CPU idle. <b>All CPU-bound</b> → devices idle, long waits for the CPU. A <b>mix</b> keeps both busy; choosing it is a job of the <b>long-term scheduler</b>.</li>
+      </ul>
+      <p><b>CPU burst</b> = a stretch of time when a process uses the CPU without stopping for I/O (more in Lesson 13).</p>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="dispatcher">
+      <h2>6. The dispatcher <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">The scheduler decides; the dispatcher does the hand-over.</p>
+      <div data-scene="dispatcher"></div>
+      <div class="explain">
+        <p>The <b>dispatcher</b> is the OS module that <b>gives the CPU to the process chosen by the short-term scheduler</b>. Its three jobs:</p>
+        <ol>
+          <li><b>Context switch</b>: save the old process's state, load the new one's from its PCB.</li>
+          <li><b>Switch to user mode</b>: the OS was running in kernel mode; the program must run in user mode.</li>
+          <li><b>Jump to the right place</b>: go to the saved program counter so the program continues where it stopped.</li>
+        </ol>
+        <p><b>Dispatch latency</b> = the time the dispatcher takes to <b>stop one process and start another</b>. It is overhead and the dispatcher runs on every switch, so it must be <b>as fast as possible</b>.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="example">
+      <h2>7. Real-world example: VS Code, Spotify and Chrome on one core</h2>
+      <p class="sub">Watch triggers, the scheduler and the dispatcher work together.</p>
+      <div data-scene="laptop-example"></div>
+      <div class="explain">
+        <p><b>Flow:</b> VS Code waits for keys (I/O) → context switch to Spotify → Spotify's slice ends (timer interrupt) → scheduler picks Chrome, dispatcher switches → you press a key → VS Code becomes Ready → scheduler picks it, dispatcher loads its saved state → your letter appears.</p>
+        <p><b>Analogy:</b> at a college fest, the <b>coordinator decides</b> who performs next (scheduler); the <b>stage manager</b> notes where the last band stopped, sets up the mic and says "go" (dispatcher).</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="relevance">
+      <h2>8. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li><b>Performance:</b> too many processes or threads = too many context switches = wasted CPU. One reason servers use <b>thread pools</b> instead of a new thread per request (threads: Lesson 10).</li>
+        <li><b>Monitoring:</b> the Linux tool <code>vmstat</code> shows a "cs" column (context switches per second); a very high value can point to a performance problem (Lesson 35).</li>
+        <li><b>Responsiveness:</b> your app's UI feels smooth because the OS switches to it quickly when you click or type.</li>
+        <li><b>Base for later lessons:</b> CPU scheduling (Module 3) and threads (Lesson 10: switching between threads of one process is usually cheaper).</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Important differences</h2>
+      <h3>9.1 Long-term vs Short-term vs Medium-term scheduler <span class="pill must">🔴 Common question</span></h3>
+      <table>
+        <tr><th>Point</th><th>Long-term</th><th>Short-term</th><th>Medium-term</th></tr>
+        <tr><td>Other name</td><td><b>Job scheduler</b></td><td><b>CPU scheduler</b></td><td><b>Swapper</b></td></tr>
+        <tr><td>What it does</td><td>Loads jobs from disk into memory</td><td>Picks a ready process for the CPU</td><td>Swaps processes out of RAM and back in</td></tr>
+        <tr><td>State change</td><td><b>New → Ready</b></td><td><b>Ready → Running</b></td><td>Suspend / resume (swap out / in)</td></tr>
+        <tr><td>How often</td><td><b>Rarely</b> (seconds or minutes)</td><td><b>Very often</b> (every few ms)</td><td><b>Occasionally</b> (when memory is low)</td></tr>
+        <tr><td>Speed</td><td>Can be slow (runs rarely)</td><td><b>Fastest</b></td><td>Moderate</td></tr>
+        <tr><td>Degree of multiprogramming</td><td><b>Controls</b> it</td><td>Little control</td><td><b>Reduces</b> it</td></tr>
+      </table>
+      <h3>9.2 Scheduler vs Dispatcher <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Scheduler (short-term)</th><th>Dispatcher</th></tr>
+        <tr><td><b>Decides</b> which process runs next</td><td><b>Gives the CPU</b> to that process</td></tr>
+        <tr><td>Uses an algorithm (FCFS, SJF, Priority, Round Robin…)</td><td>No algorithm; just the hand-over</td></tr>
+        <tr><td>3 types (long, short, medium)</td><td>One module, no types</td></tr>
+        <tr><td>Output: "run P2 next"</td><td>Work: context switch → user mode → jump to the right place</td></tr>
+        <tr><td></td><td>Time cost = <b>dispatch latency</b></td></tr>
+      </table>
+      <h3>9.3 Context switch vs Mode switch <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Context switch</th><th>Mode switch</th></tr>
+        <tr><td>CPU moves from <b>one process to another</b></td><td><b>Same process</b> moves between user and kernel mode</td></tr>
+        <tr><td>Saves one state into a PCB, loads another</td><td>Happens on every system call or interrupt</td></tr>
+        <tr><td>More costly</td><td>Cheaper</td></tr>
+        <tr><td>Chrome's slice ends, Spotify runs</td><td>Notepad calls <code>write()</code></td></tr>
+      </table>
+      <h3>9.4 CPU-bound vs I/O-bound <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>CPU-bound</th><th>I/O-bound</th></tr>
+        <tr><td>Mostly computing</td><td>Mostly waiting for I/O</td></tr>
+        <tr><td>Long CPU bursts, rare I/O</td><td>Short CPU bursts, frequent I/O</td></tr>
+        <tr><td>Video rendering, compiling</td><td>Text editor, file copy, web browsing</td></tr>
+      </table>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say them like this</h3>
+      <p class="say">"Context switching is the process of saving the state of the currently running process in its PCB and loading the saved state of another process, so the CPU can switch between processes. It enables multitasking, but it is pure overhead because no useful work is done during the switch."</p>
+      <p class="say">"The dispatcher is the OS module that gives control of the CPU to the process selected by the short-term scheduler. It performs the context switch, switches to user mode and jumps to the proper location in the program. The time it takes is called dispatch latency."</p>
+      <h3>🗣️ 30-second answer: "What is context switching?"</h3>
+      <p class="say">"Context switching is how the OS moves the CPU from one process to another. The context of a process is its state: the program counter, the CPU registers and other information, stored in its process control block. When a timer interrupt, a system call or an I/O request happens, the OS saves the current process's state into its PCB, the scheduler picks the next process, and the OS loads that process's state from its PCB, so it continues exactly where it stopped. This is what makes multitasking possible. But context switching is pure overhead, because the CPU does no useful work during the switch, so too many switches slow the system down."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is context switching?</summary>Saving the state of the running process into its PCB and loading the saved state of another process, so the CPU can switch between processes.</details>
+      <details class="qa"><summary>Q2. What is saved during a context switch? Where?</summary>The program counter, CPU registers and other process information (state, memory info), in the process's PCB.</details>
+      <details class="qa"><summary>Q3. Why is context switching called overhead?</summary>During the switch the CPU only saves and loads states, not the work of any program. Too many switches waste CPU time.</details>
+      <details class="qa"><summary>Q4. When does a context switch happen?</summary>Timer interrupt (time slice over), the process waits for I/O, a higher-priority process becomes ready (preemption), or the process finishes.</details>
+      <details class="qa"><summary>Q5. What are the types of schedulers?</summary>Long-term (job scheduler, New → Ready, controls degree of multiprogramming), short-term (CPU scheduler, Ready → Running, runs very often), medium-term (swapper, swaps processes out of and into memory).</details>
+      <details class="qa"><summary>Q6. What is the role of a dispatcher?</summary>It gives the CPU to the process chosen by the short-term scheduler: context switch, switch to user mode, jump to the right location in the program.</details>
+      <details class="qa"><summary>Q7. What is dispatch latency?</summary>The time the dispatcher takes to stop one process and start another.</details>
+      <details class="qa"><summary>Q8. Scheduler vs dispatcher?</summary>The scheduler decides which process runs next; the dispatcher actually hands the CPU to it.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Which scheduler runs most often?</summary>The short-term (CPU) scheduler.</details>
+      <details class="qa"><summary>Which scheduler controls the degree of multiprogramming?</summary>The long-term scheduler. The medium-term scheduler reduces it by swapping out.</details>
+      <details class="qa"><summary>Is a system call a context switch?</summary>No. It is a mode switch in the same process. A context switch happens only if the process has to wait.</details>
+      <details class="qa"><summary>What happens if the time slice is very small?</summary>Too many context switches, so too much overhead.</details>
+      <details class="qa"><summary>Why should the dispatcher be fast?</summary>It runs on every process switch; its time (dispatch latency) is wasted time.</details>
+      <details class="qa"><summary>Why is a mix of CPU-bound and I/O-bound processes good?</summary>It keeps both the CPU and the I/O devices busy.</details>
+      <details class="qa"><summary>Is switching between threads cheaper than between processes?</summary>Usually yes, because threads of the same process share memory, so less has to change (Lesson 10).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Saying the context is saved "somewhere in RAM" or "on the disk". Say: <b>in the process's PCB</b>.</li>
+          <li>Calling context switching "useful work". It is <b>pure overhead</b>.</li>
+          <li>Mixing up the schedulers: <b>long-term = New → Ready</b>, <b>short-term = Ready → Running</b>.</li>
+          <li>Saying "the scheduler does the context switch". The scheduler <b>chooses</b>; the <b>dispatcher</b> switches.</li>
+          <li>Calling every system call a context switch. That is a <b>mode switch</b>.</li>
+          <li>Saying "a smaller time slice is always better". Too small = too many switches.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Degree of multiprogramming</b> = number of processes in memory. <b>Long-term</b> controls it; <b>medium-term</b> reduces it by swapping out.</li>
+        <li>The long-term scheduler is <b>almost absent or minimal in time-sharing systems</b> (GfG's comparison table); new processes are usually put straight into memory.</li>
+        <li><b>Suspended states</b> (names only): a swapped-out process is in <i>Suspended Ready</i> or <i>Suspended Blocked (Waiting)</i>. Swap-in brings it back.</li>
+        <li>Only the <b>short-term</b> scheduler is invoked on every time slice, so it must be fast; the long-term one runs rarely and can spend more time choosing.</li>
+        <li>Context-switch time depends on hardware support (number of registers, memory speed, special instructions); some processors have <b>multiple register sets</b>, which makes switching faster.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=vTgccrbYHYs" target="_blank" rel="noopener">Context Switch: Neso Academy (YouTube)</a></td><td>~10-minute board-style video: what context switching is, when it happens and its purpose.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=2dJdHMpCLIg" target="_blank" rel="noopener">L-1.5: Process States, Schedulers (Long term, Short term, Medium term): Gate Smashers (YouTube, Hindi)</a></td><td>~21-minute Hindi video: process states (Lesson 8 revision) plus the three schedulers.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/context-switch-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Context Switching in Operating System</a></td><td>Text + diagram: P0 and P1 switching through PCB0 and PCB1, triggers, overhead.</td></tr>
+        <tr><td><a href="https://www.tutorialspoint.com/operating_system/os_process_schedulers.htm" target="_blank" rel="noopener">TutorialsPoint: Process Schedulers</a></td><td>Comparison table of the three schedulers (other names, frequency, speed, multiprogramming).</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/difference-between-dispatcher-and-scheduler/" target="_blank" rel="noopener">GeeksforGeeks: Dispatcher vs Scheduler</a></td><td>Side-by-side table: who decides, who hands over the CPU.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Context</b> = saved state of a process (program counter + registers + more), kept in its <b>PCB</b>.</li>
+        <li><b>Context switch</b> = Save (into PCB1) → Pick → Load (from PCB2) → Resume. Triggers: <b>timer interrupt, I/O wait, higher-priority process, process end</b>. It is <b>pure overhead</b>.</li>
+        <li><b>Long-term</b> (job): New → Ready, controls degree of multiprogramming, rare. <b>Short-term</b> (CPU): Ready → Running, very often. <b>Medium-term</b> (swapper): swap out / in.</li>
+        <li><b>CPU-bound</b> + <b>I/O-bound</b>: a <b>mix</b> keeps the CPU and devices busy.</li>
+        <li><b>Scheduler decides, dispatcher does</b>: context switch → user mode → jump. Its time = <b>dispatch latency</b>.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 63 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is a context switch? Use the words <i>state</i> and <i>PCB</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A context switch is when the OS stops the running process, <b>saves its state</b> (program counter, registers and other information) into its <b>PCB</b>, and <b>loads the saved state</b> of another process from that process's PCB, so the other process continues exactly where it stopped.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Context switching makes multitasking possible. So why is it "pure overhead"? What happens if it happens too often?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">During the switch the CPU only saves and loads states; <b>no program does useful work</b>. If switches happen too often (for example with a very small time slice), a big share of CPU time is wasted on switching, so the system becomes slower.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You are typing in VS Code while Spotify plays music. VS Code is waiting for your next key press. Which trigger causes a context switch, and what does the OS save and load?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The trigger is <b>waiting for I/O</b> (the keyboard). The OS saves VS Code's program counter and registers into <b>VS Code's PCB</b>, the scheduler picks another ready process (e.g. Spotify), and the OS loads <b>Spotify's saved state from its PCB</b>. When you press a key, VS Code becomes ready again.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Name the three schedulers, with their other names and the state change (or job) each handles. Which one runs most often?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Long-term</b> (job scheduler): New → Ready, controls degree of multiprogramming. <b>Short-term</b> (CPU scheduler): Ready → Running. <b>Medium-term</b> (swapper): swaps processes out of memory and back in. The <b>short-term</b> scheduler runs most often (every few milliseconds).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Your friend says "the scheduler does the context switch". Correct them. What is dispatch latency?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The <b>scheduler only decides</b> which process runs next. The <b>dispatcher</b> does the hand-over: context switch, switch to user mode, jump to the right place in the program. <b>Dispatch latency</b> is the time the dispatcher takes to stop one process and start another.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which scheduler controls the degree of multiprogramming?
+        <div class="opts"><button data-k="a">(a) Short-term scheduler</button><button data-k="b">(b) Long-term scheduler</button><button data-k="c">(c) Dispatcher</button><button data-k="d">(d) Medium-term scheduler</button></div>
+        <div class="feedback explain">Answer: <b>(b) Long-term scheduler</b>. It decides how many processes are admitted into memory. (The medium-term scheduler can reduce it by swapping out, but control belongs to the long-term scheduler.)</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> During a context switch, the state of the running process is saved in its:
+        <div class="opts"><button data-k="a">(a) Page table</button><button data-k="b">(b) Ready queue</button><button data-k="c">(c) Process Control Block (PCB)</button><button data-k="d">(d) Swap space only</button></div>
+        <div class="feedback explain">Answer: <b>(c) PCB</b>. The program counter, registers and other information are saved there.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> Which of the following is <b>NOT</b> a job of the dispatcher?
+        <div class="opts"><button data-k="a">(a) Context switching</button><button data-k="b">(b) Switching to user mode</button><button data-k="c">(c) Jumping to the proper location in the user program</button><button data-k="d">(d) Choosing which job from the disk is admitted into memory</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. Admitting jobs into memory is the <b>long-term scheduler's</b> job.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../08-process-states-and-pcb/">← Lesson 8: Process States and PCB</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../10-threads-process-vs-thread/"><b>Lesson 10: Threads, Process vs Thread →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

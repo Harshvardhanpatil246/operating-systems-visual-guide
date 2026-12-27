@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10: Threads, Process vs Thread, Multithreading | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 10</h4>
+    <a href="#what">1. What is a thread?</a>
+    <a href="#why">2. Why threads?</a>
+    <a href="#share">3. Shared vs own</a>
+    <a href="#compare">4. Process vs thread</a>
+    <a href="#benefits">5. Benefits</a>
+    <a href="#concurrency">6. Concurrency vs parallelism</a>
+    <a href="#types">7. User vs kernel threads</a>
+    <a href="#example">8. Real-world example</a>
+    <a href="#code">9. Practical relevance</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (60)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 2 · Processes &amp; Threads</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 10: Threads, Process vs Thread, Multithreading</h1>
+      <p class="oneliner">In one line: a <b>thread</b> is the <b>smallest unit of execution inside a process</b>. Threads <b>share</b> the process's code, data, heap and open files, but each has its <b>own</b> thread ID, program counter, registers and stack.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <p><b>Quick recap (Lessons 7–9):</b> a <b>process</b> is a program in execution with its own memory; the OS keeps its details in a <b>PCB</b>. A <b>context switch</b> saves one process's state and loads another's. Today: what actually runs <i>inside</i> a process.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 60 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. What is a thread? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">One path of execution inside a process. Every process has at least one.</p>
+      <div data-scene="what-is-thread"></div>
+      <div class="explain">
+        <h3>Two words first</h3>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Program counter (PC)</b></td><td>A CPU register holding the address of the <b>next instruction</b> to run</td></tr>
+          <tr><td><b>Stack</b></td><td>Memory for <b>local variables and function calls</b> (which function called which)</td></tr>
+        </table>
+        <p><b>Definition:</b> a <b>thread</b> is one path of execution inside a process, the <b>smallest unit</b> the OS schedules on the CPU. It is also called a <b>lightweight process</b>, because it is much cheaper to create and switch than a process.</p>
+        <p><b>Single-threaded</b> process = one thread, one job at a time. <b>Multithreaded</b> process = many threads doing different jobs. The first thread is the <b>main thread</b>.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="why">
+      <h2>2. Why do we need threads? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">So that one program can do many jobs at once, without freezing and without copying its memory.</p>
+      <div data-scene="why-threads"></div>
+      <div class="explain">
+        <p><b>Problem:</b> with one thread, MS Word freezes while it saves a big file. <b>Fix:</b> thread 1 reads your typing, thread 2 checks spelling, thread 3 auto-saves.</p>
+        <p><b>Why not 3 processes?</b> Each process has its own memory, so each would need its own copy of the document and would have to talk through <b>IPC</b> (Inter-Process Communication: OS-provided ways for processes to exchange data, Lesson 12). Heavy and slow. Threads share one memory.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="share">
+      <h2>3. What threads share, and what each thread owns <span class="pill must">🔴 Very common question</span></h2>
+      <p class="sub">The centre of this lesson. Learn this table perfectly.</p>
+      <div data-scene="shared-vs-own"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Shared by all threads of a process</th><th>Own copy for each thread</th></tr>
+          <tr><td><b>Code</b> (instructions)</td><td><b>Thread ID</b></td></tr>
+          <tr><td><b>Data</b> (global variables)</td><td><b>Program counter</b></td></tr>
+          <tr><td><b>Heap</b> (memory taken while running, e.g. <code>new</code> in Java)</td><td><b>Registers</b></td></tr>
+          <tr><td><b>Open files</b> and other OS resources</td><td><b>Stack</b></td></tr>
+        </table>
+        <p><b>Why own PC, registers and stack?</b> Each thread does different work: thread 1 may be on line 10 inside <code>type()</code>, thread 2 on line 50 inside <code>spellCheck()</code>.</p>
+        <p><b>Memory trick:</b> code, data, heap, files = the house (shared). ID, PC, registers, stack = each person's own bag.</p>
+        <p>⚠️ <b>Teaser for Module 4:</b> shared data can be changed by two threads at once and give a wrong result: a <b>race condition</b> (Lesson 18).</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="compare">
+      <h2>4. Process vs Thread <span class="pill must">🔴 Most asked</span></h2>
+      <p class="sub">Separate flats vs flatmates in one flat.</p>
+      <div data-scene="process-vs-thread"></div>
+      <table>
+        <tr><th>Point</th><th>Process</th><th>Thread</th></tr>
+        <tr><td>What it is</td><td>A program in execution</td><td>A path of execution <b>inside</b> a process</td></tr>
+        <tr><td>Memory</td><td><b>Own separate</b> memory (its own <i>address space</i> = the range of memory it may use)</td><td><b>Shares</b> its process's memory</td></tr>
+        <tr><td>Weight</td><td>Heavyweight</td><td>Lightweight</td></tr>
+        <tr><td>Creation / ending</td><td>Slower (new memory, new PCB)</td><td>Faster</td></tr>
+        <tr><td>Context switch</td><td>Slower</td><td>Faster (same memory)</td></tr>
+        <tr><td>Communication</td><td>Needs <b>IPC</b> (slower)</td><td>Through <b>shared memory</b> (fast)</td></tr>
+        <tr><td>Crash isolation</td><td>One process crashing does <b>not</b> affect others</td><td>One bad thread (e.g. a bad memory access) <b>can crash the whole process</b></td></tr>
+        <tr><td>Example</td><td>Spotify and VS Code</td><td>Typing and spell-check threads inside Word</td></tr>
+      </table>
+      <p><b>Real example:</b> Google Chrome runs web pages in <b>separate processes</b>. The Chromium design document gives the reasons as <b>stability and security</b>: if the process showing one page crashes, only that tab shows a "sad tab" page, and the rest of the browser keeps working.</p>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="benefits">
+      <h2>5. Benefits of multithreading <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>Multithreading</b> = one process running many threads at the same time.</p>
+      <table>
+        <tr><th>Benefit</th><th>Meaning</th><th>Example</th></tr>
+        <tr><td><b>Responsiveness</b></td><td>The app keeps responding while one thread does a long task</td><td>Word stays usable while saving</td></tr>
+        <tr><td><b>Resource sharing</b></td><td>Threads share memory and files; no IPC needed</td><td>All Word threads see the same document</td></tr>
+        <tr><td><b>Economy</b></td><td>Threads are cheaper to create and switch than processes</td><td>A server starts a thread per request quickly</td></tr>
+        <tr><td><b>Use of multiple cores</b></td><td>A <i>core</i> is one independent processing unit inside the CPU. Threads can run on different cores at the same instant</td><td>A video editor using all its cores</td></tr>
+      </table>
+      <p><b>Multithreading vs multitasking</b> <span class="pill imp">🟡</span>: multitasking = the OS runs many <b>processes</b>; multithreading = one process runs many <b>threads</b>.</p>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="concurrency">
+      <h2>6. Concurrency vs Parallelism <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Taking turns vs truly at the same time.</p>
+      <div data-scene="concurrency-parallelism"></div>
+      <table>
+        <tr><th>Concurrency</th><th>Parallelism</th></tr>
+        <tr><td>Tasks make progress in the <b>same period</b> by <b>taking turns</b></td><td>Tasks run at the <b>exact same instant</b></td></tr>
+        <tr><td>Possible on <b>one core</b></td><td>Needs <b>multiple cores / processors</b></td></tr>
+        <tr><td>Goal: responsiveness, good CPU use</td><td>Goal: finish work faster</td></tr>
+        <tr><td>One cook switching between two dishes</td><td>Two cooks, one dish each</td></tr>
+      </table>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="types">
+      <h2>7. User-level vs Kernel-level threads <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Who manages the threads: a library inside your program, or the OS kernel?</p>
+      <div data-scene="user-kernel-threads"></div>
+      <table>
+        <tr><th>Point</th><th>User-level threads</th><th>Kernel-level threads</th></tr>
+        <tr><td>Managed by</td><td>Thread library in user space</td><td>OS kernel</td></tr>
+        <tr><td>Kernel knows about them?</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Create / switch speed</td><td>Very fast (no kernel involvement)</td><td>Slower (kernel involved, mode switch)</td></tr>
+        <tr><td>One thread makes a blocking call</td><td><b>Whole process blocks</b></td><td>Only that thread waits</td></tr>
+        <tr><td>Use multiple cores?</td><td>No</td><td>Yes</td></tr>
+      </table>
+      <h3>Multithreading models <span class="pill gate">🎯 Short</span></h3>
+      <table>
+        <tr><th>Model</th><th>Idea</th><th>Key point</th></tr>
+        <tr><td><b>Many-to-one</b></td><td>Many user threads → one kernel thread</td><td>Fast, but one blocking call blocks all; no multi-core use</td></tr>
+        <tr><td><b>One-to-one</b></td><td>Each user thread → its own kernel thread</td><td>True parallelism, more overhead. Used by Linux, Windows, macOS</td></tr>
+        <tr><td><b>Many-to-many</b></td><td>Many user threads → a smaller or equal number of kernel threads</td><td>Balance of both; complex to build</td></tr>
+      </table>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="example">
+      <h2>8. Real-world example: a bank web server</h2>
+      <p class="sub">One process, many threads, many customers served together.</p>
+      <div data-scene="web-server"></div>
+      <div class="explain">
+        <p><b>One thread:</b> customer 2 and customer 3 wait until customer 1 is fully served. <b>Many threads:</b> the main thread hands each request to a worker thread; all are served together, and new threads are cheap because they share the server's memory.</p>
+        <p><span class="pill aware">🟢</span> Real servers often keep a ready group of threads called a <b>thread pool</b>, so they don't create a new thread for every request.</p>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="code">
+      <h2>9. Practical relevance: threads in real code</h2>
+      <ul>
+        <li><b>Java:</b> extend <code>Thread</code>, or implement <code>Runnable</code> and pass it to a <code>Thread</code>, then call <code>start()</code>. <code>Runnable</code> is usually preferred (a Java class can extend only one class). <code>start()</code> creates a new thread; calling <code>run()</code> directly does not.</li>
+        <li><b>Python:</b> the <code>threading</code> module: <code>threading.Thread(target=func)</code>, then <code>start()</code> and <code>join()</code>.</li>
+        <li><b>Android / UI apps:</b> long work (network, database) runs on a background thread so the main (UI) thread does not freeze.</li>
+        <li><b>Bugs at work:</b> race conditions and deadlocks (Modules 4 and 5) come from threads sharing data.</li>
+      </ul>
+      <div class="explain"><pre style="overflow-x:auto"><code>// Java
+Runnable task = () -&gt; System.out.println("Hi from " + Thread.currentThread().getName());
+Thread t = new Thread(task);
+t.start();
+
+# Python
+import threading
+t = threading.Thread(target=print, args=("Hi from a thread",))
+t.start(); t.join()</code></pre></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A thread is the smallest unit of execution within a process. Threads of the same process share its code, data, heap and open files, but each thread has its own thread ID, program counter, registers and stack. That is why a thread is called a lightweight process."</p>
+      <h3>🗣️ 30-second answer (process vs thread)</h3>
+      <p class="say">"A process is a program in execution with its own separate memory. A thread is a path of execution inside a process. A process can have many threads, and they all share the process's memory and resources, while each thread keeps its own program counter, registers and stack. So threads are lightweight: they are faster to create and switch, and they communicate directly through shared memory, while processes need IPC. The trade-off is isolation: if one process crashes, other processes are safe, but a crashing thread can bring down its whole process. For example, in MS Word one thread handles typing while another does spell-check and another auto-saves."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is a thread?</summary>The smallest unit of execution inside a process; it shares the process's resources and has its own PC, registers and stack.</details>
+      <details class="qa"><summary>Q2. What is the difference between a process and a thread?</summary>Process: own memory, heavy, slow to create/switch, needs IPC, isolated. Thread: shares memory, light, fast, communicates through shared memory, a crash can affect the whole process.</details>
+      <details class="qa"><summary>Q3. What do threads share? What is private to each?</summary>Shared: code, data (globals), heap, open files. Private: thread ID, program counter, registers, stack.</details>
+      <details class="qa"><summary>Q4. What is multithreading? Benefits?</summary>One process running many threads. Benefits: responsiveness, resource sharing, economy, use of multiple cores.</details>
+      <details class="qa"><summary>Q5. What are the types of threads?</summary>User-level threads (managed by a library, kernel unaware) and kernel-level threads (managed by the OS kernel).</details>
+      <details class="qa"><summary>Q6. Why is a thread called a lightweight process?</summary>It uses the process's existing memory and resources, so creating and switching it is much cheaper.</details>
+      <details class="qa"><summary>Q7. Concurrency vs parallelism?</summary>Concurrency = tasks take turns and overlap in time (possible on one core). Parallelism = tasks run at the same instant on different cores.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Why does each thread need its own stack?</summary>Each runs different functions with different local variables; one shared stack would mix them up.</details>
+      <details class="qa"><summary>If one thread crashes, what happens?</summary>It can crash the whole process, since all threads share the same memory.</details>
+      <details class="qa"><summary>Is thread switching faster than process switching? Why?</summary>Yes. Threads share the same memory, so the OS does not have to switch the address space.</details>
+      <details class="qa"><summary>Multithreading vs multitasking?</summary>Multithreading = many threads in one process; multitasking = many processes.</details>
+      <details class="qa"><summary>Java: start() vs run()?</summary><code>start()</code> creates a new thread that then calls <code>run()</code>; calling <code>run()</code> directly just runs it in the current thread.</details>
+      <details class="qa"><summary>Why does Chrome use processes instead of only threads for web pages?</summary>Isolation: one crashed page should not take down the whole browser (stability and security).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Saying "threads have separate memory". They <b>share</b> the process's memory; only stack, registers, PC and ID are their own.</li>
+          <li>Saying "threads share the stack". Each thread has its <b>own stack</b>.</li>
+          <li>Saying "a thread crash never affects others". It can crash the <b>whole process</b>.</li>
+          <li>Mixing up <b>concurrency</b> (taking turns) and <b>parallelism</b> (truly at the same instant).</li>
+          <li>Saying "every Chrome tab is a thread". Chrome mainly uses <b>separate processes</b> for web pages.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Not shared</b> between threads of one process: <b>stack, registers, program counter</b>. <b>Shared:</b> code, data, heap, open files, address space. Classic MCQ.</li>
+        <li><b>User-level thread + blocking system call → the entire process blocks</b> (the kernel sees only one thread).</li>
+        <li><b>User-level thread switch</b> needs no kernel (no mode switch), so it is faster than a kernel-level thread switch.</li>
+        <li><b>Many-to-one</b> cannot use multiple processors; <b>one-to-one</b> creates one kernel thread per user thread (more overhead).</li>
+        <li>Each thread is described by a <b>TCB</b> (Thread Control Block); threads share the process's PCB and address space.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=LOfGJcVnvAk" target="_blank" rel="noopener">Neso Academy: Introduction to Threads</a></td><td>Lecture with diagrams of single- vs multithreaded processes and the benefits of threads. (YouTube confirms this title and channel.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=OrM7nZcxXZU" target="_blank" rel="noopener">Neso Academy: Process Management (Processes and Threads)</a></td><td>Looks at real processes and threads on a computer. (YouTube confirms this title and channel.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=multithreading+models+many+to+one+one+to+one+many+to+many" target="_blank" rel="noopener">YouTube search: multithreading models</a></td><td>This is a <b>search link</b>, not one specific video. Pick a short one with diagrams.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/thread-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Thread in Operating System</a></td><td>Text + diagram: what threads share vs own, user vs kernel threads.</td></tr>
+        <tr><td><a href="https://www.chromium.org/developers/design-documents/multi-process-architecture/" target="_blank" rel="noopener">Chromium: Multi-process Architecture</a></td><td>Why Chrome uses separate processes (stability, security). Optional real-world reading.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Thread</b> = smallest unit of execution inside a process; a <b>lightweight process</b>. Every process has at least one (main) thread.</li>
+        <li><b>Shared:</b> code, data, heap, open files. <b>Own:</b> thread ID, program counter, registers, stack.</li>
+        <li><b>Process vs thread:</b> own vs shared memory; heavy vs light; IPC vs shared memory; isolated vs one crash can kill the process.</li>
+        <li><b>Benefits:</b> responsiveness, resource sharing, economy, multi-core use.</li>
+        <li><b>Concurrency</b> = taking turns (one core OK); <b>parallelism</b> = same instant (many cores). <b>User-level</b> (library, fast, one block blocks all) vs <b>kernel-level</b> (kernel-managed, true parallelism).</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 60 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is a thread? Why is it called a <i>lightweight process</i>?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A thread is the smallest unit of execution inside a process: one path the CPU follows through the code. It is called a lightweight process because it uses the memory and resources its process already has, so it is much cheaper to create and switch than a new process.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> MS Word freezes while saving a large file. How would threads fix this? Name the threads you would create.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">With one thread, saving blocks everything else. Split the work: a <b>typing/UI thread</b> that reads keys and updates the screen, a <b>save thread</b> that writes the file in the background, and a <b>spell-check thread</b>. The typing thread is never stuck, so the window stays responsive. They all share the same document in memory.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Shared vs own)</b> List 4 things all threads of a process share and 4 things each thread has its own copy of.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Shared:</b> code, data (global variables), heap, open files. <b>Own:</b> thread ID, program counter, registers, stack.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give 4 differences between a process and a thread. Include what happens when one crashes.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Any 4: process has its own memory, thread shares its process's memory; process is heavy, thread is light; process creation and switching are slower, thread's are faster; processes need IPC, threads use shared memory. <b>Crash:</b> a crashing process does not affect other processes, but a bad thread can crash its whole process, killing all its threads.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> A bank's web server must serve 1,000 customers at once. 1,000 processes or threads? Why? Name one risk.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Threads</b> (usually from a thread pool). They are cheap to create and switch and share the server's code and data, so many customers are served together with less memory. <b>Risks:</b> shared data can cause race conditions (needs locking), and one bad thread can crash the whole server process.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which of the following is NOT shared by the threads of the same process?
+        <div class="opts"><button data-k="a">(a) Code section</button><button data-k="b">(b) Global variables</button><button data-k="c">(c) Stack</button><button data-k="d">(d) Open files</button></div>
+        <div class="feedback explain">Answer: <b>(c) Stack</b>. Each thread has its own stack (and its own registers and program counter).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> In user-level threads (many-to-one model), if one thread makes a blocking system call:
+        <div class="opts"><button data-k="a">(a) Only that thread is blocked</button><button data-k="b">(b) The entire process is blocked</button><button data-k="c">(c) The kernel creates a new thread</button><button data-k="d">(d) The other threads move to another CPU core</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. The kernel sees only one thread for the process, so when it blocks, the whole process waits.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Running two tasks at the exact same instant on two different CPU cores is called:
+        <div class="opts"><button data-k="a">(a) Concurrency</button><button data-k="b">(b) Parallelism</button><button data-k="c">(c) Context switching</button><button data-k="d">(d) Spooling</button></div>
+        <div class="feedback explain">Answer: <b>(b) Parallelism</b>. Concurrency is taking turns; parallelism is truly at the same instant on different cores.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../09-context-switching-schedulers-dispatcher/">← Previous: Lesson 9: Context Switching, Schedulers, Dispatcher</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../11-fork-zombie-orphan/"><b>Lesson 11: fork(), Zombie and Orphan Processes →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

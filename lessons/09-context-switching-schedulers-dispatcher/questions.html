@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 9 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 9 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 9 (animations)</a>
+  <h1>Lesson 9 Question Bank: Context Switching, Schedulers and Dispatcher</h1>
+  <p class="sub">Every interview and MCQ question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>MCQ / True-False:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on a fresher OS interview question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+
+  <div class="explain company">
+    <h3>🏢 What companies ask in OS: research summary (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says. Most of these topics are <b>upcoming lessons</b>; each lesson will get its own question bank like this one.</p>
+    <table>
+      <tr><th>Company / exam</th><th>OS topics on the page</th><th>Source</th></tr>
+      <tr><td>TCS NQT</td><td>"process scheduling algorithms, memory management, deadlocks, and paging"; one or two conceptual OS questions are standard at Ninja level; more system-level questions for Digital</td><td>FACE Prep</td></tr>
+      <tr><td>Capgemini</td><td>Process vs thread; paging and segmentation; deadlock and prevention; FCFS, SJF, Round Robin</td><td>placementpreparation.io</td></tr>
+      <tr><td>Deloitte</td><td>Deadlock and its conditions; scheduling, synchronization, memory management, paging, segmentation; semaphores, mutex, IPC</td><td>placementpreparation.io</td></tr>
+      <tr><td>Cognizant (GenC)</td><td>Virtual memory; process vs thread; page table; shell scripts; deadlock detection; journaling file systems</td><td>placementpreparation.io</td></tr>
+      <tr><td>HCLTech</td><td>Operating systems listed among online-assessment MCQ topics (no specific question reported)</td><td>CureBugs</td></tr>
+      <tr><td>Wipro</td><td>No OS-theory questions on the page; it has Linux (<code>chmod 755</code>) and creating threads in Java</td><td>heynatively</td></tr>
+      <tr><td>Infosys, Accenture, Tech Mahindra, IBM, JPMorgan</td><td>No company-specific OS page was verified</td><td>none</td></tr>
+      <tr><td>GATE CS 2026 (official)</td><td>System calls, processes, threads, IPC, concurrency and synchronization, deadlock, CPU and I/O scheduling, memory management and virtual memory, file systems</td><td>GATE 2026 syllabus PDF</td></tr>
+      <tr><td>IBPS SO IT Officer</td><td>"Operating System" listed in the Mains Professional Knowledge syllabus</td><td>PracticeMock</td></tr>
+    </table>
+    <p style="color:var(--muted);font-size:.9rem">Honest note for Lesson 9: the company pages above do not name context switching or schedulers directly; they name CPU scheduling, which builds on this lesson. Unstop's list asks <i>"What is context switching in an OS?"</i> and <i>"What is the role of a dispatcher in CPU scheduling?"</i>, and the GeeksforGeeks interview list asks <i>"What is Context Switching?"</i>, <i>"What is a Dispatcher?"</i> and <i>"Define the term Dispatch Latency."</i> Only these three questions are tagged ✅. The scheduler comparison is standard textbook material (checked on GeeksforGeeks, TutorialsPoint and Wikipedia) and is tagged 📚 core. All company sources are third-party prep sites, not official company material.</p>
+  </div>
+
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+
+  <div id="bank"></div>
+
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a> (Intermediate Q1 context switching, Q3 dispatcher)</li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a> (Q48 context switching, Q55 dispatcher, Q56 dispatch latency)</li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/context-switch-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Context Switching in Operating System</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/difference-between-short-term-medium-term-and-long-term-scheduler/" target="_blank" rel="noopener">GeeksforGeeks: Difference between Short-Term, Medium-Term and Long-Term Scheduler</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/difference-between-dispatcher-and-scheduler/" target="_blank" rel="noopener">GeeksforGeeks: Difference between Dispatcher and Scheduler</a></li>
+      <li><a href="https://www.tutorialspoint.com/operating_system/os_process_schedulers.htm" target="_blank" rel="noopener">TutorialsPoint: Process Schedulers</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Scheduling_(computing)" target="_blank" rel="noopener">Wikipedia: Scheduling (computing)</a> (schedulers, CPU-bound vs I/O-bound mix, dispatcher, dispatch latency)</li>
+      <li><a href="https://en.wikipedia.org/wiki/Context_switch" target="_blank" rel="noopener">Wikipedia: Context switch</a> (mode switch is not by itself a context switch)</li>
+      <li>Company topic research (FacePrep, placementpreparation.io, CureBugs, heynatively, GATE 2026 syllabus, PracticeMock): see the <a href="../01-introduction-to-operating-systems/questions.html">Lesson 1 question bank</a>.</li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 9 animations</a></p>
+</main>
+
+<footer>OS Visual Guide · Question bank for Lesson 9</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l09-bank');</script>
+</body>
+</html>

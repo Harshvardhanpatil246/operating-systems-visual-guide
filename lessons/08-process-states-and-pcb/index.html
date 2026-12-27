@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 8: Process States and PCB | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 8</h4>
+    <a href="#what">1. The 5 process states</a>
+    <a href="#why">2. Why states and a PCB?</a>
+    <a href="#transitions">3. State diagram</a>
+    <a href="#queues">4. Ready vs device queues</a>
+    <a href="#pcb">5. Inside a PCB</a>
+    <a href="#pcb-where">6. Where the PCB lives</a>
+    <a href="#example">7. Real-world example</a>
+    <a href="#relevance">8. Practical relevance</a>
+    <a href="#differences">9. Important differences</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (60)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 2 · Processes &amp; Threads</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 8: Process States and PCB</h1>
+      <p class="oneliner">In one line: a process is always in <b>one of 5 states</b> (New, Ready, Running, Waiting, Terminated), and the OS keeps one record for every process, the <b>PCB (Process Control Block)</b>, that stores everything about it.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 60 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. The 5 states of a process <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Quick recall (Lesson 7): a <b>program</b> is a file on the disk; a <b>process</b> is that program while it runs in RAM. Now: what is a process doing at each moment?</p>
+      <div data-scene="five-states"></div>
+      <div class="explain">
+        <h3>Words you need first</h3>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>State</b></td><td>The current condition of a process: what it is doing right now</td></tr>
+          <tr><td><b>I/O</b></td><td>Input/Output: reading from or writing to a device (disk, keyboard, network)</td></tr>
+          <tr><td><b>Queue</b></td><td>A line where items wait their turn; first in, first out</td></tr>
+          <tr><td><b>Scheduler</b></td><td>The part of the OS that picks which ready process gets the CPU next (Lesson 9)</td></tr>
+          <tr><td><b>Dispatch</b></td><td>Actually giving the CPU to the process the scheduler picked</td></tr>
+          <tr><td><b>Interrupt</b> (Lesson 6)</td><td>A signal that makes the CPU stop and let the OS run. The <b>timer interrupt</b> fires when a time slice is over</td></tr>
+          <tr><td><b>Program counter, registers</b> (Lesson 6)</td><td>Program counter = address of the next instruction. Registers = tiny fast storage boxes inside the CPU</td></tr>
+        </table>
+        <table>
+          <tr><th>State</th><th>Meaning in one line</th><th>Everyday picture</th></tr>
+          <tr><td><b>New</b></td><td>The process is being created</td><td>Filling the admission form</td></tr>
+          <tr><td><b>Ready</b></td><td>In RAM and can run, but waiting for the CPU</td><td>Sitting in the waiting room</td></tr>
+          <tr><td><b>Running</b></td><td>The CPU is executing its instructions right now</td><td>Inside the doctor's cabin</td></tr>
+          <tr><td><b>Waiting</b> (Blocked)</td><td>Cannot continue until an event happens (I/O done, key press, data arrives)</td><td>Sent for a blood test, waiting for the report</td></tr>
+          <tr><td><b>Terminated</b> (Exit)</td><td>Finished or killed; the OS cleans it up</td><td>Left the hospital</td></tr>
+        </table>
+        <p>⚠️ <b>Naming note:</b> New = Created/Start, Waiting = Blocked, Terminated = Exit. Some books show only 2 states (Running / Not running) or add suspended states (see the GATE corner). <b>For interviews, the 5-state model is the standard answer.</b></p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="why">
+      <h2>2. Why does the OS need states and a PCB? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">One CPU core runs one process at a time. The OS must know who can run, who is running, who is stuck, and where each paused process stopped.</p>
+      <table>
+        <tr><th>Without states / PCB</th><th>With states / PCB</th></tr>
+        <tr><td>OS doesn't know who can run next</td><td>OS picks only from <b>Ready</b> processes</td></tr>
+        <tr><td>CPU wasted on processes waiting for the disk or keyboard</td><td>Waiting processes are kept aside until their I/O is done</td></tr>
+        <tr><td>A paused process forgets where it was</td><td>The PCB saves its program counter and registers, so it <b>resumes exactly</b></td></tr>
+        <tr><td>No list of what each process owns</td><td>The PCB lists its memory, open files and devices</td></tr>
+      </table>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="transitions">
+      <h2>3. The state diagram: every transition and its cause <span class="pill must">🔴 Draw this in interviews</span></h2>
+      <p class="sub">Follow one Chrome tab through every arrow.</p>
+      <div data-scene="transitions"></div>
+      <div class="explain">
+        <table>
+          <tr><th>#</th><th>Transition</th><th>When does it happen?</th><th>Example</th></tr>
+          <tr><td>1</td><td><b>New → Ready</b></td><td>The OS finishes creating it and <b>admits</b> it (loaded in RAM)</td><td>You double-click Chrome; setup done</td></tr>
+          <tr><td>2</td><td><b>Ready → Running</b></td><td>The <b>scheduler picks</b> it and the OS <b>dispatches</b> it</td><td>Chrome's turn on the CPU</td></tr>
+          <tr><td>3</td><td><b>Running → Ready</b></td><td><b>Interrupt</b>: time slice over, or a higher-priority process needs the CPU (<b>preempted</b>)</td><td>Spotify's turn; Chrome waits in line</td></tr>
+          <tr><td>4</td><td><b>Running → Waiting</b></td><td>It asks for <b>I/O</b> or waits for an <b>event</b></td><td>Chrome waits for a page to download</td></tr>
+          <tr><td>5</td><td><b>Waiting → Ready</b></td><td>The I/O or event is <b>completed</b></td><td>Page data arrived</td></tr>
+          <tr><td>6</td><td><b>Running → Terminated</b></td><td>It <b>finishes</b> (exit) or is <b>killed</b></td><td>You close Chrome</td></tr>
+        </table>
+        <p><b>Preemption</b> = the OS takes the CPU away from a running process before it finishes, to give someone else a turn.</p>
+        <h3>The 4 rules interviewers test</h3>
+        <ol>
+          <li><b>Waiting → Ready, never Waiting → Running.</b> After I/O, the process joins the ready line again.</li>
+          <li><b>Ready → Waiting is impossible.</b> Only a running process can ask for I/O.</li>
+          <li><b>One Running process per CPU core.</b> Many can be Ready or Waiting.</li>
+          <li><b>New and Terminated happen once</b> in a process's life; Ready, Running and Waiting can repeat many times.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="queues">
+      <h2>4. Ready queue vs waiting (device) queues <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Ready processes wait for the CPU; waiting processes wait for a device.</p>
+      <div data-scene="queues"></div>
+      <table>
+        <tr><th>Ready queue</th><th>Waiting (device) queue</th></tr>
+        <tr><td>Processes in the <b>Ready</b> state</td><td>Processes in the <b>Waiting</b> state</td></tr>
+        <tr><td>Waiting for the <b>CPU</b></td><td>Waiting for a <b>device / event</b> (disk, keyboard, network)</td></tr>
+        <tr><td>One ready queue (in the simple model)</td><td>Usually one queue <b>per device</b></td></tr>
+        <tr><td>Leaves when the scheduler <b>dispatches</b> it</td><td>Leaves when its <b>I/O completes</b> → goes to the ready queue</td></tr>
+      </table>
+      <p>💡 The queues hold <b>PCBs</b>, linked one after another, not whole programs.</p>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="pcb">
+      <h2>5. What is inside a PCB (Process Control Block)? <span class="pill must">🔴 Very common question</span></h2>
+      <p class="sub">The PCB is a data structure in the OS kernel that stores all the information about one process. One process = one PCB.</p>
+      <div data-scene="pcb"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Field</th><th>What it stores</th><th>Why the OS needs it</th></tr>
+          <tr><td><b>Process ID (PID)</b></td><td>Unique number of the process (some books add parent's PID, user ID)</td><td>To identify it ("kill process 4120")</td></tr>
+          <tr><td><b>Process state</b></td><td>New / Ready / Running / Waiting / Terminated</td><td>To know what to do with it</td></tr>
+          <tr><td><b>Program counter</b></td><td>Address of the next instruction</td><td>To resume exactly where it stopped</td></tr>
+          <tr><td><b>CPU registers</b></td><td>Saved register values</td><td>To restore its work-in-progress</td></tr>
+          <tr><td><b>CPU scheduling info</b></td><td>Priority, pointers to scheduling queues</td><td>To decide when it runs</td></tr>
+          <tr><td><b>Memory-management info</b></td><td>Where its memory is (base/limit, page tables)</td><td>To locate and protect its memory</td></tr>
+          <tr><td><b>I/O status info</b></td><td>Open files, devices given to it</td><td>To know what to free at the end</td></tr>
+          <tr><td><b>Accounting info</b></td><td>CPU time used, time limits</td><td>Statistics and limits</td></tr>
+        </table>
+        <p><b>Memory trick:</b> <i>"I Saw People Running So Many Indian Apps"</i> → ID, State, Program counter, Registers, Scheduling, Memory, I/O, Accounting.</p>
+        <p>Other names: <b>process descriptor</b>. In Linux, the PCB is a structure called <code>task_struct</code>.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="pcb-where">
+      <h2>6. Where is the PCB kept? <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">In protected kernel memory. All PCBs together form the process table.</p>
+      <div data-scene="pcb-where"></div>
+      <ul>
+        <li><b>Kernel memory</b> = the protected area used only by the OS core. Normal programs cannot read or change it, so no app can give itself top priority or touch another app's record.</li>
+        <li><b>Process table</b> = the kernel's table of all processes; each entry is (or points to) one PCB, found by PID.</li>
+        <li><b>Switching preview:</b> to switch from Chrome to Spotify, the OS saves Chrome's program counter and registers into Chrome's PCB and loads Spotify's from Spotify's PCB. This is a <b>context switch</b>: <b>the PCB is what makes switching possible</b> (Lesson 9).</li>
+        <li>When a process ends, its PCB is removed. (A finished child whose entry stays until its parent collects the exit status is a <b>zombie</b>: Lesson 11.)</li>
+      </ul>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="example">
+      <h2>7. Real-world example: a video player and a Chrome tab</h2>
+      <p class="sub">Two apps, one CPU core: watch their states change.</p>
+      <div data-scene="example"></div>
+      <div class="explain">
+        <p><b>Flow:</b> open player → <b>New</b> → loaded → <b>Ready</b> → dispatched → <b>Running</b> → needs the next part of the file from disk → <b>Waiting</b> (Chrome runs meanwhile) → disk done → <b>Ready</b> → dispatched → <b>Running</b> → you close it → <b>Terminated</b>.</p>
+        <p>More everyday cases: <b>MS Word</b> spends most of its time in Waiting, waiting for your next key press. A <b>file download</b> in Chrome keeps going Running ↔ Waiting as network data arrives.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="relevance">
+      <h2>8. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li><b>Linux <code>ps</code> / <code>top</code></b> show each process's state in the <code>STAT</code> column: <b>R</b> = running or runnable (in the run queue), <b>S</b> = sleeping, waiting for an event, <b>D</b> = uninterruptible sleep (usually I/O), <b>T</b> = stopped, <b>Z</b> = zombie.</li>
+        <li>An app showing <b>"Not Responding"</b> can mean it is stuck waiting (for the disk or the network), not using the CPU.</li>
+        <li><b>Blocking I/O</b> in your code (reading a big file, calling an API) puts your process in <b>Waiting</b>. That is one reason servers use threads (Lesson 10) or async code.</li>
+        <li>You <b>kill a process by its PID</b>: <code>kill 4120</code> on Linux, <code>taskkill /PID 4120</code> on Windows, or Task Manager. The PID comes from the PCB.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Important differences</h2>
+      <h3>9.1 Ready vs Waiting (Blocked) <span class="pill must">🔴 Common question</span></h3>
+      <table>
+        <tr><th>Ready</th><th>Waiting / Blocked</th></tr>
+        <tr><td><b>Can run</b>, just needs the CPU</td><td><b>Cannot run</b> even if given the CPU</td></tr>
+        <tr><td>Waiting for the <b>CPU</b></td><td>Waiting for <b>I/O or an event</b></td></tr>
+        <tr><td>Sits in the <b>ready queue</b></td><td>Sits in a <b>device / event queue</b></td></tr>
+        <tr><td>Goes to <b>Running</b> when dispatched</td><td>Goes to <b>Ready</b> when the event completes</td></tr>
+      </table>
+      <h3>9.2 Process vs PCB <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Process</th><th>PCB</th></tr>
+        <tr><td>The running program itself: code, data, heap, stack</td><td>The OS's <b>record about</b> that process</td></tr>
+        <tr><td>Lives in <b>user memory</b></td><td>Lives in <b>kernel memory</b> (protected)</td></tr>
+        <tr><td>Does the work</td><td>Used by the OS to manage, pause and resume it</td></tr>
+      </table>
+      <h3>9.3 PCB vs Process table <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>PCB</th><th>Process table</th></tr>
+        <tr><td>Information about <b>one</b> process</td><td>The kernel's list of <b>all</b> processes' PCBs</td></tr>
+        <tr><td>Like one student's ID card</td><td>Like the college register of all students</td></tr>
+      </table>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say them like this</h3>
+      <p class="say">Process states: "During its life, a process moves through five states: New, when it is being created; Ready, when it is waiting for the CPU; Running, when its instructions are being executed; Waiting or Blocked, when it is waiting for an I/O or event; and Terminated, when it has finished."</p>
+      <p class="say">PCB: "A Process Control Block is a data structure maintained by the operating system for every process. It stores the process ID, process state, program counter, CPU registers, scheduling information, memory-management information, I/O status and accounting information. The OS uses it to manage the process and to save and restore its state during a context switch."</p>
+      <h3>🗣️ 30-second answer: "Explain process states and PCB"</h3>
+      <p class="say">"A process goes through five states. When it is being created, it is New. Once the OS admits it into memory, it becomes Ready and waits in the ready queue. When the scheduler dispatches it, it is Running. If its time slice ends, an interrupt sends it back to Ready. If it needs I/O, like reading a file, it moves to Waiting, and when the I/O completes it goes back to Ready, not directly to Running. When it finishes, it is Terminated. To track all this, the OS keeps a Process Control Block for each process, with its PID, state, program counter, registers, priority, memory details, open files and CPU usage. When the OS switches processes, it saves the old one's state into its PCB and loads the next one's, so the process can resume exactly where it stopped."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What are the different states of a process?</summary>New, Ready, Running, Waiting (Blocked), Terminated.</details>
+      <details class="qa"><summary>Q2. What is a PCB? What does it contain?</summary>A kernel data structure, one per process, storing PID, state, program counter, CPU registers, scheduling info, memory info, I/O / open files and accounting info.</details>
+      <details class="qa"><summary>Q3. What is the purpose of a PCB?</summary>To let the OS identify, track and manage each process, and to save and restore its state so it can be paused and resumed correctly (context switching).</details>
+      <details class="qa"><summary>Q4. What is a process table?</summary>The kernel's table of all processes; each entry is (or points to) a process's PCB, found by PID.</details>
+      <details class="qa"><summary>Q5. Difference between Ready and Waiting state?</summary>Ready = can run, waiting only for the CPU (ready queue). Waiting = cannot run until an I/O or event completes (device queue).</details>
+      <details class="qa"><summary>Q6. When does a process go from Running to Ready?</summary>When it is preempted: its time slice ends (timer interrupt) or a higher-priority process needs the CPU.</details>
+      <details class="qa"><summary>Q7. After I/O completes, does the process go straight to Running?</summary>No. Waiting → <b>Ready</b>. It runs again only when the scheduler dispatches it.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Which transition is not possible?</summary>Ready → Waiting (and Waiting → Running directly).</details>
+      <details class="qa"><summary>How many processes can be Running at once?</summary>One per CPU core.</details>
+      <details class="qa"><summary>Where is the PCB stored? Can a user program change it?</summary>In protected kernel memory (in the process table). No, user programs cannot access it.</details>
+      <details class="qa"><summary>What is the PCB called in Linux?</summary><code>task_struct</code>.</details>
+      <details class="qa"><summary>What happens to the PCB when a process terminates?</summary>The OS frees the process's resources and removes its PCB (after the parent collects the exit status; until then it is a zombie, Lesson 11).</details>
+      <details class="qa"><summary>What does the ready queue store: processes or PCBs?</summary>PCBs, linked together.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Saying <b>Waiting → Running</b>. It always goes <b>Waiting → Ready</b> first.</li>
+          <li>Mixing up Ready and Waiting: Ready waits for the <b>CPU</b>, Waiting waits for <b>I/O / an event</b>.</li>
+          <li>Saying "time slice over" sends a process to Waiting. It goes to <b>Ready</b>.</li>
+          <li>Saying many processes run at the same instant on one core. Only <b>one</b> is Running.</li>
+          <li>Forgetting the <b>program counter</b> and <b>registers</b> in the PCB list.</li>
+          <li>Saying the PCB is in the process's own memory. It is in <b>kernel</b> memory.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Suspended states</b> (7-state model): when RAM is full, the OS can <b>swap</b> a process out to the disk. <b>Suspend-Ready</b> = ready but swapped out; brought back → Ready. <b>Suspend-Blocked</b> = waiting and swapped out; if its event completes while on disk → Suspend-Ready. Swapping is done by the <b>medium-term scheduler</b> (name only, Lesson 9).</li>
+        <li>With <b>n CPUs</b>, at most <b>n</b> processes are Running. Ready and Waiting have no fixed limit in the model.</li>
+        <li><b>Degree of multiprogramming</b> = number of processes held in memory, ready to run, at once.</li>
+        <li><b>Zombie</b> = terminated process whose PCB entry stays in the process table until the parent reads its exit status (Lesson 11).</li>
+        <li>Typical MCQ: "Which transition is not possible?" → <b>Ready → Blocked</b> or <b>Blocked → Running</b>.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=jZ_6PXoaoxo" target="_blank" rel="noopener">Process State: Neso Academy (YouTube)</a></td><td>Board-style English video on the process states and the state diagram. (Title and channel checked on YouTube.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=4s2MKuVYKV8" target="_blank" rel="noopener">Process Control Block: Neso Academy (YouTube)</a></td><td>Board-style English video on what the PCB stores. (Title and channel checked on YouTube.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=2dJdHMpCLIg" target="_blank" rel="noopener">L-1.5: Process States in Operating System: Gate Smashers (YouTube, Hindi)</a></td><td>Hindi explanation of the process states, including the suspended states. Its second half covers the schedulers (Lesson 9).</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/states-of-a-process-in-operating-systems/" target="_blank" rel="noopener">GeeksforGeeks: States of a Process</a></td><td>Text + diagrams: 2-state, 5-state and 7-state models with every transition.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/process-table-and-process-control-block-pcb/" target="_blank" rel="noopener">GeeksforGeeks: Process Table and PCB</a></td><td>Text: what the process table and the PCB store.</td></tr>
+        <tr><td><a href="https://www.tutorialspoint.com/operating_system/os_processes.htm" target="_blank" rel="noopener">TutorialsPoint: Processes</a></td><td>Short text with diagrams of the process life cycle and the PCB fields.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>5 states:</b> New → Ready → Running → Waiting (Blocked) → Terminated.</li>
+        <li><b>Running → Ready</b> = interrupt / time slice over (preempted). <b>Running → Waiting</b> = asked for I/O. <b>Waiting → Ready</b> = I/O done (never straight to Running).</li>
+        <li><b>Ready</b> waits for the <b>CPU</b> (ready queue); <b>Waiting</b> waits for <b>I/O</b> (device queue). One Running process per CPU core.</li>
+        <li><b>PCB</b> = the OS's record for each process: PID, state, program counter, registers, scheduling, memory, I/O, accounting. Kept in <b>kernel memory</b>; all PCBs = the <b>process table</b>.</li>
+        <li>The PCB saves where a process stopped, so the OS can <b>switch and resume</b> processes (context switch: Lesson 9).</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 60 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> Name the 5 states of a process and explain each in one line.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>New</b>: being created. <b>Ready</b>: in RAM, can run, waiting for the CPU. <b>Running</b>: the CPU is executing it. <b>Waiting (Blocked)</b>: waiting for an I/O or event to finish. <b>Terminated</b>: finished or killed; the OS cleans it up.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does the OS keep a PCB for every process? What would go wrong without the program counter and registers being saved in it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The PCB is how the OS identifies and manages each process: its state, priority, memory, open files and CPU usage. When a process is paused, its program counter and registers are saved in the PCB. Without them, the process would not know where it stopped or what values it was working with, so it could not resume correctly and multitasking would break.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> A video player needs the next part of the movie file from the disk. Which state does it move to? Where does it go when the disk read finishes, and why not straight to Running?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">It moves from Running to <b>Waiting</b> (it joins the disk queue), and the CPU is given to another process. When the read finishes, it moves to <b>Ready</b>, because the CPU may be busy with another process; it runs again only when the scheduler dispatches it.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> What is the difference between the Ready state and the Waiting (Blocked) state? Mention which queue each one sits in.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Ready</b>: the process can run and only needs the CPU; it sits in the <b>ready queue</b>. <b>Waiting</b>: the process cannot run until an I/O or event completes, even if the CPU is free; it sits in a <b>device (waiting) queue</b>, and moves to Ready when the event completes.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Thinking)</b> List any 6 things stored in a PCB. Where is the PCB kept, and why can't a normal program change it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Any 6: process ID, process state, program counter, CPU registers, scheduling info (priority), memory-management info, I/O info / open files, accounting info. It is kept in <b>kernel memory</b> (in the process table). That memory is protected: if a program could change its PCB, it could give itself top priority or access another program's memory.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> A running process's time slice is over. The timer interrupt moves it to which state?
+        <div class="opts"><button data-k="a">(a) Waiting</button><button data-k="b">(b) Ready</button><button data-k="c">(c) Terminated</button><button data-k="d">(d) New</button></div>
+        <div class="feedback explain">Answer: <b>(b) Ready</b>. It can still run; it only lost its turn (preempted).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which state transition is <b>NOT</b> possible?
+        <div class="opts"><button data-k="a">(a) Running → Waiting</button><button data-k="b">(b) Waiting → Ready</button><button data-k="c">(c) Ready → Waiting</button><button data-k="d">(d) Ready → Running</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Only a running process can ask for I/O, so a Ready process cannot go to Waiting.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Which of these is <b>NOT</b> normally stored in a Process Control Block?
+        <div class="opts"><button data-k="a">(a) Program counter</button><button data-k="b">(b) Process ID</button><button data-k="c">(c) The source code of the program</button><button data-k="d">(d) CPU registers</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. The PCB stores information <i>about</i> the process; the program's code is in the process's own memory, not in the PCB.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../07-program-vs-process/">← Lesson 7: Program vs Process</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../09-context-switching-schedulers-dispatcher/"><b>Lesson 9: Context Switching, Schedulers, Dispatcher →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

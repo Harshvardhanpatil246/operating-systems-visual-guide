@@ -56,11 +56,11 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 ### Module 2: Processes & Threads
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 07 | Program vs Process, process memory layout | 🔴 | ⬜ |
-| 08 | Process states and PCB | 🔴 | ⬜ |
-| 09 | Context switching, schedulers, dispatcher | 🟡 | ⬜ |
-| 10 | Threads, Process vs Thread, Multithreading | 🔴 | ⬜ |
-| 11 | fork(), Zombie and Orphan processes | 🟡 | ⬜ |
+| 07 | Program vs Process, process memory layout | 🔴 | ✅ Lesson ready |
+| 08 | Process states and PCB | 🔴 | ✅ Lesson ready |
+| 09 | Context switching, schedulers, dispatcher | 🟡 | ✅ Lesson ready |
+| 10 | Threads, Process vs Thread, Multithreading | 🔴 | ✅ Lesson ready |
+| 11 | fork(), Zombie and Orphan processes | 🟡 | ✅ Lesson ready |
 | 12 | Inter-Process Communication (shared memory, message passing, pipes) | 🟡 | ⬜ |
 
 ### Module 3: CPU Scheduling

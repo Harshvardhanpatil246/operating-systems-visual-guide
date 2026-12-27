@@ -200,7 +200,7 @@ const Narrator = {
       [/\bP2P\b/g, 'peer to peer'], [/\bWebRTC\b/g, 'Web R T C'], [/\bISO\b/g, 'I S O'], [/\bMySQL\b/g, 'My S Q L'],
       [/\bWANs\b/g, "W A N's"], [/\bMANs\b/g, "M A N's"], [/\bISPs\b/g, "I S P's"], [/\bBSNL\b/g, 'B S N L'],
       [/\bI\/O\b/g, 'I O'], [/\biOS\b/g, 'i O S'], [/\bmacOS\b/g, 'mac O S'], [/\bOSes\b/g, "O S's"], [/\bRTOS\b/g, 'R T O S'], [/\bUEFI\b/g, 'U E F I'],
-      [/\.exe\b/g, ' dot exe'], [/\bmkdir\b/g, 'make dir'], [/\bPOST\b/g, 'P O S T'], [/\bprintf\b/g, 'print f'], [/\bstrace\b/g, 'S trace'], [/\bCPUs\b/g, "C P U's"], [/(\d+) ?TB\b/g, '$1 terabytes'], [/\bTB\b/g, 'terabytes'], [/\bms\b/g, 'milliseconds'], [/\bGB\b/g, 'G B'],
+      [/\.exe\b/g, ' dot exe'], [/\bmkdir\b/g, 'make dir'], [/\bPOST\b/g, 'P O S T'], [/\bprintf\b/g, 'print f'], [/\bstrace\b/g, 'S trace'], [/\bps command\b/g, 'P S command'], [/\bpstree\b/g, 'P S tree'], [/\bps\b/g, 'P S'], [/\bls\b/g, 'L S'], [/\bsystemd\b/g, 'system D'], [/\bPPID\b/g, 'parent process I D'], [/\bPIDs?\b/g, 'process I D'], [/\bCPUs\b/g, "C P U's"], [/\bPCBs\b/g, "P C B's"], [/\bIDs\b/g, "I D's"], [/(\d+) ?TB\b/g, '$1 terabytes'], [/\bTB\b/g, 'terabytes'], [/\bms\b/g, 'milliseconds'], [/\bGB\b/g, 'G B'],
       [/ = /g, ' is '], [/ \+ /g, ' plus '], [/ \/ /g, ' or '], [/(\d+) m\b/g, '$1 metres'],
     ];
     rep.forEach(([a, b]) => { t = t.replace(a, b); });

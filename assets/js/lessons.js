@@ -15,11 +15,11 @@ const MODULES = [
     [6, 'Interrupts, Buffering and Spooling', 'imp', 'lessons/06-interrupts-buffering-spooling/'],
   ]},
   { title: 'Module 2: Processes & Threads', lessons: [
-    [7, 'Program vs Process, Process Memory Layout', 'must'],
-    [8, 'Process States and PCB', 'must'],
-    [9, 'Context Switching, Schedulers, Dispatcher', 'imp'],
-    [10, 'Threads, Process vs Thread, Multithreading', 'must'],
-    [11, 'fork(), Zombie and Orphan Processes', 'imp'],
+    [7, 'Program vs Process, Process Memory Layout', 'must', 'lessons/07-program-vs-process/'],
+    [8, 'Process States and PCB', 'must', 'lessons/08-process-states-and-pcb/'],
+    [9, 'Context Switching, Schedulers, Dispatcher', 'imp', 'lessons/09-context-switching-schedulers-dispatcher/'],
+    [10, 'Threads, Process vs Thread, Multithreading', 'must', 'lessons/10-threads-process-vs-thread/'],
+    [11, 'fork(), Zombie and Orphan Processes', 'imp', 'lessons/11-fork-zombie-orphan/'],
     [12, 'Inter-Process Communication (IPC)', 'imp'],
   ]},
   { title: 'Module 3: CPU Scheduling', lessons: [

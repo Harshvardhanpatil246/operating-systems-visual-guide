@@ -1,0 +1,143 @@
+/* Lesson 9 question bank.
+ * type: 'w' = write your answer, 'mcq' = multiple choice, 'tf' = true/false
+ * tag:  'verified' = found on an opened fresher interview question page (src = where)
+ *       'core'   = core basic definition/concept (standard, not tied to one source)
+ *       'mcq'    = MCQ practice in standard textbook pattern
+ *       'new'    = new practice question (relevant, written for this lesson)
+ *       'gate'   = mainly GATE / Govt exams
+ * scene: anchor of the section on the lesson page that explains it
+ */
+const SRC_UNSTOP = 'Unstop: "Top 50 Operating System Interview Questions And Answers"';
+const SRC_GFG = 'GeeksforGeeks: "Operating System Interview Questions"';
+const QBANK = {
+  lesson: 'Lesson 9: Context Switching, Schedulers and Dispatcher',
+  lessonUrl: 'index.html',
+  sections: [
+    { title: 'A. Definitions: say these in 1–2 lines', note: 'The most basic questions. Know each one in 1–2 lines.', qs: [
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Intermediate, Q1) and ' + SRC_GFG + ' (Q48)', scene: 'context', q: 'What is context switching in an OS?',
+        a: 'Context switching is the process of saving the state (context) of the currently running process into its PCB and loading the saved state of another process from its PCB, so the CPU can switch from one process to another. It makes multitasking possible, but it is overhead.' },
+      { type: 'w', tag: 'core', scene: 'context', q: 'What is the "context" of a process?',
+        a: 'Its saved state: the program counter, the CPU register values and other information the OS needs to continue the process later (state, memory information). It is stored in the process\'s PCB.' },
+      { type: 'w', tag: 'verified', src: SRC_UNSTOP + ' (Intermediate, Q3) and ' + SRC_GFG + ' (Q55)', scene: 'dispatcher', q: 'What is the role of a dispatcher in CPU scheduling? / What is a dispatcher?',
+        a: 'The dispatcher is the OS module that gives control of the CPU to the process selected by the short-term scheduler. It does three things: the context switch, switching to user mode, and jumping to the proper location in the user program to restart it.' },
+      { type: 'w', tag: 'verified', src: SRC_GFG + ' (Q56)', scene: 'dispatcher', q: 'Define the term dispatch latency.',
+        a: 'Dispatch latency is the time the dispatcher (the OS) takes to stop one process and start running another. It should be as small as possible because it is wasted time on every switch.' },
+      { type: 'w', tag: 'core', scene: 'schedulers', q: 'What is a scheduler in an OS? Name the three types.',
+        a: 'A scheduler is the part of the OS that chooses which process moves to the next step. The three types: long-term (job) scheduler, short-term (CPU) scheduler and medium-term scheduler (swapper).' },
+      { type: 'w', tag: 'core', scene: 'schedulers', q: 'What is the long-term scheduler?',
+        a: 'Also called the job scheduler. It picks jobs from the job pool on the disk and loads them into memory, moving them from New to Ready. It controls the degree of multiprogramming and runs rarely.' },
+      { type: 'w', tag: 'core', scene: 'schedulers', q: 'What is the short-term scheduler?',
+        a: 'Also called the CPU scheduler. It picks one process from the ready queue and gives it the CPU (Ready to Running). It runs very often, every few milliseconds, so it must be very fast.' },
+      { type: 'w', tag: 'core', scene: 'schedulers', q: 'What is the medium-term scheduler?',
+        a: 'Also called the swapper. When memory is short, it swaps a process out of RAM to the swap space on the disk (the process is suspended) and later swaps it back in so it continues. It reduces the degree of multiprogramming.' },
+      { type: 'w', tag: 'core', scene: 'schedulers', q: 'What is the degree of multiprogramming?',
+        a: 'The number of processes in memory at the same time. The long-term scheduler controls it; the medium-term scheduler reduces it by swapping processes out.' },
+      { type: 'w', tag: 'core', scene: 'mix', q: 'What is a CPU-bound process and what is an I/O-bound process?',
+        a: 'CPU-bound: spends most of its time computing and asks for I/O rarely (long CPU bursts), e.g. video rendering. I/O-bound: spends most of its time doing or waiting for I/O and uses the CPU in short bursts, e.g. a text editor.' },
+      { type: 'w', tag: 'core', scene: 'schedulers', q: 'What is swapping?',
+        a: 'Moving a whole process from RAM to a reserved area on the disk (swap space) and bringing it back into RAM later. It is done by the medium-term scheduler.' },
+    ]},
+
+    { title: 'B. Concepts: the "why" questions', note: 'These check whether you really understand, not just memorised.', qs: [
+      { type: 'w', tag: 'core', scene: 'context', q: 'Why do we need context switching?',
+        a: 'For multitasking. When the OS takes the CPU from a process that has not finished, that process must later continue exactly where it stopped. Saving and restoring its state makes this possible, so many processes can share one CPU.' },
+      { type: 'w', tag: 'core', scene: 'overhead', q: 'Why is context switching called pure overhead?',
+        a: 'During the switch the CPU only saves and loads process states; no program does any useful work. The time spent is wasted from the user\'s point of view.' },
+      { type: 'w', tag: 'new', scene: 'overhead', q: 'What happens if context switches happen too often?',
+        a: 'A large share of CPU time goes into saving and loading states instead of running programs, so the system becomes slower (lower CPU efficiency).' },
+      { type: 'w', tag: 'new', scene: 'overhead', q: 'Why does the size of the time slice matter for context switching?',
+        a: 'A very small slice causes too many context switches (high overhead). A very large slice makes other processes wait long, so apps feel slow to respond. It must be balanced (more in Round Robin, Lesson 16).' },
+      { type: 'w', tag: 'new', scene: 'context', q: 'Why must the program counter be saved during a context switch?',
+        a: 'It holds the address of the next instruction. Without it, the process would not know where to continue when it gets the CPU again.' },
+      { type: 'w', tag: 'new', scene: 'schedulers', q: 'Why does the short-term scheduler have to be very fast?',
+        a: 'It runs very often (at least after every time slice, every few milliseconds). If it were slow, a lot of CPU time would be wasted just deciding.' },
+      { type: 'w', tag: 'new', scene: 'schedulers', q: 'Why can the long-term scheduler afford to be slow?',
+        a: 'It runs rarely (every few seconds or minutes), so it can take more time to choose a good mix of processes.' },
+      { type: 'w', tag: 'core', scene: 'mix', q: 'Why should the system have a good mix of CPU-bound and I/O-bound processes?',
+        a: 'If all are I/O-bound, the ready queue is nearly empty and the CPU sits idle. If all are CPU-bound, the devices sit idle. A mix keeps both the CPU and the I/O devices busy, giving the best performance.' },
+      { type: 'w', tag: 'new', scene: 'dispatcher', q: 'Why should the dispatcher be as fast as possible?',
+        a: 'It is invoked on every process switch, and its time (dispatch latency) is pure overhead.' },
+      { type: 'w', tag: 'new', scene: 'schedulers', q: 'Why would the medium-term scheduler swap a process out?',
+        a: 'To free memory when RAM is short (or to reduce the load). It usually picks an inactive or low-priority process, and swaps it back in later.' },
+    ]},
+
+    { title: 'C. Real-world scenarios', note: 'Interviewers like to see you connect theory to apps you use daily.', qs: [
+      { type: 'w', tag: 'new', scene: 'example', q: 'You are typing in VS Code while Spotify plays music on a single-core laptop. VS Code is waiting for your next key. What happens?',
+        a: 'VS Code is waiting for I/O, so it cannot use the CPU. The OS saves its state (program counter, registers) in its PCB, the scheduler picks another ready process such as Spotify, and the dispatcher loads Spotify\'s state from its PCB. When you press a key, VS Code becomes ready and later gets the CPU again.' },
+      { type: 'w', tag: 'new', scene: 'triggers', q: 'Chrome has used up its time slice. Which mechanism lets the OS take the CPU back?',
+        a: 'The timer interrupt. The hardware timer fires, the OS gets control and performs a context switch to the next process.' },
+      { type: 'w', tag: 'new', scene: 'mix', q: 'Classify: (a) exporting a 4K video, (b) a text editor, (c) copying files to a pen drive, (d) compiling a big project.',
+        a: '(a) CPU-bound, (b) I/O-bound, (c) I/O-bound, (d) mostly CPU-bound.' },
+      { type: 'w', tag: 'new', scene: 'relevance', q: 'A server creates thousands of threads, and CPU usage is high but little real work is done. What could be one OS-level reason?',
+        a: 'Too many context switches: the CPU spends a lot of time switching between threads instead of doing useful work. Using fewer threads (for example a thread pool) reduces this overhead.' },
+      { type: 'w', tag: 'new', scene: 'schedulers', q: 'Your laptop\'s RAM is almost full and one program has been idle for a long time. In textbook terms, which scheduler may move it to the disk, and what state is it in then?',
+        a: 'The medium-term scheduler (swapper) may swap it out to the swap space. It is then suspended; it is swapped back in when needed.' },
+      { type: 'w', tag: 'new', scene: 'dispatcher', q: 'At a college fest, a coordinator chooses the next performer, and a stage manager sets up the mic and says "go". Map these to OS parts.',
+        a: 'Coordinator = short-term scheduler (decides who goes next). Stage manager = dispatcher (does the hand-over: context switch, user mode, jump to the right place).' },
+      { type: 'w', tag: 'new', scene: 'triggers', q: 'Notepad calls write() to save a file and the write finishes immediately. Was there a context switch?',
+        a: 'Not necessarily. A system call is a mode switch (user to kernel and back) in the same process. A context switch happens only if the process has to wait (for example for the disk) or the OS decides to run another process.' },
+      { type: 'w', tag: 'new', scene: 'mix', q: 'A batch system has admitted only I/O-bound jobs. What will you observe, and which scheduler should fix it?',
+        a: 'The CPU will often sit idle because the ready queue is nearly empty while all jobs wait for devices. The long-term scheduler should admit a better mix including CPU-bound jobs.' },
+    ]},
+
+    { title: 'D. Differences', note: 'Comparison questions are very common. Answer in 2–3 points.', qs: [
+      { type: 'w', tag: 'core', scene: 'differences', q: 'Long-term vs short-term vs medium-term scheduler.',
+        a: 'Long-term (job scheduler): New to Ready, loads jobs from disk into memory, controls degree of multiprogramming, runs rarely. Short-term (CPU scheduler): Ready to Running, picks the next process for the CPU, runs every few milliseconds, fastest. Medium-term (swapper): swaps processes out of memory and back in, reduces degree of multiprogramming, runs occasionally.' },
+      { type: 'w', tag: 'core', scene: 'differences', q: 'Scheduler vs dispatcher.',
+        a: 'The scheduler decides which process runs next, using an algorithm (FCFS, SJF, Priority, Round Robin). The dispatcher gives the CPU to that process: context switch, switch to user mode, jump to the right place. Scheduler has three types; dispatcher is one module. Dispatcher\'s time cost is dispatch latency.' },
+      { type: 'w', tag: 'core', scene: 'differences', q: 'Context switch vs mode switch.',
+        a: 'Context switch: the CPU moves from one process to another; one state is saved into a PCB and another is loaded. Mode switch: the same process moves between user mode and kernel mode, for example on a system call. A context switch is more costly.' },
+      { type: 'w', tag: 'core', scene: 'differences', q: 'CPU-bound vs I/O-bound process.',
+        a: 'CPU-bound: mostly computing, long CPU bursts, rare I/O (video rendering). I/O-bound: mostly waiting for I/O, short CPU bursts, frequent I/O (text editor, file copy).' },
+      { type: 'w', tag: 'new', scene: 'differences', q: 'Job scheduler vs CPU scheduler: which state change does each one handle?',
+        a: 'Job scheduler (long-term): New to Ready. CPU scheduler (short-term): Ready to Running.' },
+      { type: 'w', tag: 'new', scene: 'differences', q: 'Dispatch latency vs context switch time: are they related?',
+        a: 'Yes. Dispatch latency is the time for the dispatcher to stop one process and start another, and the context switch is the main part of that work. Both are overhead.' },
+    ]},
+
+    { title: 'E. Interviewer follow-ups', note: 'Short questions that come right after "What is context switching?".', qs: [
+      { type: 'w', tag: 'core', scene: 'context', q: 'Where is the state of a process saved during a context switch?',
+        a: 'In its Process Control Block (PCB).' },
+      { type: 'w', tag: 'core', scene: 'context', q: 'What exactly is saved during a context switch?',
+        a: 'The program counter, CPU registers and other process information such as its state and memory-management information.' },
+      { type: 'w', tag: 'core', scene: 'triggers', q: 'What can trigger a context switch?',
+        a: 'A timer interrupt (time slice over), the process waiting for I/O, a higher-priority process becoming ready (preemption), or the process finishing.' },
+      { type: 'w', tag: 'core', scene: 'schedulers', q: 'Which scheduler runs most frequently?',
+        a: 'The short-term (CPU) scheduler.' },
+      { type: 'w', tag: 'core', scene: 'schedulers', q: 'Which scheduler controls the degree of multiprogramming?',
+        a: 'The long-term (job) scheduler. The medium-term scheduler reduces it by swapping out.' },
+      { type: 'w', tag: 'core', scene: 'dispatcher', q: 'What are the three steps the dispatcher performs?',
+        a: '1) Context switch, 2) switch to user mode, 3) jump to the proper location in the user program (its saved program counter).' },
+      { type: 'w', tag: 'new', scene: 'context', q: 'Is switching between threads cheaper than switching between processes? Why? (first look)',
+        a: 'Usually yes. Threads of the same process share the same memory, so less needs to be changed during the switch. (Threads: Lesson 10.)' },
+      { type: 'w', tag: 'new', scene: 'schedulers', q: 'Name some algorithms the short-term scheduler can use.',
+        a: 'FCFS, SJF / SRTF, Priority, Round Robin, multilevel queue (all in Module 3).' },
+    ]},
+
+    { title: 'F. MCQs (placement test / IBPS SO style)', note: 'Click an option. The correct answer is shown after you choose.', qs: [
+      { type: 'mcq', tag: 'mcq', scene: 'schedulers', q: 'Which scheduler controls the degree of multiprogramming?', opts: ['Short-term scheduler', 'Long-term scheduler', 'Dispatcher', 'Medium-term scheduler'], ans: 1, a: 'The long-term (job) scheduler decides how many processes are admitted into memory.' },
+      { type: 'mcq', tag: 'mcq', scene: 'context', q: 'During a context switch, the state of the running process is saved in its:', opts: ['Page table', 'Ready queue', 'Process Control Block (PCB)', 'Swap space only'], ans: 2, a: 'The context (program counter, registers, etc.) is saved in the PCB.' },
+      { type: 'mcq', tag: 'mcq', scene: 'dispatcher', q: 'Which of the following is NOT a job of the dispatcher?', opts: ['Context switching', 'Switching to user mode', 'Jumping to the proper location in the user program', 'Choosing which job from the disk is admitted into memory'], ans: 3, a: 'Admitting jobs into memory is the long-term scheduler\'s job.' },
+      { type: 'mcq', tag: 'mcq', scene: 'schedulers', q: 'The short-term scheduler is also known as the:', opts: ['Job scheduler', 'CPU scheduler', 'Swapper', 'Spooler'], ans: 1, a: 'Short-term = CPU scheduler. Long-term = job scheduler. Medium-term = swapper.' },
+      { type: 'mcq', tag: 'mcq', scene: 'schedulers', q: 'Which scheduler moves a process from the New state to the Ready state?', opts: ['Short-term scheduler', 'Medium-term scheduler', 'Long-term scheduler', 'Dispatcher'], ans: 2, a: 'The long-term scheduler admits new processes into memory (New to Ready).' },
+      { type: 'mcq', tag: 'mcq', scene: 'schedulers', q: 'Swapping processes out of memory and back in is done by the:', opts: ['Long-term scheduler', 'Medium-term scheduler', 'Short-term scheduler', 'Interrupt handler'], ans: 1, a: 'The medium-term scheduler (swapper).' },
+      { type: 'mcq', tag: 'mcq', scene: 'dispatcher', q: 'The time taken by the dispatcher to stop one process and start another is called:', opts: ['Turnaround time', 'Response time', 'Dispatch latency', 'Burst time'], ans: 2, a: 'Dispatch latency.' },
+      { type: 'mcq', tag: 'mcq', scene: 'overhead', q: 'Context switching time is considered:', opts: ['Useful CPU work', 'Overhead', 'I/O time', 'Idle time of the disk'], ans: 1, a: 'It is pure overhead: no useful work is done for any process during the switch.' },
+      { type: 'mcq', tag: 'mcq', scene: 'schedulers', q: 'Which scheduler is invoked most frequently?', opts: ['Long-term', 'Medium-term', 'Short-term', 'All equally'], ans: 2, a: 'The short-term scheduler runs every few milliseconds.' },
+      { type: 'mcq', tag: 'mcq', scene: 'mix', q: 'A process that spends most of its time waiting for I/O is called:', opts: ['CPU-bound', 'I/O-bound', 'Zombie', 'Real-time'], ans: 1, a: 'I/O-bound process.' },
+      { type: 'mcq', tag: 'gate', scene: 'gate', q: 'In a time-sharing system, which scheduler is often absent or minimal?', opts: ['Short-term scheduler', 'Long-term scheduler', 'Dispatcher', 'None of these'], ans: 1, a: 'The long-term scheduler is almost absent or minimal in time-sharing systems; new processes are usually put straight into memory.' },
+      { type: 'mcq', tag: 'gate', scene: 'gate', q: 'Swapping a process out of memory by the medium-term scheduler:', opts: ['Increases the degree of multiprogramming', 'Reduces the degree of multiprogramming', 'Has no effect on it', 'Creates a new process'], ans: 1, a: 'Fewer processes in memory = lower degree of multiprogramming.' },
+    ]},
+
+    { title: 'G. True or False: common misconceptions', note: 'These catch the most common mistakes freshers make.', qs: [
+      { type: 'tf', tag: 'new', scene: 'overhead', q: 'During a context switch, the CPU does useful work for the user\'s programs.', ans: false, a: 'False. It is pure overhead: only saving and loading states.' },
+      { type: 'tf', tag: 'new', scene: 'dispatcher', q: 'The scheduler performs the context switch.', ans: false, a: 'False. The scheduler decides; the dispatcher performs the context switch.' },
+      { type: 'tf', tag: 'new', scene: 'triggers', q: 'Every system call is a context switch.', ans: false, a: 'False. A system call is a mode switch in the same process; a context switch happens only if another process is run.' },
+      { type: 'tf', tag: 'new', scene: 'overhead', q: 'A smaller time slice is always better.', ans: false, a: 'False. Too small a slice means too many context switches and high overhead.' },
+      { type: 'tf', tag: 'new', scene: 'schedulers', q: 'The long-term scheduler runs more often than the short-term scheduler.', ans: false, a: 'False. The short-term scheduler runs far more often (every few milliseconds).' },
+      { type: 'tf', tag: 'new', scene: 'context', q: 'A process\'s context is saved in its PCB.', ans: true, a: 'True.' },
+      { type: 'tf', tag: 'new', scene: 'mix', q: 'If all processes are I/O-bound, the CPU may sit idle.', ans: true, a: 'True. They are all waiting for devices, so the ready queue is nearly empty.' },
+      { type: 'tf', tag: 'new', scene: 'schedulers', q: 'The medium-term scheduler is also called the swapper.', ans: true, a: 'True.' },
+    ]},
+  ],
+};
