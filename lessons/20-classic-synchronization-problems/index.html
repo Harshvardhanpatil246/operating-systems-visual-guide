@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 20: Classic Synchronization Problems | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 20</h4>
+    <a href="#what">1. What are the classic problems?</a>
+    <a href="#why">2. Why learn them?</a>
+    <a href="#pc">3. Producer–consumer: the story</a>
+    <a href="#pc-solution">4. Producer–consumer: semaphore solution</a>
+    <a href="#pc-deadlock">5. The trap: swapped waits</a>
+    <a href="#rw">6. Readers–writers</a>
+    <a href="#rw-starve">7. Writer starvation</a>
+    <a href="#dp">8. Dining philosophers: deadlock</a>
+    <a href="#dp-fix">9. Dining philosophers: fixes</a>
+    <a href="#relevance">10. Real world &amp; relevance</a>
+    <a href="#differences">11. The three compared</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (62)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill must">🔴 Producer–consumer: MUST LEARN</span><span class="pill">Module 4 · Synchronization</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 20: Classic Synchronization Problems: Producer–Consumer, Readers–Writers, Dining Philosophers</h1>
+      <p class="oneliner">In one line: three famous puzzles show how to use semaphores correctly: <b>Producer–Consumer</b> (a limited buffer between a maker and a user), <b>Readers–Writers</b> (many may read together, a writer needs the data alone) and <b>Dining Philosophers</b> (everyone needs two shared things, and a careless order causes <b>deadlock</b>).</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 62 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. What are the classic synchronization problems? <span class="pill imp">🟡 Important</span></h2>
+      <div class="explain">
+        <p><b>Quick recall (Lesson 18):</b> a <b>race condition</b> happens when two processes change shared data at the same time and the result depends on who runs first. The code that touches shared data is the <b>critical section (CS)</b>. A good solution needs <b>Mutual exclusion</b> (only one in the CS), <b>Progress</b> (if the CS is free, someone who wants it gets in) and <b>Bounded waiting</b> (nobody waits forever).</p>
+        <p><b>Quick recall (Lesson 19):</b> a <b>semaphore</b> S is an integer changed only by two atomic operations. <b>wait(S)</b> (also <b>P(S)</b>): if S &gt; 0, decrease it by 1; if S is 0, the process <b>waits (blocks)</b>. <b>signal(S)</b> (also <b>V(S)</b>): increase S by 1, which wakes a waiting process. A <b>binary semaphore</b> (0/1) works like a <b>mutex</b> (lock); a <b>counting semaphore</b> counts free resources.</p>
+        <p><b>From Lesson 12 (IPC):</b> we met producer–consumer there: with shared memory, the <i>programmer</i> must make the processes wait and take turns. This lesson finishes that story. Also used here: <b>starvation</b> (a process waits indefinitely while others keep going, Lesson 15) and <b>deadlock</b> (a group each waits for something another member holds, so none can continue; full topic in Module 5).</p>
+        <table>
+          <tr><th>Problem</th><th>The story</th><th>Models</th></tr>
+          <tr><td><b>Producer–Consumer</b> (Bounded-Buffer) 🔴</td><td>A producer puts items into a buffer of size N; a consumer takes them out</td><td>Print queue, video buffer, message queue</td></tr>
+          <tr><td><b>Readers–Writers</b> 🟡</td><td>Many readers and some writers share one piece of data</td><td>Databases, files, caches</td></tr>
+          <tr><td><b>Dining Philosophers</b> 🟡</td><td>5 philosophers, 5 chopsticks; each needs 2 to eat</td><td>Processes needing several resources → deadlock</td></tr>
+        </table>
+        <p>GeeksforGeeks' OS interview list (Q27 "Name the Classic Synchronization Problems") names exactly these three.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="why">
+      <h2>2. Why learn them? <span class="pill imp">🟡 Important</span></h2>
+      <ul>
+        <li>Knowing <i>what</i> a semaphore is is not enough. You must know <b>where each wait() and signal() goes</b>. One wrong order → the program <b>freezes</b> (deadlock) or <b>corrupts data</b> (race condition).</li>
+        <li>They are asked: Unstop lists "Describe common synchronization problems"; a fresher list (Masai School) has "What is the producer-consumer problem?" and "What is the dining philosophers problem?"; <b>GATE</b> asked them in 2014, 2018, IT 2007 and 1996 (section 13).</li>
+        <li>OSTEP (a free OS textbook) on the bounded buffer: you will meet it again "when the same question is asked on the final exam, or during a job interview."</li>
+      </ul>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="pc">
+      <h2>3. Producer–Consumer: the story and what can go wrong <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">A producer fills a limited buffer, a consumer empties it. Three things can go wrong.</p>
+      <div data-scene="pc"></div>
+      <div class="explain">
+        <ol>
+          <li><b>Buffer full</b> → the producer must <b>wait</b>.</li>
+          <li><b>Buffer empty</b> → the consumer must <b>wait</b>.</li>
+          <li><b>Both touch the buffer at once</b> → race condition. Textbook example: <code>count = 5</code>; producer <code>count++</code> and consumer <code>count--</code> run mixed (each is read, change, write back) → result <b>4 or 6</b> instead of 5.</li>
+        </ol>
+<pre> Producer ──put──► [ A | B | C ] ──take──► Consumer
+                   buffer, N = 3 slots
+ FULL  → producer waits        EMPTY → consumer waits</pre>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="pc-solution">
+      <h2>4. The semaphore solution: mutex, empty, full <span class="pill must">🔴 Initial values asked in MCQs</span></h2>
+      <p class="sub">Watch the three counters change as items go in and out (buffer of 3).</p>
+      <div data-scene="pc-solution"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Semaphore</th><th>Initial value</th><th>Meaning</th></tr>
+          <tr><td><code>mutex</code></td><td><b>1</b></td><td>Binary semaphore (lock): one process at a time in the buffer</td></tr>
+          <tr><td><code>empty</code></td><td><b>N</b></td><td>Counting semaphore: number of empty slots</td></tr>
+          <tr><td><code>full</code></td><td><b>0</b></td><td>Counting semaphore: number of filled slots</td></tr>
+        </table>
+<pre>Producer:                          Consumer:
+do {                               do {
+   produce an item                    wait(full);     // wait for an item
+   wait(empty);    // wait for space  wait(mutex);    // lock the buffer
+   wait(mutex);    // lock the buffer  take an item
+   add item to buffer                 signal(mutex);  // unlock
+   signal(mutex);  // unlock          signal(empty);  // one more free slot
+   signal(full);   // one more item   consume the item
+} while (true);                    } while (true);</pre>
+        <p>Same code and initial values as GeeksforGeeks' "Producer Consumer Problem using Semaphores" and OSTEP Figure 31.12.</p>
+        <p><b>Why it works:</b> <code>empty</code> = 0 blocks the producer (no space); <code>full</code> = 0 blocks the consumer (nothing to take); <code>mutex</code> gives mutual exclusion on the buffer. The producer's <code>signal(full)</code> wakes a waiting consumer and the consumer's <code>signal(empty)</code> wakes a waiting producer. Between operations, <b>empty + full = N</b>.</p>
+        <table>
+          <tr><th>Step (N = 3)</th><th>empty</th><th>full</th><th>mutex</th><th>Buffer</th></tr>
+          <tr><td>Start</td><td>3</td><td>0</td><td>1</td><td>[ ]</td></tr>
+          <tr><td>Producer: wait(empty), wait(mutex) for item A</td><td>2</td><td>0</td><td><b>0</b></td><td>[ ]</td></tr>
+          <tr><td>Producer: adds A, signal(mutex), signal(full)</td><td>2</td><td>1</td><td>1</td><td>[A]</td></tr>
+          <tr><td>Producer adds B, then C</td><td><b>0</b></td><td><b>3</b></td><td>1</td><td>[A, B, C]</td></tr>
+          <tr><td>Producer: wait(empty) for D → empty = 0 → <b>blocked</b></td><td>0</td><td>3</td><td>1</td><td>full</td></tr>
+          <tr><td>Consumer: wait(full), wait(mutex)</td><td>0</td><td>2</td><td>0</td><td>[A, B, C]</td></tr>
+          <tr><td>Consumer: takes A, signal(mutex), signal(empty)</td><td>1</td><td>2</td><td>1</td><td>[B, C]</td></tr>
+          <tr><td>Blocked producer wakes; its wait(empty) completes</td><td>0</td><td>2</td><td>1</td><td>[B, C]</td></tr>
+          <tr><td>Producer: wait(mutex), adds D, signal(mutex), signal(full)</td><td>0</td><td>3</td><td>1</td><td>[B, C, D]</td></tr>
+        </table>
+        <p style="color:var(--muted)">Checked with a small simulation that prints the values after every operation.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="pc-deadlock">
+      <h2>5. The classic trap: swap the two wait() calls → deadlock <span class="pill must">🔴 GATE + interview trap</span></h2>
+      <p class="sub">What if the consumer locks the buffer first and then waits for an item?</p>
+      <div data-scene="pc-deadlock"></div>
+      <div class="explain">
+<pre>Consumer (WRONG):  wait(mutex);  wait(full);  take;  signal(mutex);  signal(empty);</pre>
+        <table>
+          <tr><th>Step (buffer empty)</th><th>empty</th><th>full</th><th>mutex</th></tr>
+          <tr><td>1. Consumer: wait(mutex) → OK, <b>holds the lock</b></td><td>3</td><td>0</td><td>0</td></tr>
+          <tr><td>2. Consumer: wait(full) → full = 0 → <b>blocks, still holding the lock</b></td><td>3</td><td>0</td><td>0</td></tr>
+          <tr><td>3. Producer: wait(empty) → OK</td><td>2</td><td>0</td><td>0</td></tr>
+          <tr><td>4. Producer: wait(mutex) → mutex = 0 → <b>blocks</b></td><td>2</td><td>0</td><td>0</td></tr>
+        </table>
+        <p><b>Deadlock:</b> the consumer waits for the producer's <code>signal(full)</code>; the producer waits for the consumer's <code>signal(mutex)</code>. OSTEP calls it "a classic deadlock". It is exactly <b>GATE CS 2014</b>. The producer side is the same: <code>wait(mutex)</code> before <code>wait(empty)</code> deadlocks when the buffer is <b>full</b>.</p>
+        <ul>
+          <li>✅ <b>Rule:</b> first wait on the <b>count</b> (<code>empty</code>/<code>full</code>), <b>then</b> take the <b>lock</b>. Never sleep while holding the lock.</li>
+          <li>✅ Swapping the two <b>signal()</b> calls is harmless: signal never blocks. (Our simulation tried every possible order: swapped waits → deadlock; swapped signals → no deadlock.)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="rw">
+      <h2>6. Readers–Writers problem <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Many readers may read together. A writer needs the data alone.</p>
+      <div data-scene="rw"></div>
+      <div class="explain">
+        <p><b>What can go wrong:</b> without a lock, a reader may see half-updated data, or two writers overwrite each other. With one simple lock for everyone it is correct but <b>slow</b> (only one reader at a time).</p>
+        <table>
+          <tr><th>Name</th><th>Initial value</th><th>Meaning</th></tr>
+          <tr><td><code>rw_mutex</code> (often <code>wrt</code>)</td><td><b>1</b></td><td>The data ("room") lock: writers take it; the readers as a group take it</td></tr>
+          <tr><td><code>mutex</code></td><td><b>1</b></td><td>Protects <code>read_count</code> (used only by readers)</td></tr>
+          <tr><td><code>read_count</code></td><td><b>0</b></td><td>Plain integer, not a semaphore: readers reading now</td></tr>
+        </table>
+<pre>Writer:                    Reader:
+wait(rw_mutex);            wait(mutex);
+   write                      read_count++;
+signal(rw_mutex);             if (read_count == 1) wait(rw_mutex);   // FIRST reader locks out writers
+                           signal(mutex);
+                              read
+                           wait(mutex);
+                              read_count--;
+                              if (read_count == 0) signal(rw_mutex); // LAST reader lets writers in
+                           signal(mutex);</pre>
+        <p>Same structure as GeeksforGeeks' readers-preference page, OSTEP's reader-writer lock and the GATE IT 2007 question; initial values 1, 1, 0 as in OSTEP and Gordon College course notes.</p>
+        <table>
+          <tr><th>Event</th><th>read_count</th><th>rw_mutex</th><th>Inside</th></tr>
+          <tr><td>R1 enters (first reader takes rw_mutex)</td><td>1</td><td>0</td><td>R1</td></tr>
+          <tr><td>R2 enters</td><td>2</td><td>0</td><td>R1, R2</td></tr>
+          <tr><td>W arrives: wait(rw_mutex) → <b>waits</b></td><td>2</td><td>0</td><td>R1, R2</td></tr>
+          <tr><td>R1 leaves, then R2 leaves (last reader signals rw_mutex)</td><td>0</td><td>1</td><td>nobody</td></tr>
+          <tr><td>W wakes and writes alone</td><td>0</td><td>0</td><td>W</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="rw-starve">
+      <h2>7. The weakness: writers can starve <span class="pill must">🔴 Asked as a follow-up</span></h2>
+      <div data-scene="rw-starve"></div>
+      <div class="explain">
+        <p>A new reader never waits just because a writer is waiting. If readers keep overlapping, <code>read_count</code> never reaches 0 and the writer waits <b>forever</b>: <b>starvation</b> (Lesson 15).</p>
+        <table>
+          <tr><th>First readers–writers problem (readers' preference)</th><th>Second readers–writers problem (writers' preference)</th></tr>
+          <tr><td>No reader waits unless a writer is already writing</td><td>Once a writer is waiting, no new reader starts</td></tr>
+          <tr><td><b>Writers may starve</b></td><td><b>Readers may starve</b></td></tr>
+        </table>
+        <p>UIC course notes (Silberschatz): the first problem "gives priority to readers" and can lead to "starvation of the writers"; in the second, "the readers may be starved by a steady stream of writers". 🎯 Wikipedia lists a <b>third</b>, fair version where nobody starves (name only).</p>
+        <p><b>Reader–writer locks</b> are ready-made in many systems (POSIX <code>pthread_rwlock_t</code>, Java <code>ReentrantReadWriteLock</code>); UIC notes: good for data "accessed frequently but which are changed infrequently".</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="dp">
+      <h2>8. Dining Philosophers: the naive solution deadlocks <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">5 philosophers, 5 chopsticks, each needs two. What if all pick up the left one at the same time?</p>
+      <div data-scene="dp"></div>
+      <div class="explain">
+<pre>            P0
+       c0        c1
+   P4                P1        Pi uses chopstick[i] (left)
+     c4            c2          and chopstick[(i+1) % 5] (right)
+        P3   c3   P2
+
+semaphore chopstick[5] = {1, 1, 1, 1, 1};
+Philosopher i:
+do {
+   think
+   wait(chopstick[i]);             // LEFT
+   wait(chopstick[(i + 1) % 5]);   // RIGHT
+   eat
+   signal(chopstick[i]);
+   signal(chopstick[(i + 1) % 5]);
+} while (true);</pre>
+        <ul>
+          <li>Two neighbours never eat together (each chopstick is a lock). At most <b>2</b> of the 5 can eat at once.</li>
+          <li><b>Deadlock:</b> all five pick up the left chopstick at the same moment → every chopstick is taken → each waits for the right one, held by the neighbour. Our simulation (every possible order) found exactly this: P0 takes c0, P1 c1, P2 c2, P3 c3, P4 c4 → stuck.</li>
+          <li>It is a <b>circular wait</b>: P0 waits for P1, P1 for P2, …, P4 for P0 (a deadlock condition, Module 5).</li>
+          <li>Also possible: <b>starvation</b> of an unlucky philosopher.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="dp-fix">
+      <h2>9. Fixes that break the circle <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="dp-fix"></div>
+      <div class="explain">
+        <p>The three remedies listed in UIC's Silberschatz-based notes (each checked with our simulation: no deadlock):</p>
+        <ol>
+          <li><b>At most 4 philosophers at the table</b> (counting semaphore <code>room = 4</code>): 4 people, 5 chopsticks → someone always gets two. (Wikipedia and GeeksforGeeks give the same "N − 1" idea.)</li>
+          <li><b>Pick up both chopsticks only if both are free</b>, doing it inside a critical section.</li>
+          <li><b>Asymmetric order:</b> odd philosophers pick left first, even philosophers pick right first.</li>
+        </ol>
+        <ul>
+          <li>Also works: <b>only one</b> philosopher picks in the opposite order (OSTEP: Dijkstra's own fix; the <b>GATE 1996</b> answer). Numbering the chopsticks and always taking the <b>lower number first</b> (Wikipedia: "resource hierarchy") is the same idea.</li>
+          <li>⚠️ "Everyone picks right first" does <b>not</b> help: still symmetric → same deadlock.</li>
+          <li>⚠️ No deadlock does <b>not</b> automatically mean no starvation.</li>
+          <li>🎯 Other classic problems (names only): <b>Sleeping Barber</b>, <b>Cigarette Smokers</b>. OSTEP: "Most of them are just excuses to think about concurrency".</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="relevance">
+      <h2>10. Real-world examples and practical relevance</h2>
+      <table>
+        <tr><th>Problem</th><th>Everyday example</th></tr>
+        <tr><td>Producer–Consumer</td><td><b>Print queue / spooling</b> (Lesson 6): apps add jobs, the printer takes them. <b>Video player:</b> the network fills a buffer while the player plays from it; empty buffer → "buffering…".</td></tr>
+        <tr><td>Readers–Writers</td><td><b>Train seat-availability page:</b> thousands read the seat count, a booking writes it and must not be seen half-done.</td></tr>
+        <tr><td>Dining Philosophers</td><td><b>Two bank transfers:</b> one locks A then wants B, the other locks B then wants A → stuck. Fix: always lock the lower account number first.</td></tr>
+      </table>
+      <ul>
+        <li>A Linux <b>pipe</b> (<code>ls | grep</code>, Lesson 12) is a bounded buffer that the kernel synchronises for you. Java's <code>ArrayBlockingQueue</code> is a ready-made bounded buffer: <code>put()</code> waits when full, <code>take()</code> waits when empty.</li>
+        <li>Reader–writer locks protect caches and settings that are read often and changed rarely.</li>
+        <li>Dining philosophers = <b>lock ordering</b>: code that takes two locks should take them in one fixed global order.</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="differences">
+      <h2>11. The three problems compared <span class="pill must">🔴 Revise this table</span></h2>
+      <table>
+        <tr><th>Point</th><th>Producer–Consumer</th><th>Readers–Writers</th><th>Dining Philosophers</th></tr>
+        <tr><td>What is shared</td><td>A buffer of N slots</td><td>One data item</td><td>5 chopsticks, each shared by 2 neighbours</td></tr>
+        <tr><td>The danger</td><td>Overflow / underflow + race; <b>wrong wait order → deadlock</b></td><td>Half-written reads; <b>writers starve</b> (readers' preference)</td><td><b>Deadlock</b> (all pick left) + starvation</td></tr>
+        <tr><td>Key semaphores</td><td><code>mutex = 1</code>, <code>empty = N</code>, <code>full = 0</code></td><td><code>rw_mutex = 1</code>, <code>mutex = 1</code>, <code>read_count = 0</code> (int)</td><td><code>chopstick[i] = 1</code> (+ <code>room = 4</code> in one fix)</td></tr>
+        <tr><td>Main lesson</td><td>Count first, lock second</td><td>A group shares, a writer is exclusive</td><td>Avoid circular wait</td></tr>
+        <tr><td>Real world</td><td>Print queue, video buffer, message queue</td><td>Database, cache, seat page</td><td>Taking two locks in different orders</td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"The classic synchronization problems are standard problems used to test synchronization tools: the producer–consumer or bounded-buffer problem, the readers–writers problem and the dining philosophers problem. Producer–consumer is solved with three semaphores: mutex = 1, empty = N and full = 0."</p>
+      <h3>🗣️ 30-second answer (producer–consumer)</h3>
+      <p class="say">"In the producer–consumer problem, a producer puts items into a buffer of size N and a consumer removes them. The producer must wait when the buffer is full, the consumer must wait when it is empty, and both must not change the buffer at the same time. The standard solution uses three semaphores: mutex initialised to 1 for mutual exclusion, empty initialised to N to count free slots, and full initialised to 0 to count filled slots. The producer does wait(empty), wait(mutex), adds the item, then signal(mutex) and signal(full). The consumer does the mirror: wait(full), wait(mutex), removes, signal(mutex), signal(empty). The order matters: if you take the mutex before waiting on empty or full, a process can sleep while holding the lock and the system deadlocks."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. Name the classic synchronization problems. (GeeksforGeeks list, Q27)</summary>Bounded-buffer (producer–consumer), readers–writers and dining philosophers.</details>
+      <details class="qa"><summary>Q2. Describe common synchronization problems. (Unstop)</summary>Unstop's own answer covers race conditions, deadlock and starvation. A strong answer names those issues and the classic problems that show them: producer–consumer (race), dining philosophers (deadlock), readers–writers (starvation).</details>
+      <details class="qa"><summary>Q3. What is the producer–consumer problem? (Masai School fresher list)</summary>A producer adds items to a bounded buffer and a consumer removes them; the producer waits when it is full, the consumer when it is empty, with mutual exclusion on the buffer. Semaphores: mutex = 1, empty = N, full = 0.</details>
+      <details class="qa"><summary>Q4. Initial values of the semaphores in the bounded-buffer solution?</summary>mutex = 1, empty = N (buffer size), full = 0.</details>
+      <details class="qa"><summary>Q5. What if wait(empty) and wait(mutex) are swapped?</summary>Deadlock is possible: the process takes the lock and then blocks on the count while holding it; the other side needs the lock to change the count (GATE CS 2014).</details>
+      <details class="qa"><summary>Q6. What is the readers–writers problem?</summary>Many readers may read together; a writer needs exclusive access. First solution: rw_mutex = 1, mutex = 1, read_count = 0; first reader locks out writers, last reader lets them in. Writers can starve.</details>
+      <details class="qa"><summary>Q7. What is the dining philosophers problem? (Masai School fresher list)</summary>Five philosophers, five chopsticks, each needs two. If all pick up the left one at once, all wait forever: deadlock. Fixes: at most 4 at the table, both-or-none, asymmetric order.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Why do we need mutex if we have empty and full?</summary>empty/full only count; they don't stop two processes changing the buffer at the same time (two producers could write the same slot).</details>
+      <details class="qa"><summary>Does swapping the signal() calls cause deadlock?</summary>No. signal never blocks.</details>
+      <details class="qa"><summary>Which party starves in the first readers–writers solution?</summary>Writers. In the second (writers' preference), readers.</details>
+      <details class="qa"><summary>Why does read_count need its own mutex?</summary>read_count++ by two readers at once is itself a race condition.</details>
+      <details class="qa"><summary>Why does allowing only 4 philosophers work?</summary>4 people, 5 chopsticks: at least one gets both, eats and releases them; the circle cannot close.</details>
+      <details class="qa"><summary>Which deadlock condition does the asymmetric fix break?</summary>Circular wait (Module 5).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Writing <code>full = N, empty = 0</code>. It is <b>empty = N, full = 0</b>.</li>
+          <li>Taking <code>wait(mutex)</code> before <code>wait(empty)</code>/<code>wait(full)</code> → deadlock.</li>
+          <li>Thinking the signal order matters like the wait order. Only the <b>wait</b> order deadlocks here.</li>
+          <li>"Readers–writers: one reader at a time." No: <b>many readers</b>, <b>one writer alone</b>.</li>
+          <li>Calling <code>read_count</code> a semaphore. It is a plain integer protected by <code>mutex</code>.</li>
+          <li>"The first readers–writers solution starves readers." It starves <b>writers</b>.</li>
+          <li>Fixing dining philosophers with "everyone picks right first". Still symmetric → same deadlock.</li>
+          <li>Mixing up deadlock (nobody can move) and starvation (others move, one waits forever).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 2014 (Set 2):</b> <code>semaphore n = 0; semaphore s = 1;</code> Producer: <code>produce(); semWait(s); addToBuffer(); semSignal(s); semSignal(n);</code> Consumer: <code>semWait(s); semWait(n); removeFromBuffer(); semSignal(s); consume();</code> → TRUE: <b>"Deadlock occurs if the consumer succeeds in acquiring semaphore s when the buffer is empty."</b> (Accepted answer (C) on GATE Overflow and Testbook.) The swapped-wait trap.</li>
+        <li><b>GATE CS 2018:</b> names swapped on purpose: <code>empty</code> starts at <b>0</b> (described as slots to read from), <code>full</code> at <b>N</b> (slots to write to). Producer <code>wait(P) … signal(Q)</code>, consumer <code>wait(R) … signal(S)</code> → <b>(C) P: full, Q: empty, R: empty, S: full</b> (Testbook, GATE Overflow). Go by initial values and meaning, not names.</li>
+        <li><b>GATE IT 2007:</b> fill S1–S4 in the reader with <code>mutex</code> and <code>wrt</code> → <b>wait(wrt), signal(mutex), wait(mutex), signal(wrt)</b> (option C; GATE Overflow numbers it Question 56).</li>
+        <li><b>GATE CS 1996:</b> "A solution to the Dining Philosophers Problem which avoids deadlock is to" → <b>one particular philosopher picks up the left fork before the right fork, and all others pick up the right fork before the left fork</b> (option C, accepted on GATE Overflow).</li>
+        <li><b>Negative semaphore values:</b> many GATE explanations use the textbook blocking semaphore whose value can go below 0 (n = −1 means one process waiting). This lesson uses "wait blocks at 0"; both give the same answers.</li>
+      </ul>
+    </section>
+
+    <!-- 14 -->
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf" target="_blank" rel="noopener">OSTEP chapter 31: Semaphores (PDF)</a></td><td>Free textbook chapter: the wrong and correct bounded buffer (31.4), reader-writer locks (31.5), dining philosophers (31.6). Optional reading.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/producer-consumer-problem-using-semaphores-set-1/" target="_blank" rel="noopener">GeeksforGeeks: Producer Consumer Problem using Semaphores</a></td><td>The same mutex / empty / full solution, in short text.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/readers-writers-problem-set-1-introduction-and-readers-preference-solution/" target="_blank" rel="noopener">GeeksforGeeks: Readers-Writers Problem (readers' preference)</a></td><td>The first solution and the writer-starvation note.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/dining-philosopher-problem-using-semaphores/" target="_blank" rel="noopener">GeeksforGeeks: Dining Philosopher Problem using Semaphores</a></td><td>Naive solution, deadlock, the "N − 1 philosophers" fix. ⚠️ Read the explanation; the program code shown does not include the fix.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=producer+consumer+problem+using+semaphores" target="_blank" rel="noopener">YouTube search: producer consumer problem using semaphores</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=dining+philosophers+problem+operating+system" target="_blank" rel="noopener">YouTube search: dining philosophers problem</a></td><td><b>Search link</b>, not a checked video.</td></tr>
+      </table>
+    </section>
+
+    <!-- 15 -->
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>Producer–consumer:</b> <code>mutex = 1, empty = N, full = 0</code>. Producer: wait(empty), wait(mutex), add, signal(mutex), signal(full). Consumer: the mirror.</li>
+        <li><b>Swap the waits → deadlock</b> (sleeping while holding the lock; GATE 2014). Swapping signals is harmless.</li>
+        <li><b>Readers–writers:</b> many readers together, a writer alone. <code>rw_mutex = 1, mutex = 1, read_count = 0</code>; first reader locks, last reader unlocks → <b>writers can starve</b>.</li>
+        <li><b>Dining philosophers:</b> all pick left → <b>deadlock</b> (circular wait). Fixes: max 4 at the table, both-or-none, asymmetric (odd left-first, even right-first).</li>
+        <li>Other names: Sleeping Barber, Cigarette Smokers (names only).</li>
+      </ol>
+    </section>
+
+    <!-- 16 -->
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 62 interview, trace, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is the producer–consumer (bounded-buffer) problem? Name the three semaphores of the standard solution and their initial values.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A producer puts items into a shared buffer of fixed size N and a consumer takes them out. The producer must wait when the buffer is full, the consumer when it is empty, and only one may touch the buffer at a time. Semaphores: <b>mutex = 1</b> (lock), <b>empty = N</b> (free slots), <b>full = 0</b> (filled slots).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why do we need <code>mutex</code> at all, when <code>empty</code> and <code>full</code> already make the producer and consumer wait?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">empty and full only <b>count</b> slots. They don't stop two processes from changing the buffer (and its index) at the same moment. With several producers, two could both pass wait(empty) and write into the same slot, losing data. mutex gives <b>mutual exclusion</b> on the buffer.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Trace)</b> N = 4. Start: mutex = 1, empty = 4, full = 0. The producer adds 3 items, then the consumer removes 1 (each operation fully finished). Write empty, full, mutex after each of the 4 operations.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">After item 1: empty 3, full 1, mutex 1. After item 2: empty 2, full 2, mutex 1. After item 3: empty 1, full 3, mutex 1. After the consumer removes 1: empty 2, full 2, mutex 1. (mutex is 0 only <i>during</i> an add/remove; empty + full = 4 between operations.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> A friend writes the consumer as <code>wait(mutex); wait(full); take; signal(mutex); signal(empty);</code>. The program sometimes freezes. Explain why, starting with an empty buffer.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Buffer empty: full = 0. The consumer takes the lock (mutex = 0), then wait(full) blocks it <b>while it still holds the lock</b>. The producer does wait(empty) (fine), then wait(mutex) and blocks. The consumer waits for the producer's signal(full); the producer waits for the consumer's signal(mutex): <b>deadlock</b>. Fix: wait(full) first, then wait(mutex). (GATE CS 2014.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> In the first readers–writers solution, who can starve, and why? In dining philosophers, what causes the deadlock, and give two ways to avoid it.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Writers</b> can starve: new readers enter even while a writer waits, so if readers keep overlapping, read_count never reaches 0 and rw_mutex is never released. Dining philosophers deadlock: all pick up the left chopstick at once → each waits for the right one held by the neighbour (<b>circular wait</b>). Fixes: at most 4 at the table; pick both only if both are free; asymmetric order (odd left-first, even right-first).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> In the bounded-buffer problem with buffer size n, the initial values of mutex, empty and full are:
+        <div class="opts"><button data-k="a">(a) 1, 0, n</button><button data-k="b">(b) 1, n, 0</button><button data-k="c">(c) 0, n, 1</button><button data-k="d">(d) n, 1, 0</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. mutex = 1 (free), empty = n (all slots free), full = 0 (no items).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> In the first (readers' preference) readers–writers solution, which statement is TRUE?
+        <div class="opts"><button data-k="a">(a) Only one reader can read at a time</button><button data-k="b">(b) A writer can write while readers are reading</button><button data-k="c">(c) Writers may starve if readers keep arriving</button><button data-k="d">(d) Readers may starve if writers keep arriving</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Readers never wait for a waiting writer, so a steady stream of readers keeps the writer out forever.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Five philosophers each pick up the left chopstick and then the right one. If all five pick up the left one at the same time, the result is:
+        <div class="opts"><button data-k="a">(a) Starvation of exactly one philosopher</button><button data-k="b">(b) Deadlock</button><button data-k="c">(c) Two philosophers eat, the rest wait</button><button data-k="d">(d) Nothing goes wrong</button></div>
+        <div class="feedback explain">Answer: <b>(b) Deadlock</b>. Every chopstick is held and each waits for the neighbour's: circular wait.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../19-mutex-semaphore/">← Lesson 19: Mutex and Semaphore</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../21-peterson-solution-monitors/"><b>Lesson 21: Peterson's Solution, Monitors →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

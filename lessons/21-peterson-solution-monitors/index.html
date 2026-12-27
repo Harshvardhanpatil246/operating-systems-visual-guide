@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 21: Peterson's Solution, Hardware Instructions and Monitors | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 21</h4>
+    <a href="#what">1. Recall + what is it?</a>
+    <a href="#turn">2. Attempt 1: the turn variable</a>
+    <a href="#peterson">3. Peterson's solution</a>
+    <a href="#hardware">4. Hardware: atomic instructions</a>
+    <a href="#spinlock">5. Spinlock &amp; disabling interrupts</a>
+    <a href="#monitor">6. Monitors</a>
+    <a href="#cv-vs-sem">7. Condition signal vs semaphore signal</a>
+    <a href="#relevance">8. Real world &amp; Java</a>
+    <a href="#differences">9. Comparison tables</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (57)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill aware">🟢 AWARENESS</span><span class="pill gate">🎯 GATE favourite</span><span class="pill">Module 4 · Synchronization</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 21: Peterson's Solution, Hardware Instructions and Monitors</h1>
+      <p class="oneliner">In one line: protect a critical section <b>in software</b> (Peterson: <code>flag</code> + <code>turn</code>, 2 processes), <b>with hardware help</b> (atomic <b>test-and-set</b> / <b>compare-and-swap</b> → spinlock), or <b>with a language construct</b> (a <b>monitor</b>: one process inside at a time + <b>condition variables</b>).</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 57 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. Recall + what is it? <span class="pill aware">🟢 Awareness</span></h2>
+      <div class="explain">
+        <p><b>Recall (Lesson 18):</b> a <b>race condition</b> happens when processes change shared data at the same time and the result depends on who runs first. The code that touches shared data is the <b>critical section (CS)</b>; before it is the <b>entry section</b>, after it the <b>exit section</b>, and the rest is the <b>remainder section</b>. A correct solution needs <b>Mutual exclusion</b> (one process in its CS at a time), <b>Progress</b> (if the CS is free, a process that wants it gets in soon; a process in its remainder section cannot block others) and <b>Bounded waiting</b> (a waiting process gets in after a limited number of turns of others).</p>
+        <p><b>Recall (Lessons 19–20):</b> a <b>mutex</b> is a lock; a <b>semaphore</b> is an integer used with <b>wait(S)</b> = P and <b>signal(S)</b> = V. <b>Busy waiting</b> = looping and checking again and again; a lock that waits like this is a <b>spinlock</b>. Lesson 20 used semaphores for the classic problems.</p>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Peterson's solution</b> 🎯</td><td>A <b>software</b> solution for <b>2 processes</b> with two shared variables: <code>flag[2]</code> ("I want to enter") and <code>turn</code> ("who goes first"). Satisfies all three requirements. Published by Gary L. Peterson in 1981.</td></tr>
+          <tr><td><b>Atomic</b></td><td>Done as <b>one indivisible step</b>. Nobody can run in the middle of it, not even a process on another CPU.</td></tr>
+          <tr><td><b>Test-and-set</b> (TestAndSet, TSL)</td><td>Hardware instruction: atomically returns the <b>old</b> value of a variable and sets it to true (1).</td></tr>
+          <tr><td><b>Compare-and-swap</b> (CAS)</td><td>Hardware instruction: atomically, "if the value equals what I expect, write the new value"; returns the old value.</td></tr>
+          <tr><td><b>Monitor</b> 🟡</td><td>A programming-language construct: <b>shared data + the procedures that use it</b>. <b>Only one process active inside at a time</b>, so mutual exclusion is automatic.</td></tr>
+          <tr><td><b>Condition variable</b> 🟡</td><td>A waiting place inside a monitor. <code>x.wait()</code> = sleep until signalled; <code>x.signal()</code> = wake one sleeping process.</td></tr>
+        </table>
+<pre>  Software only        →   Hardware help            →   High-level (language)
+  Peterson (2 procs)       test-and-set, CAS              Monitor + condition variables
+                           → spinlock, mutex, semaphore   (Java synchronized, wait/notify)</pre>
+        <p><b>Why so many?</b> Peterson works with plain code but is tricky, busy-waits and can break on modern CPUs. Hardware instructions make a lock 3–4 lines long for any number of processes. Semaphores are built on them but are easy to misuse, so monitors put the locking inside the language.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="turn">
+      <h2>2. Attempt 1: a single <code>turn</code> variable (strict alternation) <span class="pill gate">🎯 GATE</span></h2>
+      <p class="sub">Mutual exclusion holds, but a process that does not even want the critical section blocks the other.</p>
+      <div data-scene="strict-alt"></div>
+      <div class="explain">
+<pre>shared int turn = 0;
+
+P0:                              P1:
+while (turn == 1) ;   // wait    while (turn == 0) ;   // wait
+  critical section                 critical section
+turn = 1;             // exit    turn = 0;             // exit
+  remainder section                remainder section</pre>
+        <table>
+          <tr><th>Requirement</th><th>Result</th><th>Why</th></tr>
+          <tr><td>Mutual exclusion</td><td>✅ Holds</td><td><code>turn</code> has one value at a time, so only one process can pass its <code>while</code>.</td></tr>
+          <tr><td>Progress</td><td>❌ <b>Fails</b></td><td>P0 leaves and sets <code>turn = 1</code>. P1 stays in its remainder section. P0 wants to enter again but must wait, although the CS is <b>empty</b>.</td></tr>
+          <tr><td>Bounded waiting</td><td>✅ Holds</td><td>A waiting process waits for at most one entry of the other.</td></tr>
+        </table>
+        <p>The processes must take turns strictly (P0, P1, P0, P1, …): <b>strict alternation</b>. <b>GATE CS 2016</b> asked this exact code; answer: "violates progress requirement".</p>
+        <p><b>Attempt 2, flags only</b> (GATE CS 2007): <code>wants[i] = true; while (wants[j]);</code> … <code>wants[i] = false;</code>. Mutual exclusion holds, but if both set their flags at the same moment, <b>both wait forever (deadlock)</b>. Peterson fixes this by adding <code>turn</code>.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="peterson">
+      <h2>3. Peterson's solution <span class="pill gate">🎯 Know this code</span></h2>
+      <p class="sub">Both want in at once: each says "you go first". The one who said it last waits.</p>
+      <div data-scene="peterson"></div>
+      <div class="explain">
+<pre>// shared: boolean flag[2] = {false, false};  int turn;
+// code for Pi (i = 0 or 1, j = 1 - i)
+do {
+    flag[i] = true;                 // I want to enter
+    turn = j;                       // but you may go first
+    while (flag[j] &amp;&amp; turn == j) ;  // wait while the other wants it AND it is the other's turn
+        critical section
+    flag[i] = false;                // exit
+        remainder section
+} while (true);</pre>
+        <p>Same as the GeeksforGeeks, Wikipedia, Silberschatz and OSTEP versions. GATE 2001 asked for the <code>while</code> condition: <b><code>flag[j] = true and turn = j</code></b>.</p>
+        <table>
+          <tr><th>Step</th><th>P0</th><th>P1</th><th>flag[0]</th><th>flag[1]</th><th>turn</th></tr>
+          <tr><td>1</td><td><code>flag[0] = true</code></td><td></td><td>T</td><td>F</td><td>–</td></tr>
+          <tr><td>2</td><td></td><td><code>flag[1] = true</code></td><td>T</td><td>T</td><td>–</td></tr>
+          <tr><td>3</td><td><code>turn = 1</code></td><td></td><td>T</td><td>T</td><td>1</td></tr>
+          <tr><td>4</td><td></td><td><code>turn = 0</code> (written <b>last</b>)</td><td>T</td><td>T</td><td><b>0</b></td></tr>
+          <tr><td>5</td><td><code>flag[1] &amp;&amp; turn == 1</code> is false → <b>enters</b></td><td><code>flag[0] &amp;&amp; turn == 0</code> is true → <b>waits</b></td><td>T</td><td>T</td><td>0</td></tr>
+          <tr><td>6</td><td>exit: <code>flag[0] = false</code></td><td>check now false → <b>enters</b></td><td>F</td><td>T</td><td>0</td></tr>
+        </table>
+        <p><b>Rule:</b> when both want to enter, the one who wrote <code>turn</code> <b>last</b> waits (Silberschatz notes: "the last process to execute turn = j will be blocked").</p>
+        <table>
+          <tr><th>Requirement</th><th>Why Peterson satisfies it</th></tr>
+          <tr><td><b>Mutual exclusion</b> ✅</td><td>Both inside would need both <code>while</code> checks false. With both flags true that needs <code>turn == 0</code> and <code>turn == 1</code> together. Impossible.</td></tr>
+          <tr><td><b>Progress</b> ✅</td><td>You wait <b>only if the other also wants to enter</b>. A process in its remainder section has its flag down, so you enter at once.</td></tr>
+          <tr><td><b>Bounded waiting</b> ✅</td><td>After you set <code>turn = j</code>, the other can enter <b>at most once</b> before you. Wikipedia: a process "will never wait longer than one turn".</td></tr>
+        </table>
+        <h3>Limits</h3>
+        <ul>
+          <li><b>2 processes only</b> (GeeksforGeeks Q64). For n processes: <b>Lamport's Bakery algorithm</b> 🎯 (name only). <b>Dekker's algorithm</b> is an older 2-process solution; OSTEP says Peterson refined it.</li>
+          <li><b>Busy waiting</b>: the waiting process keeps checking the <code>while</code>.</li>
+          <li>⚠️ <b>Not guaranteed on modern hardware.</b> Compilers and CPUs can <b>reorder</b> memory reads and writes; Wikipedia: "On modern machines, Peterson's algorithm (as shown here) fails to provide mutual exclusion" unless <b>memory barriers</b> (instructions that stop reordering) or atomic instructions are used. Silberschatz notes and OSTEP say the same.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="hardware">
+      <h2>4. Hardware support: atomic test-and-set and compare-and-swap <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">"Check the lock" and "take the lock" must happen as ONE indivisible step.</p>
+      <div data-scene="atomic"></div>
+      <div class="explain">
+        <p><b>Why a plain lock variable fails:</b></p>
+<pre>while (lock == 1) ;   // P1 reads lock = 0 ...
+lock = 1;             // ... but before P1 writes 1, P2 also reads 0 → both enter!</pre>
+        <p><b>Test-and-set</b> (its meaning, written as code; the hardware does it all in one step):</p>
+<pre>boolean TestAndSet(boolean *target) {
+    boolean old = *target;   // remember the old value
+    *target = true;          // set it to true
+    return old;              // give back the old value
+}</pre>
+        <p><b>Compare-and-swap</b> (one step too):</p>
+<pre>int CompareAndSwap(int *value, int expected, int new_value) {
+    int old = *value;
+    if (old == expected) *value = new_value;
+    return old;
+}</pre>
+        <p>OSTEP: on x86 compare-and-swap is called <b>compare-and-exchange</b>, and test-and-set is the locked atomic <b>exchange</b> (<code>xchg</code>). Both can build a lock for <b>any number</b> of processes.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="spinlock">
+      <h2>5. Spinlock from test-and-set, and disabling interrupts <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">The basic test-and-set lock has no queue, so a process can lose every race.</p>
+      <div data-scene="spinlock"></div>
+      <div class="explain">
+<pre>// lock = false at the start
+while (TestAndSet(&amp;lock)) ;   // true = someone inside → keep spinning
+    critical section
+lock = false;                 // release
+// with CAS:  while (CompareAndSwap(&amp;lock, 0, 1) != 0) ;   ...   lock = 0;</pre>
+        <table>
+          <tr><th>Requirement</th><th>Basic test-and-set spinlock</th></tr>
+          <tr><td>Mutual exclusion</td><td>✅ Yes: only one caller can get back <code>false</code></td></tr>
+          <tr><td>Progress</td><td>✅ Yes</td></tr>
+          <tr><td>Bounded waiting</td><td>❌ <b>No</b>: no queue; whoever runs test-and-set first wins, so a process can starve</td></tr>
+        </table>
+        <ul>
+          <li>GeeksforGeeks: "bounded waiting is not ensured". Silberschatz notes: these examples "do not guarantee bounded waiting". OSTEP: simple spin locks "are not fair and may lead to starvation". (The textbook adds a <code>waiting[]</code> array that hands the lock to the next waiter in order; awareness only.)</li>
+          <li><b>GATE CS 2009</b>: the test-and-set solution is deadlock-free, but <b>not</b> starvation-free and <b>not</b> FIFO.</li>
+          <li><b>When are spinlocks good?</b> When the wait is <b>very short</b> and there are <b>several CPUs</b>: spinning is then cheaper than a context switch (Silberschatz notes).</li>
+        </ul>
+        <h3>Disabling interrupts (Lesson 6: interrupts · Lesson 18)</h3>
+        <ul>
+          <li><b>Single CPU:</b> works. No timer interrupt → no context switch → nobody else runs during the CS.</li>
+          <li><b>Multiple CPUs:</b> fails. Other CPUs keep running and can enter the CS (OSTEP; Silberschatz notes: "does not work well in multiprocessor environments").</li>
+          <li>Unsafe for user programs: a buggy program could keep the CPU forever (OSTEP). Only the kernel uses it, for very short code.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="monitor">
+      <h2>6. Monitors <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">A room with one door: one process inside at a time, and a bench for those waiting for a condition.</p>
+      <div data-scene="monitor"></div>
+      <div class="explain">
+<pre>monitor BoundedBuffer {             // shared data + procedures, packed together
+    int count = 0;  item buffer[N];
+    condition notEmpty, notFull;    // condition variables
+
+    procedure insert(item) {
+        while (count == N) notFull.wait();   // sleep, and let go of the monitor
+        ... put item ...;  count++;
+        notEmpty.signal();                    // wake one consumer, if any is waiting
+    }
+    procedure remove() { ... same idea with notEmpty / notFull ... }
+}</pre>
+        <ul>
+          <li><b>Shared data + procedures:</b> the data can be used only through the monitor's procedures. Silberschatz notes: "A monitor is essentially a class, in which all data is private."</li>
+          <li><b>Only one process active inside at a time.</b> Others wait in the entry queue. The language adds the lock, so <b>mutual exclusion is automatic</b>.</li>
+          <li><b>Condition variables:</b> <code>x.wait()</code> suspends the process and lets go of the monitor; <code>x.signal()</code> resumes <b>exactly one</b> waiting process, and "if no process is suspended, then the signal operation has no effect" (Testbook solution).</li>
+          <li>🎯 <b>Who runs after a signal?</b> <b>Signal-and-wait</b> (Hoare: the woken process runs at once) or <b>signal-and-continue</b> (Mesa: the signaller keeps running; the woken process must re-check its condition, hence <code>while</code>, not <code>if</code>). OSTEP: "Virtually every system ever built employs Mesa semantics."</li>
+          <li>Monitors were developed by Per Brinch Hansen and C. A. R. Hoare in the early 1970s (Wikipedia; name only).</li>
+          <li>A monitor gives mutual exclusion, <b>not</b> deadlock freedom (GATE 1991): two processes can each sit in one monitor and wait for the other's.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="cv-vs-sem">
+      <h2>7. Condition variable signal vs semaphore signal <span class="pill must">🔴 Key point of this lesson</span></h2>
+      <p class="sub">Same word "signal", different behaviour when nobody is waiting.</p>
+      <div data-scene="cv-vs-sem"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Situation</th><th>Semaphore <code>signal(S)</code></th><th>Condition variable <code>x.signal()</code></th></tr>
+          <tr><td>Nobody is waiting</td><td><code>S</code> goes up by 1: <b>remembered</b>. The next <code>wait(S)</code> passes at once.</td><td><b>Nothing happens: the signal is lost.</b> The next <code>x.wait()</code> blocks.</td></tr>
+          <tr><td>Has a value?</td><td>Yes, an integer</td><td><b>No</b>, only a queue of sleeping processes</td></tr>
+          <tr><td><code>wait</code></td><td>Blocks only if <code>S</code> is 0</td><td><b>Always</b> blocks until a new signal</td></tr>
+        </table>
+        <p>Silberschatz notes: the condition signal "does nothing if there are no processes waiting", while counting semaphores "always affect the semaphore on a signal call". So always check the condition in a <b><code>while</code> loop</b> before waiting.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="relevance">
+      <h2>8. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>Peterson = two polite people at a door.</b> Both say "you first"; the one who said it last waits.</li>
+        <li><b>Test-and-set = grabbing the only bathroom key from a hook</b> in one quick grab. Others keep checking the hook (spinning).</li>
+        <li><b>Monitor = a doctor's cabin.</b> One patient inside. A patient waiting for a report sits on the bench (<code>wait</code>) so the next can come in; the nurse calls one back (<code>signal</code>). If the bench is empty, the call is wasted.</li>
+        <li><b>Java:</b> every object has an <b>intrinsic lock</b>, which the Oracle Java Tutorial also calls the "monitor lock". "When a thread invokes a synchronized method, it automatically acquires the intrinsic lock for that method's object and releases it when the method returns." <code>wait()</code> / <code>notify()</code> work on "this object's monitor"; calling them without owning the monitor throws <code>IllegalMonitorStateException</code>. So <code>synchronized</code> + <code>wait()/notify()</code> is <b>monitor-style</b>, with one wait queue per object.</li>
+        <li><b>Java's <code>Object.wait()</code> docs</b> warn about <b>spurious wakeups</b> and recommend checking the condition in a <code>while</code> loop around <code>wait()</code>.</li>
+        <li>Hardware compare-and-swap is what makes atomic variables and lock-free counters possible (awareness). Peterson's solution is mainly for understanding and exams.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Comparison tables <span class="pill imp">🟡</span></h2>
+      <table>
+        <tr><th>Point</th><th>Peterson's solution</th><th>Test-and-set / CAS spinlock</th><th>Semaphore (Lesson 19)</th><th>Monitor</th></tr>
+        <tr><td>Level</td><td>Software only</td><td>Hardware instruction</td><td>OS / library tool (built on hardware)</td><td>Language construct</td></tr>
+        <tr><td>Processes</td><td><b>2 only</b></td><td>Any</td><td>Any</td><td>Any</td></tr>
+        <tr><td>Busy waiting?</td><td><b>Yes</b></td><td><b>Yes</b> (spins)</td><td>Can avoid it (process sleeps in a queue)</td><td>No (waiters are suspended)</td></tr>
+        <tr><td>Bounded waiting</td><td>✅</td><td>❌ (basic version)</td><td>Depends on the queue</td><td>Depends on the implementation</td></tr>
+        <tr><td>Mutual exclusion comes from</td><td>The algorithm</td><td>The atomic instruction</td><td>Programmer placing wait/signal correctly</td><td><b>Automatic</b></td></tr>
+        <tr><td>Ease of use</td><td>Tricky</td><td>Easy for short locks</td><td>Error-prone</td><td><b>Easiest</b></td></tr>
+        <tr><td>Safe on modern CPUs as written?</td><td>⚠️ Not guaranteed</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Where used</td><td>Teaching, GATE</td><td>OS kernels, very short CS on multi-CPU</td><td>OS and libraries</td><td>Java <code>synchronized</code>, C#</td></tr>
+      </table>
+      <h3>Monitor vs semaphore <span class="pill imp">🟡 Interview favourite</span></h3>
+      <table>
+        <tr><th>Monitor</th><th>Semaphore</th></tr>
+        <tr><td>High-level construct (language)</td><td>Lower-level tool (integer + wait/signal)</td></tr>
+        <tr><td>Mutual exclusion is automatic</td><td>Programmer must place wait/signal correctly</td></tr>
+        <tr><td>Has condition variables</td><td>No condition variables</td></tr>
+        <tr><td><code>x.signal()</code> with nobody waiting is <b>lost</b></td><td><code>signal(S)</code> is <b>remembered</b></td></tr>
+        <tr><td>Easier; avoids timing errors</td><td>Flexible but error-prone</td></tr>
+      </table>
+      <p style="color:var(--muted)">Points from GeeksforGeeks "Monitor vs Semaphore" and the Silberschatz-based notes.</p>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say them like this</h3>
+      <p class="say">"Peterson's solution is a software solution to the critical-section problem for two processes. It uses a flag array, where flag[i] true means process i wants to enter, and a turn variable. A process sets its flag, gives the turn to the other, and waits only while the other wants to enter and it is the other's turn. It satisfies mutual exclusion, progress and bounded waiting."</p>
+      <p class="say">"A monitor is a high-level synchronization construct that groups shared data with the procedures that operate on it and allows only one process to be active inside at a time, so mutual exclusion is automatic. Condition variables with wait and signal let a process wait inside the monitor for a condition."</p>
+      <h3>🗣️ 30-second answer: "What are the solutions to the critical section problem?"</h3>
+      <p class="say">"There are three kinds. First, software solutions like Peterson's algorithm, which uses a flag array and a turn variable for two processes; it busy-waits and may not work on modern CPUs without memory barriers. Second, hardware solutions: atomic instructions like test-and-set and compare-and-swap, which check and set a lock in one indivisible step; a spinlock is built from them, but the simple version doesn't guarantee bounded waiting. Third, tools built on top: mutexes, semaphores with wait and signal, and monitors, where mutual exclusion is automatic and condition variables handle waiting. Java's synchronized with wait and notify is monitor-style."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is Peterson's approach? (GeeksforGeeks list, Q64)</summary>A software solution for mutual exclusion between 2 processes using <code>flag[2]</code> (who wants to enter) and <code>turn</code> (who goes first). It satisfies mutual exclusion, progress and bounded waiting.</details>
+      <details class="qa"><summary>Q2. What are the solutions to the critical section problem? (GeeksforGeeks list, Q66)</summary>Software (Peterson's algorithm), hardware (test-and-set, compare-and-swap), and semaphores with wait/signal; at the language level, monitors.</details>
+      <details class="qa"><summary>Q3. What is test-and-set?</summary>An atomic hardware instruction that returns the old value of a variable and sets it to true in one step. A spinlock is <code>while (TestAndSet(&amp;lock));</code> … <code>lock = false;</code>.</details>
+      <details class="qa"><summary>Q4. What is a monitor?</summary>A language construct: shared data + procedures; only one process active inside at a time (automatic mutual exclusion); condition variables for waiting.</details>
+      <details class="qa"><summary>Q5. Monitor vs semaphore?</summary>Monitor: high-level, automatic mutual exclusion, condition variables, signal lost if nobody waits. Semaphore: low-level integer, programmer places wait/signal, signal remembered.</details>
+      <details class="qa"><summary>Q6. Name the synchronization techniques. (GeeksforGeeks list, Q59)</summary>Mutex, semaphores, condition variables (used in monitors), file locks; underneath them, atomic hardware instructions.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Why does strict alternation fail?</summary>It violates progress: a process in its remainder section (not interested) still blocks the other.</details>
+      <details class="qa"><summary>In Peterson's, if both try at once, who enters?</summary>The one who did not write <code>turn</code> last. The last writer waits.</details>
+      <details class="qa"><summary>Does the test-and-set spinlock guarantee bounded waiting?</summary>No. There is no queue, so a process can lose every race and starve.</details>
+      <details class="qa"><summary>Why not just disable interrupts?</summary>It works only on a single CPU, and letting user programs do it is unsafe.</details>
+      <details class="qa"><summary>What does <code>x.signal()</code> do if nobody is waiting?</summary>Nothing. The signal is lost (a semaphore would remember it).</details>
+      <details class="qa"><summary>Is Java's <code>synchronized</code> a monitor?</summary>Yes, monitor-style: each object has a monitor (intrinsic) lock; <code>wait()</code>/<code>notify()</code> act like condition-variable wait/signal.</details>
+      <details class="qa"><summary>Does a monitor prevent deadlock?</summary>No (GATE 1991). It guarantees mutual exclusion only.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Saying strict alternation fails <b>mutual exclusion</b>. It holds; it fails <b>progress</b>.</li>
+          <li>Writing Peterson's loop with your own flag or with <code>turn == i</code>. It is <code>flag[j] &amp;&amp; turn == j</code>.</li>
+          <li>Saying Peterson works for <b>n</b> processes. Only <b>2</b>.</li>
+          <li>Saying test-and-set gives bounded waiting or FIFO order. It does not.</li>
+          <li>Treating condition-variable signal like semaphore signal. A condition signal with nobody waiting is lost.</li>
+          <li>Saying a monitor prevents deadlock, or that disabling interrupts works on multi-core.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <p><b>Method:</b> (1) Can both pass their wait loops together? → mutual exclusion. (2) If one stays in its remainder forever, can the other still enter? → progress. (3) Can both get stuck waiting? → deadlock. (4) Can one be overtaken again and again? → bounded waiting.</p>
+      <table>
+        <tr><th>Exam</th><th>Code / question (short)</th><th>Answer</th></tr>
+        <tr><td><b>GATE CS 2016 (Set 2)</b></td><td><code>turn = 0</code>; P0: <code>loop while (turn == 1)</code> … exit <code>turn = 1</code>; P1: <code>loop while (turn == 0)</code> … exit <code>turn = 0</code></td><td><b>Violates progress</b></td></tr>
+        <tr><td><b>GATE CS 2010</b></td><td>S1, S2 random. P1: <code>while (S1 == S2); CS; S1 = S2;</code> P2: <code>while (S1 != S2); CS; S2 = not(S1);</code></td><td><b>Mutual exclusion but not progress</b></td></tr>
+        <tr><td><b>GATE CS 2007</b></td><td><code>wants1 = true; while (wants2 == true); CS; wants1 = false;</code> (P2 symmetric)</td><td><b>Does not prevent deadlocks, but ensures mutual exclusion</b></td></tr>
+        <tr><td><b>GATE CS 2015 (Set 3)</b></td><td><code>varP = true; while (varQ == true) { CS; varP = false; }</code> (Y symmetric). Careful: the CS is <i>inside</i> the loop.</td><td><b>Prevents deadlock but fails to guarantee mutual exclusion</b></td></tr>
+        <tr><td><b>GATE CS 2001</b></td><td>Peterson: <code>flag[i]=true; turn=j; while (P) do no-op;</code> What is P?</td><td><b>flag[j] = true and turn = j</b></td></tr>
+        <tr><td><b>GATE CS 2009</b></td><td><code>enter_CS: while (test-and-set(X));</code> <code>leave_CS: X = 0;</code> deadlock-free / starvation-free / FIFO / more than one inside?</td><td><b>I only</b> (deadlock-free)</td></tr>
+        <tr><td><b>GATE CS 1991</b></td><td>"Any implementation of a critical section requires the use of an indivisible machine instruction such as test-and-set."</td><td><b>False</b> (Peterson uses only loads and stores)</td></tr>
+        <tr><td><b>GATE CS 1991</b></td><td>"The use of monitors ensures that no dead-locks will be caused."</td><td><b>False</b></td></tr>
+      </table>
+      <p style="color:var(--muted)">Each answer above is the accepted answer on examside / Testbook / GATE Overflow, and was also checked with a small program that tries every interleaving of the two processes.</p>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=peterson%27s+solution+critical+section+operating+system" target="_blank" rel="noopener">YouTube search: Peterson's solution explained</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel; check it uses <code>flag[j] &amp;&amp; turn == j</code>.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/dsa/petersons-algorithm-in-process-synchronization/" target="_blank" rel="noopener">GeeksforGeeks: Peterson's Algorithm in Process Synchronization</a></td><td>The flag/turn pseudocode with comments and a C version.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/hardware-synchronization-algorithms-unlock-and-lock-test-and-set-swap/" target="_blank" rel="noopener">GeeksforGeeks: Hardware Synchronization Algorithms</a></td><td>Test-and-set, swap and "unlock and lock", with which requirements each satisfies.</td></tr>
+        <tr><td><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_Synchronization.html" target="_blank" rel="noopener">Silberschatz-based course notes (UIC), Chapter 6</a></td><td>Peterson's proof, hardware instructions, monitors, signal-and-wait vs signal-and-continue.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf" target="_blank" rel="noopener">OSTEP: Locks (PDF)</a></td><td>Free chapter: disabling interrupts, test-and-set, compare-and-swap, spin-lock fairness, Peterson's aside. Optional.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Strict alternation</b> (<code>turn</code> only): mutual exclusion ✅, <b>progress ❌</b>. <b>Flags only</b>: mutual exclusion ✅, <b>deadlock</b> possible.</li>
+        <li><b>Peterson:</b> <code>flag[i] = true; turn = j; while (flag[j] &amp;&amp; turn == j);</code> … <code>flag[i] = false</code>. All three ✅. 2 processes only, busy waiting, may fail on modern CPUs without memory barriers. Last to write <code>turn</code> waits.</li>
+        <li><b>Atomic</b> = one indivisible step. <b>Test-and-set</b>: return old value + set true. <b>CAS</b>: set new value only if the old one matches. Basic spinlock: <b>no bounded waiting</b>.</li>
+        <li><b>Disabling interrupts</b> works only on a <b>single CPU</b>.</li>
+        <li><b>Monitor</b> = shared data + procedures, one process inside at a time + condition variables. <b>Condition signal with nobody waiting is lost; semaphore signal is remembered.</b> Java <code>synchronized</code> + <code>wait()/notify()</code> = monitor-style.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 57 interview, GATE, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is Peterson's solution? Name its two shared variables and say what each one means.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A software solution to the critical-section problem for <b>two</b> processes. <code>flag[2]</code>: <code>flag[i] = true</code> means Pi wants to enter. <code>turn</code>: whose turn it is to go first if both want to enter. Pi sets <code>flag[i] = true</code>, sets <code>turn = j</code>, waits <code>while (flag[j] &amp;&amp; turn == j)</code>, and sets <code>flag[i] = false</code> on exit. It satisfies mutual exclusion, progress and bounded waiting.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why is a simple lock variable (<code>while (lock == 1); lock = 1;</code>) not safe, and how does test-and-set fix it? Use the word <i>atomic</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Checking (<code>lock == 1</code>) and taking (<code>lock = 1</code>) are two separate steps. Both processes can read 0 before either writes 1 (context switch, or another CPU), so both enter. Test-and-set is <b>atomic</b>: it returns the old value and sets the lock to true in one indivisible step, so only one process can ever get back "free".</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Trace)</b> In Peterson's solution: P0 sets <code>flag[0] = true</code>, P1 sets <code>flag[1] = true</code>, P1 sets <code>turn = 0</code>, P0 sets <code>turn = 1</code>. Who enters first, and why? What does the other do?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">P0 wrote <code>turn</code> last, so <code>turn = 1</code>. P1 checks <code>flag[0] &amp;&amp; turn == 0</code>: turn is 1, so false → <b>P1 enters first</b>. P0 checks <code>flag[1] &amp;&amp; turn == 1</code>: true → P0 busy-waits until P1 exits and sets <code>flag[1] = false</code>. The last writer of <code>turn</code> waits.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Code)</b> Shared <code>turn = 0</code>. P0: <code>while (turn == 1);</code> … exit <code>turn = 1</code>. P1: <code>while (turn == 0);</code> … exit <code>turn = 0</code>. Which requirements hold, and which fails?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Mutual exclusion holds (turn has one value). Bounded waiting holds (at most one entry by the other). <b>Progress fails</b>: P0 enters, exits and sets <code>turn = 1</code>; P1 stays in its remainder section; when P0 wants to enter again it waits forever although the CS is empty. This is strict alternation (GATE CS 2016).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Is <code>signal</code> on a condition variable the same as <code>signal</code> on a semaphore? Explain with the case where nobody is waiting. What is a monitor, and how is Java's <code>synchronized</code> related?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">No. Semaphore <code>signal(S)</code> with nobody waiting increases S, so it is remembered and a later <code>wait(S)</code> passes. Condition <code>x.signal()</code> with nobody waiting does nothing (lost); a later <code>x.wait()</code> blocks. A monitor is a language construct grouping shared data and procedures, with only one process active inside at a time (automatic mutual exclusion) and condition variables for waiting. Java: every object has a monitor (intrinsic) lock; a <code>synchronized</code> method acquires it automatically, and <code>wait()</code>/<code>notify()</code> act as the condition operations.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which requirement does the basic test-and-set spinlock NOT guarantee?
+        <div class="opts"><button data-k="a">(a) Mutual exclusion</button><button data-k="b">(b) Progress</button><button data-k="c">(c) Bounded waiting</button><button data-k="d">(d) It guarantees all three</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. No queue: whoever runs test-and-set first after a release wins, so a process can starve (GATE CS 2009 idea).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> In Peterson's solution for processes i and j, the waiting loop is:
+        <div class="opts"><button data-k="a">(a) while (flag[i] &amp;&amp; turn == i);</button><button data-k="b">(b) while (flag[j] &amp;&amp; turn == j);</button><button data-k="c">(c) while (flag[j] &amp;&amp; turn == i);</button><button data-k="d">(d) while (flag[i] &amp;&amp; turn == j);</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Wait only while the other wants to enter AND it is the other's turn (same as GATE CS 2001).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Disabling interrupts to protect a critical section:
+        <div class="opts"><button data-k="a">(a) Works on any number of CPUs</button><button data-k="b">(b) Works only on a single-processor system</button><button data-k="c">(c) Is the method used by Java's synchronized</button><button data-k="d">(d) Guarantees bounded waiting on multi-core systems</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. On several CPUs the others keep running and can enter the critical section.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../20-classic-synchronization-problems/">← Lesson 20: Producer-Consumer, Readers-Writers, Dining Philosophers</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 22: Deadlock and its 4 Necessary Conditions</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

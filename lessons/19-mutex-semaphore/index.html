@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 19: Mutex and Semaphore | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 19</h4>
+    <a href="#why">1. Recall + why we need it</a>
+    <a href="#mutex">2. Mutex (lock with one key)</a>
+    <a href="#semaphore">3. Semaphore: wait and signal</a>
+    <a href="#counting">4. Binary vs counting</a>
+    <a href="#twodefs">5. Busy waiting vs blocking</a>
+    <a href="#ordering">6. Semaphore for ordering</a>
+    <a href="#numerical">7. Numericals</a>
+    <a href="#differences">8. Mutex vs semaphore</a>
+    <a href="#relevance">9. Real world &amp; code</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (60)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 4 · Synchronization</span><span class="pill">~40 min</span></div>
+      <h1>Lesson 19: Mutex and Semaphore</h1>
+      <p class="oneliner">In one line: a <b>mutex</b> is a <b>lock with one key</b> (the same thread locks and unlocks it). A <b>semaphore</b> is an <b>integer counter</b> changed only by two <b>atomic</b> operations, <b>wait(S)</b> (P) and <b>signal(S)</b> (V); it can let <b>one</b> in (binary), <b>up to N</b> in (counting), or make one process <b>wait for a signal</b> from another.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 60 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + why do we need it? <span class="pill imp">🟡 Important</span></h2>
+      <div class="explain">
+        <p><b>Quick recall (Lesson 18):</b> a <b>race condition</b> happens when two threads change shared data at the same time and the result depends on who runs first. The code that touches shared data is the <b>critical section (CS)</b>. Each process wraps it as <b>entry section → CS → exit section → remainder section</b>, and a correct solution gives <b>Mutual exclusion</b> (only one in the CS), <b>Progress</b> (if the CS is free, someone who wants it gets in soon) and <b>Bounded waiting</b> (nobody waits forever).</p>
+        <p><b>Today's question:</b> what do we write in the entry and exit sections? Answer: <b>lock / unlock</b> (mutex) or <b>wait / signal</b> (semaphore).</p>
+        <ul>
+          <li>Writing a correct guard by hand is tricky (Peterson's solution, Lesson 21). The OS and libraries give us ready-made tools instead.</li>
+          <li>They do <b>two jobs</b>: (1) <b>mutual exclusion</b>: "only one at a time" (mutex, or a semaphore starting at 1); (2) <b>counting and ordering</b>: "at most 3 at a time" (counting semaphore) or "B only after A" (semaphore starting at 0).</li>
+          <li>This is why shared-memory IPC (Lesson 12) needs semaphores or mutexes: the processes must take turns.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="mutex">
+      <h2>2. Mutex: a lock with one key <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Lock before the critical section, unlock after it. The same thread that locked it unlocks it.</p>
+      <div data-scene="mutex-key"></div>
+      <div class="explain">
+        <p><b>Mutex</b> = <b>MUT</b>ual <b>EX</b>clusion lock. Two states: <b>locked</b> and <b>unlocked</b>.</p>
+<pre>entry section  →  lock(m)      // also called acquire()
+critical section    ... use the shared data ...
+exit section   →  unlock(m)    // also called release()</pre>
+        <ul>
+          <li>Unlocked → <code>lock()</code> locks it and the thread goes in. Already locked → the thread <b>waits</b>.</li>
+          <li><b>Ownership:</b> only the thread that locked it should unlock it. GeeksforGeeks: "only owner can release the lock."</li>
+          <li>Analogy: a café washroom with <b>one key</b>. The same person who took the key brings it back.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="semaphore">
+      <h2>3. Semaphore: an integer with wait and signal <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">After its starting value is set, S is touched only by two atomic operations.</p>
+      <div data-scene="wait-signal"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Operation</th><th>Other names</th><th>Simple idea</th></tr>
+          <tr><td><b>wait(S)</b></td><td><b>P(S)</b>, down, <code>acquire()</code>, <code>sem_wait()</code></td><td>"I want one unit." S − 1. If nothing is free, the caller waits.</td></tr>
+          <tr><td><b>signal(S)</b></td><td><b>V(S)</b>, up, <code>release()</code>, <code>sem_post()</code></td><td>"I give one unit back." S + 1, and wake one waiting process if any.</td></tr>
+        </table>
+        <ul>
+          <li><b>P</b> and <b>V</b> come from Dutch words used by <b>Edsger Dijkstra</b>, who invented the semaphore (OSTEP, a free OS textbook; Python docs).</li>
+          <li><b>Atomic</b> = one indivisible step: it cannot be interrupted halfway. UIC course notes (based on Silberschatz): "Key to the success of semaphores is that the wait and signal operations be atomic."</li>
+          <li><b>Why atomic?</b> If not, P1 could read S = 1 and be switched out, P2 reads S = 1 and enters, P1 returns and also enters: two in the CS. 🎯 GATE 1990: semaphore operations are atomic because they are implemented in the OS <b>kernel</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="counting">
+      <h2>4. Binary vs counting semaphore <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">3 printers, 5 processes: S starts at 3 (blocking version, with a waiting queue).</p>
+      <div data-scene="printers"></div>
+      <div class="explain">
+        <table>
+          <tr><th></th><th>Binary semaphore</th><th>Counting semaphore</th></tr>
+          <tr><td>Values (ignoring negatives)</td><td>Only <b>0 or 1</b></td><td><b>0 to N</b></td></tr>
+          <tr><td>Start value</td><td>Usually <b>1</b></td><td><b>N</b> = number of identical resources</td></tr>
+          <tr><td>Used for</td><td>Mutual exclusion, or simple signalling</td><td>N identical resources</td></tr>
+          <tr><td>Example</td><td>One shared bank-account record</td><td>3 printers, 5 parking spots, a pool of 5 database connections</td></tr>
+        </table>
+        <table>
+          <tr><th>Step</th><th>Operation</th><th>S after</th><th>Using a printer</th><th>Waiting queue</th></tr>
+          <tr><td>1</td><td>P1: wait(S)</td><td>2</td><td>P1</td><td>–</td></tr>
+          <tr><td>2</td><td>P2: wait(S)</td><td>1</td><td>P1, P2</td><td>–</td></tr>
+          <tr><td>3</td><td>P3: wait(S)</td><td>0</td><td>P1, P2, P3</td><td>–</td></tr>
+          <tr><td>4</td><td>P4: wait(S)</td><td><b>−1</b></td><td>P1, P2, P3</td><td><b>P4</b></td></tr>
+          <tr><td>5</td><td>P5: wait(S)</td><td><b>−2</b></td><td>P1, P2, P3</td><td><b>P4, P5</b></td></tr>
+          <tr><td>6</td><td>P1: signal(S)</td><td>−1</td><td>P2, P3, <b>P4</b> (woken)</td><td>P5</td></tr>
+          <tr><td>7</td><td>P2: signal(S)</td><td>0</td><td>P3, P4, <b>P5</b> (woken)</td><td>–</td></tr>
+        </table>
+        <p>After step 5, S = −2 → <b>2 processes are waiting</b>. With the busy-waiting version, S would stay 0 in steps 4–5 and P4, P5 would spin; the final S is 0 either way. Python's docs use a <code>BoundedSemaphore</code> with value 5 to limit connections to a database server.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="twodefs">
+      <h2>5. Busy waiting vs blocking: spinlocks and the two definitions <span class="pill must">🔴 Read the question!</span></h2>
+      <div data-scene="busy-vs-block"></div>
+      <div class="explain">
+        <table>
+          <tr><th></th><th>Spinlock (busy waiting)</th><th>Blocking / sleeping lock</th></tr>
+          <tr><td>Waiting thread</td><td>Keeps checking in a loop</td><td>Sleeps in a waiting queue</td></tr>
+          <tr><td>CPU while waiting</td><td><b>Wasted</b></td><td>Free for other work</td></tr>
+          <tr><td>Cost</td><td>No context switch</td><td>Context switch to sleep and wake</td></tr>
+          <tr><td>Good when</td><td>Very short CS, multiple cores</td><td>The wait may be long</td></tr>
+        </table>
+        <p>OSTEP: spinning "wastes time waiting for another thread to release a lock". UIC notes: spinlocks "do not incur the overhead of a context switch", so they suit multi-core machines when the lock is released soon. <span class="pill imp">🟡</span></p>
+        <h3>The two textbook definitions of wait/signal</h3>
+<pre>(a) Busy-waiting version (S never below 0)
+    wait(S):   while (S &lt;= 0) ;   // do nothing
+               S--;
+    signal(S): S++;
+
+(b) Blocking version (S can go negative)
+    wait(S):   S--;
+               if (S &lt; 0) { add this process to S's queue; block; }
+    signal(S): S++;
+               if (S &lt;= 0) { remove one process from the queue; wake it; }</pre>
+        <ul>
+          <li><b>(b): if S is negative, |S| = number of waiting processes.</b> UIC notes: "its magnitude is the number of processes waiting for that semaphore". OSTEP says the same.</li>
+          <li>POSIX and Python semaphores keep the value ≥ 0 (man7: "an integer whose value is never allowed to fall below zero").</li>
+          <li><b>In exams:</b> "final value after x P and y V" → the formula works for both. "How many blocked" → use (b). GATE 2016 said "non-negative counting semaphore" → (a). GATE 2008 defined P(s) as "s = s − 1; if s &lt; 0 then wait" → (b). ✅ This course: read the question; if it doesn't say, use (b) for "how many blocked".</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="ordering">
+      <h2>6. Using a semaphore: mutual exclusion (S = 1) and ordering (S = 0) <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="ordering"></div>
+      <div class="explain">
+<pre>Mutual exclusion (S = 1)          Ordering: B only after A (S = 0)
+  wait(mutex);                      P1:  A;  signal(S);
+     critical section               P2:  wait(S);  B;
+  signal(mutex);</pre>
+        <ul>
+          <li>Testbook MCQ: to let only one process into its critical section, a binary semaphore is initialised to <b>1</b>.</li>
+          <li>Ordering: if P2 comes first it waits (S = 0) until P1 signals; if P1 comes first, S becomes 1 and P2 passes at once. UIC notes: "Because synch was initialized to 0, process P2 will block on the wait until after P1 executes the call to signal."</li>
+          <li>A mutex <b>cannot</b> do ordering: P1 signals and P2 waits, but a mutex must be unlocked by the thread that locked it.</li>
+          <li>⚠️ Wrong start values: <b>0</b> for mutual exclusion → nobody enters; <b>2</b> → two in the CS (GATE 2013, 2023).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="numerical">
+      <h2>7. The classic numericals <span class="pill must">🔴 GATE + placement MCQs</span></h2>
+      <p class="sub">Final value = initial − (number of P) + (number of V). Blocking version: if negative, |S| processes are blocked.</p>
+      <div data-scene="numerical"></div>
+      <div class="explain">
+        <p><b>Solved example 1 (GATE 1992):</b> value 7; 20 P and 15 V completed.</p>
+<pre>Step 1: start             S = 7
+Step 2: 20 P operations   S = 7 − 20 = −13
+Step 3: 15 V operations   S = −13 + 15 = 2      → Answer 2 (options 42, 2, 7, 12)</pre>
+        <p><b>Solved example 2 (GATE 1998):</b> initialised to 10; 6 P and 4 V → 10 − 6 + 4 = <b>8</b>.</p>
+        <p><b>Solved example 3 (blocked processes):</b> S = 2; five processes each call wait; no signal.</p>
+        <table>
+          <tr><th>Operation</th><th>(b) blocking: S</th><th>Blocked</th><th>(a) busy-wait: S</th><th>Spinning</th></tr>
+          <tr><td>start</td><td>2</td><td>0</td><td>2</td><td>0</td></tr>
+          <tr><td>wait by A</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>wait by B</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>wait by C</td><td>−1</td><td>C</td><td>0</td><td>C</td></tr>
+          <tr><td>wait by D</td><td>−2</td><td>C, D</td><td>0</td><td>C, D</td></tr>
+          <tr><td>wait by E</td><td><b>−3</b></td><td><b>3</b></td><td><b>0</b></td><td><b>3</b></td></tr>
+        </table>
+        <p><b>Solved example 4 (Testbook MCQ):</b> value 7; 20 P and x V; final 5 → 5 = 7 − 20 + x → <b>x = 18</b>.</p>
+        <p><b>Solved example 5 (GATE 2016):</b> non-negative counting semaphore; 20 P and 12 V issued in some order; largest initial value so that at least one P stays blocked.</p>
+<pre>Units available = x + 12 (one from each V). Each P needs one unit.
+All 20 P finish only if x + 12 ≥ 20  →  x ≥ 8
+So at least one P stays blocked when x ≤ 7      → Answer 7
+Check: x = 7 → 19 finish, 1 blocked ✔   x = 8 → all 20 finish</pre>
+        <p style="color:var(--muted)">Every number here was checked with a small semaphore simulator (both versions) and by hand.</p>
+        <p><b>Common mistake (teaser for Module 5):</b> P0 does wait(S); wait(Q) and P1 does wait(Q); wait(S) with S = Q = 1. If P0 gets S and P1 gets Q, both wait forever: a <b>deadlock</b>.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="differences">
+      <h2>8. Mutex vs binary semaphore vs counting semaphore <span class="pill must">🔴 Most asked</span></h2>
+      <div data-scene="mutex-vs-sem"></div>
+      <table>
+        <tr><th>Point</th><th>Mutex</th><th>Binary semaphore</th><th>Counting semaphore</th></tr>
+        <tr><td>What it is</td><td>A lock (locking mechanism)</td><td>Integer 0/1 (signalling)</td><td>Integer 0..N (signalling)</td></tr>
+        <tr><td>Operations</td><td>lock() / unlock()</td><td>wait() / signal() (P / V)</td><td>wait() / signal() (P / V)</td></tr>
+        <tr><td><b>Ownership</b></td><td><b>Yes</b>: only the locker unlocks</td><td><b>No</b>: anyone can signal</td><td><b>No</b>: anyone can signal</td></tr>
+        <tr><td>How many in at once</td><td>1</td><td>1</td><td>Up to N</td></tr>
+        <tr><td>Main purpose</td><td>Mutual exclusion</td><td>Mutual exclusion or signalling</td><td>N identical resources</td></tr>
+        <tr><td>"B only after A"?</td><td>No</td><td>Yes (start 0)</td><td>Yes</td></tr>
+        <tr><td>Example</td><td>Protect one shared variable</td><td>Protect one record; event signal</td><td>3 printers, 5 DB connections</td></tr>
+      </table>
+      <h3>"Is a binary semaphore the same as a mutex?"</h3>
+      <ul>
+        <li>They <b>behave alike</b> for mutual exclusion. OSTEP and the Java docs call a semaphore used as a lock a "binary semaphore".</li>
+        <li>But not the same: Java docs: the "lock" "can be released by a thread other than the owner (as semaphores have no notion of ownership)". GeeksforGeeks: "The purposes of mutex and semaphore are different."</li>
+        <li>✅ Say: "A mutex is a locking mechanism with ownership; a semaphore is a signalling mechanism without ownership. A binary semaphore can be used like a mutex, but anyone can signal it."</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="relevance">
+      <h2>9. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>Parking lot board</b> showing free spots = counting semaphore. Car enters = wait (−1). Car leaves = signal (+1). Board at 0 → the next car waits.</li>
+        <li><b>Food-delivery app:</b> "out for delivery" (B) can start only after the restaurant signals "food ready" (A) = semaphore starting at 0.</li>
+        <li><b>Java:</b> <code>synchronized</code>; <code>ReentrantLock</code> with <code>lock()</code>/<code>unlock()</code> (owned by the locking thread; a non-owner's <code>unlock()</code> throws <code>IllegalMonitorStateException</code>); <code>java.util.concurrent.Semaphore</code> with <code>acquire()</code>/<code>release()</code> ("permits"). Docs' advice: <code>lock()</code>, then <code>try { … } finally { unlock(); }</code>.</li>
+        <li><b>Python:</b> <code>threading.Lock</code>, <code>RLock</code>, <code>Semaphore</code>, <code>BoundedSemaphore</code>. ⚠️ The plain <code>Lock</code> is "not owned by a particular thread"; <code>RLock</code> is owned.</li>
+        <li><b>C (POSIX threads):</b> <code>pthread_mutex_lock()</code> / <code>pthread_mutex_unlock()</code>; <code>sem_wait()</code> / <code>sem_post()</code>.</li>
+        <li><b>At work:</b> database connection pools, "at most 10 downloads at once" limits, protecting a shared counter or cache.</li>
+      </ul>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A mutex is a mutual-exclusion lock: a thread locks it before entering the critical section and the same thread unlocks it after, so only one thread is inside at a time. A semaphore is an integer variable accessed only through two atomic operations, wait (P) and signal (V). A binary semaphore takes values 0 and 1; a counting semaphore can go up to N and controls access to N identical resources."</p>
+      <h3>🗣️ 30-second answer (mutex vs semaphore)</h3>
+      <p class="say">"Both are synchronization tools that protect shared resources, but they are different. A mutex is a locking mechanism with ownership: only the thread that locked it can unlock it, and only one thread can hold it. A semaphore is a signalling mechanism: it is a counter changed by wait, which decrements it and blocks if nothing is free, and signal, which increments it and wakes a waiting process. Any thread can signal it. A binary semaphore, with values 0 and 1, can be used like a mutex, and a counting semaphore initialised to N lets up to N threads use a resource, like a pool of 3 printers or 5 database connections. A semaphore initialised to 0 is also used for ordering, so one process waits until another signals."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What are semaphores, and why are they used? (Unstop)</summary>An integer variable used only through atomic wait() and signal() to control access to shared resources and prevent race conditions: mutual exclusion (S = 1), N identical resources (S = N), ordering (S = 0).</details>
+      <details class="qa"><summary>Q2. What is the difference between a mutex and a semaphore? (placementpreparation.io freshers list; Deloitte page lists "semaphores, mutex locks")</summary>Mutex = lock with ownership, one holder, lock/unlock. Semaphore = counter without ownership, wait/signal, binary or counting, also used for signalling.</details>
+      <details class="qa"><summary>Q3. Binary semaphore vs counting semaphore?</summary>Binary: 0 or 1, one at a time. Counting: 0..N, up to N at a time, for N identical resources.</details>
+      <details class="qa"><summary>Q4. What are wait() and signal() (P and V)?</summary>wait/P: S − 1, wait if nothing is free. signal/V: S + 1, wake one waiting process. Both atomic.</details>
+      <details class="qa"><summary>Q5. Why must wait() and signal() be atomic?</summary>Otherwise two processes could both read S = 1 and both enter the CS: a race condition inside the semaphore itself.</details>
+      <details class="qa"><summary>Q6. What is busy waiting? What is a spinlock?</summary>Busy waiting = looping on the CPU while checking a condition. A spinlock's waiters busy-wait. Fine for very short waits on multi-core; wasteful otherwise.</details>
+      <details class="qa"><summary>Q7. Advantages and drawbacks of semaphores? (GeeksforGeeks Q38, Q62)</summary>Advantages: prevent race conditions, mutual exclusion, count resources, order processes. Drawbacks: wrong order of wait/signal → deadlock or broken mutual exclusion, hard to debug, priority inversion, busy waiting in the simple version.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Can a thread unlock a mutex locked by another thread?</summary>It should not. Java's ReentrantLock throws IllegalMonitorStateException; POSIX error-checking mutexes return EPERM; for a normal POSIX mutex it is undefined behaviour.</details>
+      <details class="qa"><summary>What if a thread locks the same non-recursive mutex twice? (GeeksforGeeks Q99)</summary>It blocks on itself: a self-deadlock. A recursive/reentrant mutex (Java ReentrantLock, Python RLock) allows it.</details>
+      <details class="qa"><summary>Starting value for mutual exclusion? For ordering?</summary>1 for mutual exclusion; 0 for ordering; N for N identical resources.</details>
+      <details class="qa"><summary>If S = −3, what does it mean?</summary>In the blocking version, 3 processes are waiting on S.</details>
+      <details class="qa"><summary>Spinlock or blocking lock: which is better?</summary>Spin for very short critical sections on multi-core; block for longer waits.</details>
+      <details class="qa"><summary>How does a semaphore avoid starvation? (GeeksforGeeks Q63)</summary>With a FIFO waiting queue, the longest-waiting process is woken first. The semaphore alone does not guarantee it; it depends on the queue.</details>
+      <details class="qa"><summary>What is priority inversion? (Lesson 15)</summary>A high-priority task waits for a lock held by a low-priority task while a medium task runs; fixed by priority inheritance.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"Mutex and binary semaphore are exactly the same." Ownership differs.</li>
+          <li>"signal() only increases S." In the blocking version it also <b>wakes one waiting process</b>.</li>
+          <li>Starting a mutual-exclusion semaphore at 0 (nobody enters) or 2 (two enter).</li>
+          <li>"A semaphore can never be negative" without saying which definition. In the blocking version it can; |S| = number waiting.</li>
+          <li>wait() on two semaphores in different orders → deadlock. Forgetting signal()/unlock() → everyone waits forever.</li>
+          <li>Thinking the order of P and V changes the final value. It doesn't: final = initial − P + V.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 1992:</b> value 7, then 20 P and 15 V → <b>2</b>. <b>GATE CS 1998:</b> 10, then 6 P and 4 V → <b>8</b>.</li>
+        <li><b>GATE CS 2016 (Set 2):</b> non-negative counting semaphore, 20 P and 12 V in some order; largest initial value so that at least one P stays blocked → <b>7</b>.</li>
+        <li><b>GATE CS 1990:</b> semaphore operations are atomic because they are implemented in the OS <b>kernel</b>.</li>
+        <li><b>GATE CS 1997:</b> P1–P9 do P(mutex) … CS … V(mutex); P10 wrongly does V(mutex) … CS … V(mutex). Largest number in the CS at once → <b>None of the above</b> (all 10 can be inside).</li>
+        <li><b>GATE CS 2013:</b> x = 0; W, X do x + 1; Y, Z do x − 2; each inside P(S) … V(S) with <b>S = 2</b>. Maximum final x → <b>2</b> (two in the CS → lost updates).</li>
+        <li><b>GATE CS 2023:</b> 5 incr() and 3 decr() on X = 10 inside wait(s)/signal(s). Binary s = 1 → <b>12</b>; counting s = 2 → minimum <b>7</b>. Answer (12, 7).</li>
+        <li><b>GATE CS 2021 (Set 1):</b> S = 5; five threads each do wait(S); wait(S); counter++; signal(S); signal(S). Possible: deadlock of all threads, counter = 5, counter = 1. Not possible: counter = 0.</li>
+        <li><b>GATE CS 2008</b> defined P(s) as "s = s − 1; if s &lt; 0 then wait" → the blocking version.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=XDIOC2EY5JE" target="_blank" rel="noopener">Neso Academy: Semaphores (YouTube)</a></td><td>Lecture on semaphores and wait()/signal(). Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=ukM_zzrIeXs" target="_blank" rel="noopener">Jacob Sorber: What is a semaphore? How do they work? (Example in C)</a></td><td>Real C code with POSIX semaphores. Optional, for coders. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=mutex+vs+semaphore+operating+system" target="_blank" rel="noopener">YouTube search: mutex vs semaphore</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/semaphores-in-process-synchronization/" target="_blank" rel="noopener">GeeksforGeeks: Semaphores in Process Synchronization</a></td><td>wait/signal, binary vs counting, advantages and limitations.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/mutex-vs-semaphore/" target="_blank" rel="noopener">GeeksforGeeks: Mutex vs Semaphore</a></td><td>Comparison table: locking vs signalling, ownership.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf" target="_blank" rel="noopener">OSTEP: Semaphores chapter (PDF)</a></td><td>Free textbook chapter: binary semaphores as locks, semaphores for ordering. Optional.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Mutex</b> = lock with <b>ownership</b>: lock() before the CS, the <b>same thread</b> unlock()s after. One thread at a time.</li>
+        <li><b>Semaphore</b> = integer S, changed only by <b>atomic wait(S) / P</b> (S − 1, wait if nothing free) and <b>signal(S) / V</b> (S + 1, wake one waiter).</li>
+        <li><b>Binary</b> (0/1, start 1 → mutual exclusion) vs <b>counting</b> (0..N, start N → N resources). <b>Start 0 → ordering.</b></li>
+        <li>Two definitions: <b>busy-wait</b> (S ≥ 0, spinning) and <b>blocking</b> (queue; S can be negative; <b>|S| = number waiting</b>). Read the question.</li>
+        <li><b>Final = initial − P + V.</b> Spinlock = busy waiting (short waits, multi-core); blocking lock = sleep in a queue. Wrong order of wait() → deadlock (Module 5).</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 60 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is a semaphore? Use the words <i>wait</i>, <i>signal</i> and <i>atomic</i>, and say why the operations must be atomic.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A semaphore is an integer variable S that, after it is given a starting value, is changed only by two operations. <b>wait(S)</b> (P) decreases S by 1, and the caller waits if nothing is free. <b>signal(S)</b> (V) increases S by 1 and wakes one waiting process. Both are <b>atomic</b> (one indivisible step). If they were not, two processes could both read S = 1 before either decreases it, and both would enter the critical section: a race condition.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Difference)</b> Your friend says "A mutex and a binary semaphore are exactly the same thing." Is your friend right? Explain the one big difference, and give one job a semaphore can do that a mutex cannot.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Not exactly. Both allow one at a time, so a binary semaphore can be used like a mutex. The big difference is <b>ownership</b>: only the thread that locked a mutex should unlock it, while any process can signal a semaphore. Because of that, a semaphore can do <b>ordering</b>: with S = 0, P2 does wait(S) before B and P1 does signal(S) after A, so B always runs after A. A mutex can't, because a different thread would have to release it.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> A counting semaphore is initialised to 4. Then 9 P operations (each by a different process) and 3 V operations are done. (a) Final value (blocking version)? (b) How many are blocked? (c) Busy-waiting version, with all 9 P's first: final S and number still spinning?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) 4 − 9 + 3 = <b>−2</b>. (b) |−2| = <b>2 processes blocked</b>. (c) After 4 P's S = 0 and the other 5 spin. Each V gives its unit straight to one spinner, so S stays <b>0</b>, and <b>2 are still spinning</b>. Same people waiting, different value of S.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Ordering)</b> P1 prints "Hello" and P2 prints "World". Using one semaphore S, make sure "Hello" always comes first. Give the code and starting value, trace both arrival orders, and say what goes wrong if S starts at 1.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">S = <b>0</b>. P1: print("Hello"); signal(S). P2: wait(S); print("World"). If P2 runs first, wait finds S = 0 and P2 waits; after P1 prints and signals, P2 wakes and prints "World". If P1 runs first, S becomes 1; P2's wait then makes it 0 and passes at once. Either way "Hello" comes first. If S started at 1, P2's wait would pass immediately, so "World" could print first.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> A website allows at most 3 file downloads at the same time. Which tool, with what starting value? What happens to the 4th user? Should waiting users spin or sleep, and why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A <b>counting semaphore initialised to 3</b>: wait() before a download, signal() after it. The 4th user's wait() finds nothing free and waits until one download finishes and signals. Waiting users should <b>sleep</b> (blocking): a download can take seconds, and spinning would waste CPU. Spinning only makes sense for very short waits on multi-core machines.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> A counting semaphore was initialised to 10. Then 6 P (wait) operations and 4 V (signal) operations were completed on it. The resulting value is:
+        <div class="opts"><button data-k="a">(a) 0</button><button data-k="b">(b) 8</button><button data-k="c">(c) 10</button><button data-k="d">(d) 12</button></div>
+        <div class="feedback explain">Answer: <b>(b) 8</b>. 10 − 6 + 4 = 8. (GATE CS 1998.)</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which statement is TRUE?
+        <div class="opts"><button data-k="a">(a) Any thread can unlock a mutex, even if another thread locked it</button><button data-k="b">(b) A semaphore has an owner, just like a mutex</button><button data-k="c">(c) A counting semaphore initialised to N lets up to N processes use a resource at the same time</button><button data-k="d">(d) wait(S) increases the value of S</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. A mutex should be unlocked only by its owner; a semaphore has no owner; wait() decreases S.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> In the blocking (waiting-queue) implementation, the value of a semaphore S is −3. This means:
+        <div class="opts"><button data-k="a">(a) 3 resources are free</button><button data-k="b">(b) 3 processes are waiting on S</button><button data-k="c">(c) The semaphore is broken</button><button data-k="d">(d) 3 processes are inside the critical section</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. In the blocking version, when S is negative, |S| = number of waiting processes.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../18-race-condition-critical-section/">← Lesson 18: Race Condition and Critical Section</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../20-classic-synchronization-problems/">Lesson 20: Producer-Consumer, Readers-Writers, Dining Philosophers →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

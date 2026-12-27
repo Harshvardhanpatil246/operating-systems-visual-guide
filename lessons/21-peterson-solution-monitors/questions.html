@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 21 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 21 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 21 (animations)</a>
+  <h1>Lesson 21 Question Bank: Peterson's Solution, Hardware Instructions and Monitors</h1>
+  <p class="sub">Every interview, GATE and MCQ question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Code questions (2-process entry/exit):</b> check four things in order. (1) Can both pass their wait loops together? → mutual exclusion. (2) If one process stays in its remainder section forever, can the other still enter? → progress. (3) Can both get stuck waiting for each other? → deadlock. (4) Can one process be overtaken again and again? → bounded waiting.</li>
+      <li><b>MCQ / True-False:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on this lesson</th></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q59 "Name the Synchronization Techniques" (mutex, condition variables, semaphores, file locks), Q64 "What is Peterson's Approach?" (two processes only; flag[] and turn; mutual exclusion, progress, bounded waiting), Q66 "What are the solutions to the Critical Section Problem?" (software: Peterson; hardware: Test-and-Set, Compare-and-Swap; semaphores). No question on monitors, spinlocks or busy waiting.</td></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Semaphores and "common synchronization problems" only. <b>No</b> Peterson, test-and-set, compare-and-swap or monitor question.</td></tr>
+      <tr><td>placementpreparation.io: OS interview questions for freshers</td><td>Semaphores (Q16), mutual exclusion (Q17), mutex vs semaphore (Q18); monitors appear only inside an answer ("locks, semaphores, or monitors"). <b>No</b> Peterson or test-and-set question.</td></tr>
+      <tr><td>examside: GATE CSE "Synchronization and Concurrency"</td><td>2-process entry/exit code questions with answers: GATE 2016 Set 2 (turn variable), 2010 (S1/S2), 2007 (wants1/wants2), 2015 Set 3 (varP/varQ), 2001 (Peterson's predicate); test-and-set: GATE 2009; true/false: GATE 1991 (test-and-set required? monitors prevent deadlock?).</td></tr>
+      <tr><td>Testbook / GATE Overflow</td><td>GATE 2016 (Testbook, "Option 3: violates progress"), GATE 2010 (GATE Overflow best answer A). Testbook Monitors MCQ quiz (signal/wait swapped → violation of mutual exclusion) and an HTET 2019 question on condition variables (signal with nobody suspended has no effect).</td></tr>
+      <tr><td>Silberschatz-based notes (UIC), OSTEP (Locks, Condition Variables), Wikipedia (Peterson's algorithm, Monitor), GeeksforGeeks (Peterson, hardware synchronization, Monitor vs Semaphore), Oracle Java Tutorial and Object API docs</td><td>Used to check facts: Peterson's code and proof ("the last process to execute turn = j will be blocked"), not guaranteed on modern hardware, test-and-set / compare-and-swap definitions, no bounded waiting for the basic lock, disabling interrupts fails on multiprocessors, monitor definition, condition signal "does nothing if there are no processes waiting", signal-and-wait vs signal-and-continue, Mesa semantics in practice, Java intrinsic/monitor lock, synchronized, wait/notify, spurious wakeups and the while-loop rule.</td></tr>
+    </table>
+    <h3>📊 Question analysis: what is asked most</h3>
+    <ol>
+      <li><b>Service-company interviews:</b> only the <b>definition level</b> appears in fresher lists: "What is Peterson's approach?", "Solutions to the critical section problem?", "Synchronization techniques?" (GeeksforGeeks). Unstop and placementpreparation.io do not ask these at all, so this lesson is 🟢 for interviews. Learn the 1–2 line answers and the <b>monitor vs semaphore</b> difference.</li>
+      <li><b>GATE: "which requirement fails?"</b> for a given 2-process code: the most common pattern (2016, 2010, 2007, 2015, 2001). Strict-alternation variants fail <b>progress</b>; flags-only fails by <b>deadlock</b>.</li>
+      <li><b>GATE: test-and-set properties</b>: mutual exclusion and deadlock-free, but not starvation-free / FIFO (2009).</li>
+      <li><b>Monitors / condition variables</b>: one process inside, wait/signal behaviour, signal with nobody waiting has no effect (Testbook HTET 2019), monitors do not prevent deadlock (GATE 1991).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) No company-specific page that I opened lists Peterson, test-and-set or monitors, so no company name appears here. (2) GATE question text, code and options were copied from the examside pages (GATE 2016 also matched Testbook; GATE 2010 from GATE Overflow); code is shown on fewer lines than the original layout. (3) GATE 2007: examside's accepted answer is (D), and our interleaving check agrees (mutual exclusion holds, deadlock possible). (4) The Testbook HTET 2019 and Monitors-quiz questions are copied as printed, including their typos. (5) Every claim about which requirement holds was checked with a small program that explores all interleavings of the two processes (each memory read or write is one step): strict alternation, flags only, Peterson (and two broken variants), the GATE 2001/2007/2009/2010/2015/2016 codes, and test-and-set / compare-and-swap locks. 13 questions are tagged ✅.</p>
+  </div>
+
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+
+  <div id="bank"></div>
+
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a></li>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">placementpreparation.io: OS interview questions for freshers</a></li>
+      <li><a href="https://questions.examside.com/past-years/gate/gate-cse/operating-systems/synchronization-and-concurrency" target="_blank" rel="noopener">examside: GATE CSE Synchronization and Concurrency (1991, 2001, 2007, 2009, 2010, 2015, 2016)</a></li>
+      <li><a href="https://testbook.com/question-answer/consider-the-following-two-process-synchronization--5e0b108372a2a90d02be6f6f" target="_blank" rel="noopener">Testbook: GATE CS 2016 two-process synchronization question</a></li>
+      <li><a href="https://gateoverflow.in/2202/gate2010-23" target="_blank" rel="noopener">GATE Overflow: GATE 2010 Q23 (S1/S2)</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-monitors--5eea6a1539140f30f369f35a" target="_blank" rel="noopener">Testbook: Monitors MCQ quiz</a></li>
+      <li><a href="https://testbook.com/question-answer/choose-two-statements-in-context-of-monitor-based--5fc8fd14cd87efa3ebd94a8c" target="_blank" rel="noopener">Testbook: HTET 2019 condition-variable question</a></li>
+      <li><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_Synchronization.html" target="_blank" rel="noopener">UIC course notes (Silberschatz), Chapter 6: Process Synchronization</a></li>
+      <li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf" target="_blank" rel="noopener">OSTEP: Locks (PDF)</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf" target="_blank" rel="noopener">OSTEP: Condition Variables (PDF)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Peterson%27s_algorithm" target="_blank" rel="noopener">Wikipedia: Peterson's algorithm</a> · <a href="https://en.wikipedia.org/wiki/Monitor_(synchronization)" target="_blank" rel="noopener">Wikipedia: Monitor (synchronization)</a></li>
+      <li><a href="https://www.geeksforgeeks.org/dsa/petersons-algorithm-in-process-synchronization/" target="_blank" rel="noopener">GeeksforGeeks: Peterson's Algorithm</a> · <a href="https://www.geeksforgeeks.org/operating-systems/hardware-synchronization-algorithms-unlock-and-lock-test-and-set-swap/" target="_blank" rel="noopener">Hardware Synchronization Algorithms</a> · <a href="https://www.geeksforgeeks.org/operating-systems/monitor-vs-semaphore/" target="_blank" rel="noopener">Monitor vs Semaphore</a></li>
+      <li><a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/locksync.html" target="_blank" rel="noopener">Oracle Java Tutorial: Intrinsic Locks and Synchronization</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" target="_blank" rel="noopener">Java API: Object (wait, notify)</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 21 animations</a></p>
+</main>
+
+<footer>OS Visual Guide · Question bank for Lesson 21</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l21-bank');</script>
+</body>
+</html>

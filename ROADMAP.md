@@ -70,15 +70,15 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | 14 | FCFS and SJF / SRTF (Gantt charts, convoy effect) | 🔴 | ✅ Lesson ready |
 | 15 | Priority scheduling, starvation, aging | 🔴 | ✅ Lesson ready |
 | 16 | Round Robin | 🔴 | ✅ Lesson ready |
-| 17 | Multilevel queue and multilevel feedback queue | 🟢 (🎯) | ⬜ |
+| 17 | Multilevel queue and multilevel feedback queue | 🟢 (🎯) | ✅ Lesson ready |
 
 ### Module 4: Synchronization
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 18 | Race condition and critical section | 🔴 | ⬜ |
-| 19 | Mutex and Semaphore (binary vs counting), Mutex vs Semaphore | 🔴 | ⬜ |
-| 20 | Classic problems: Producer-Consumer, Readers-Writers, Dining Philosophers | 🟡 | ⬜ |
-| 21 | Peterson's solution, Monitors | 🟢 (🎯) | ⬜ |
+| 18 | Race condition and critical section | 🔴 | ✅ Lesson ready |
+| 19 | Mutex and Semaphore (binary vs counting), Mutex vs Semaphore | 🔴 | ✅ Lesson ready |
+| 20 | Classic problems: Producer-Consumer, Readers-Writers, Dining Philosophers | 🟡 | ✅ Lesson ready |
+| 21 | Peterson's solution, Monitors | 🟢 (🎯) | ✅ Lesson ready |
 
 ### Module 5: Deadlock
 | # | Topic | Priority | Status |

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 18: Race Condition and Critical Section | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 18</h4>
+    <a href="#why">1. Why synchronization?</a>
+    <a href="#race">2. Race condition: count++</a>
+    <a href="#interleave">3. All possible final values</a>
+    <a href="#realworld">4. Real world: bank &amp; train seat</a>
+    <a href="#cs">5. Critical section structure</a>
+    <a href="#requirements">6. The 3 requirements</a>
+    <a href="#interrupts">7. Disable interrupts? + what's next</a>
+    <a href="#relevance">8. Practical relevance</a>
+    <a href="#differences">9. Important differences</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (63)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 4 · Synchronization</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 18: Race Condition and Critical Section</h1>
+      <p class="oneliner">In one line: a <b>race condition</b> happens when threads use the <b>same shared data at the same time</b> and the <b>result depends on who runs when</b>. The <b>critical section (CS)</b> is the code that touches that shared data; only <b>one thread at a time</b> should run it.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 63 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Why do we need synchronization? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Shared data + a switch that can happen at any instruction = trouble.</p>
+      <div data-scene="why-sync"></div>
+      <div class="explain">
+        <p><b>Recall (Lessons 9, 10, 12):</b> all <b>threads</b> of a process share its global variables and heap (Lesson 10). Two <b>processes</b> can share data through a <b>shared memory</b> region, and Lesson 12 said "they must synchronize". The OS can <b>preempt</b> a running thread at any moment: a <b>timer interrupt</b> fires and the OS does a <b>context switch</b> (Lesson 9). This is the first lesson of <b>Module 4: Synchronization</b>.</p>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Shared data</b></td><td>A variable, file or record that two or more threads/processes can read and change (a global <code>count</code>, a bank balance).</td></tr>
+          <tr><td><b>Register</b></td><td>A tiny, very fast storage slot <b>inside the CPU</b>. A value must be brought from memory into a register before the CPU can do maths on it. Each thread has its <b>own</b> register values.</td></tr>
+          <tr><td><b>Atomic</b></td><td>An operation that runs <b>completely, without being interrupted in the middle</b>: all of it or none of it.</td></tr>
+          <tr><td><b>Synchronization</b></td><td>Controlling <b>when</b> threads or processes use shared data, so they do not spoil each other's work.</td></tr>
+        </table>
+        <ol>
+          <li><b>Threads share memory</b> (Lesson 10); processes can share memory too (Lesson 12).</li>
+          <li><b>Preemption can happen between any two instructions</b> (Lessons 9, 13).</li>
+          <li><b>On a multicore CPU</b>, two threads can run at the exact same instant (Lesson 10).</li>
+        </ol>
+        <p>If <b>at least one</b> thread <b>writes</b> the shared data, the result can be wrong. If all only read, nothing gets spoiled. A correct program must work for <b>every</b> possible order: we cannot assume anything about the relative speed of threads.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="race">
+      <h2>2. Race condition: the <code>count++</code> example <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><code>count++</code> is three machine steps. A switch in the middle loses an update. (OSTEP's example: start value 50.)</p>
+      <div data-scene="count-race"></div>
+      <div class="explain">
+        <p><b>Race condition:</b> several processes or threads access and change the same shared data <b>concurrently</b>, and the <b>outcome depends on the order (timing)</b> in which the accesses happen.</p>
+        <ul>
+          <li>Testbook MCQ: "A situation where several processes access and manipulate the same data concurrently and the outcome of the execution depends on the particular order in which access takes place is called" → <b>Race Condition</b>.</li>
+          <li>GATE CS 1998: "When the result of a computation depends on the speed of the processes involved there is said to be" → <b>race condition</b>.</li>
+          <li>OSTEP: "the results depend on the timing of the code's execution" (it also calls this a <b>data race</b>).</li>
+        </ul>
+<pre>count++   is really:
+   1. LOAD   register ← count        (read count from memory into a CPU register)
+   2. ADD    register ← register + 1 (add 1 inside the CPU)
+   3. STORE  count ← register        (write the register back to memory)</pre>
+        <p>University course slides (CUNY Hunter College) write it as <code>register1 = counter; register1 = register1 + 1; counter = register1</code>. A timer interrupt can come between any two steps, so <code>count++</code> is <b>not atomic</b>.</p>
+        <table>
+          <tr><th>Step</th><th>Thread 1</th><th>Thread 2</th><th>T1's register</th><th>T2's register</th><th>count in memory</th></tr>
+          <tr><td>1</td><td>LOAD count</td><td></td><td>50</td><td>–</td><td>50</td></tr>
+          <tr><td>2</td><td>ADD 1</td><td></td><td>51</td><td>–</td><td>50</td></tr>
+          <tr><td>–</td><td colspan="5">⏱ timer interrupt → context switch (T1's register 51 is saved)</td></tr>
+          <tr><td>3</td><td></td><td>LOAD count</td><td>51 (saved)</td><td><b>50</b></td><td>50</td></tr>
+          <tr><td>4</td><td></td><td>ADD 1</td><td>51</td><td>51</td><td>50</td></tr>
+          <tr><td>5</td><td></td><td>STORE count</td><td>51</td><td>51</td><td><b>51</b></td></tr>
+          <tr><td>–</td><td colspan="5">⏱ context switch back to T1</td></tr>
+          <tr><td>6</td><td>STORE count (its old 51)</td><td></td><td>51</td><td>51</td><td><b>51</b> ❌ (should be 52)</td></tr>
+        </table>
+        <p>This is a <b>lost update</b>. OSTEP: "the code to increment counter has been run twice, but counter, which started at 50, is now only equal to 51." With these two threads the only possible final values are <b>51 or 52</b> (all 20 possible orders were checked by a small program).</p>
+        <p><b>The fix (idea):</b> make load-add-store run as one unit: while T1 is doing it, T2 must wait. That is <b>mutual exclusion</b>, and the protected code is the <b>critical section</b> (sections 5–6).</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="interleave">
+      <h2>3. How to find all possible final values <span class="pill must">🔴 GATE / MCQ pattern</span></h2>
+      <div data-scene="final-values"></div>
+      <div class="explain">
+        <p><b>Method:</b> (1) break each statement into <b>load → compute → store</b>; (2) the <b>final value = whatever the LAST store writes</b>; (3) ask what each thread could have <b>read</b> before it stored.</p>
+        <table>
+          <tr><th>Order (count = 5, T1: count++, T2: count--)</th><th>What happens</th><th>Final count</th></tr>
+          <tr><td>T1 fully, then T2 (or T2, then T1)</td><td>No overlap</td><td><b>5</b> ✔</td></tr>
+          <tr><td>T1 loads 5, T2 loads 5, T1 stores 6, <b>T2 stores 4 last</b></td><td>T1's +1 is lost</td><td><b>4</b> ❌</td></tr>
+          <tr><td>T1 loads 5, T2 loads 5, T2 stores 4, <b>T1 stores 6 last</b></td><td>T2's −1 is lost</td><td><b>6</b> ❌</td></tr>
+        </table>
+        <p>Possible final values: <b>4, 5, 6</b> (3 distinct). This is the textbook producer–consumer example: the producer does <code>counter++</code> while the consumer does <code>counter--</code> (producer–consumer was introduced in Lesson 12; its full solution is in Lesson 20).</p>
+        <p style="color:var(--muted)">Every final-value answer on this page and in the question bank was checked by a small program that tries <b>every</b> order of the load/compute/store steps, and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="realworld">
+      <h2>4. Real-world example: bank account and the last train seat <span class="pill must">🔴</span></h2>
+      <div data-scene="bank-race"></div>
+      <div class="explain">
+        <p><b>Joint bank account:</b> balance ₹1000. Person A withdraws ₹300 at an ATM and Person B withdraws ₹200 on the app at the same moment. Each request: <b>read balance → subtract → write</b>.</p>
+        <table>
+          <tr><th>Step</th><th>A's request</th><th>B's request</th><th>Balance</th></tr>
+          <tr><td>1</td><td>reads 1000</td><td></td><td>1000</td></tr>
+          <tr><td>2</td><td></td><td>reads 1000</td><td>1000</td></tr>
+          <tr><td>3</td><td>writes 1000 − 300 = 700</td><td></td><td>700</td></tr>
+          <tr><td>4</td><td></td><td>writes 1000 − 200 = 800</td><td><b>800</b> ❌</td></tr>
+        </table>
+        <p>Correct: ₹500. The bank paid ₹500 but the balance fell by only ₹200: <b>₹300 lost</b>. (Possible final values: 500, 700, 800.) GeeksforGeeks: "Two simultaneous withdrawals could result in an incorrect final balance due to race conditions."</p>
+        <p><b>Last train seat:</b> seats left = 1; two booking requests both check "1 left → OK", then both book → <b>two tickets for one seat</b>.</p>
+        <p><b>Fix:</b> make "read → check/compute → write" one <b>critical section</b>, so the second request waits for the first.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="cs">
+      <h2>5. Critical section (CS) and its structure <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="cs-structure"></div>
+      <div class="explain">
+        <p><b>Critical section (CS):</b> the part of a program where <b>shared data or resources are accessed</b>. GeeksforGeeks (interview Q58): "A critical section is a part of a program where shared data or resources are accessed." Only one process or thread should execute it at a time "to prevent data inconsistency and race conditions." GATE CS 1996: "A critical section is a program segment" → "Where shared resources are accessed".</p>
+<pre>while (true) {
+    ENTRY SECTION      ← ask permission: "Can I go in?" (wait if someone is inside)
+    CRITICAL SECTION   ← use the shared data (count++, update the balance)
+    EXIT SECTION       ← announce "I am out", so a waiting thread can enter
+    REMAINDER SECTION  ← all other code; does not touch shared data
+}</pre>
+        <table>
+          <tr><th>Part</th><th>Meaning (GeeksforGeeks wording)</th></tr>
+          <tr><td><b>Entry section</b></td><td>"The process requests permission to enter the critical section."</td></tr>
+          <tr><td><b>Critical section (CS)</b></td><td>"The actual code where shared resources are accessed or modified."</td></tr>
+          <tr><td><b>Exit section</b></td><td>"The process releases the lock or semaphore, allowing other processes to enter the critical section."</td></tr>
+          <tr><td><b>Remainder section</b></td><td>"The rest of the program that does not involve shared resource access."</td></tr>
+        </table>
+        <ul>
+          <li>The <b>critical section problem</b> = design the entry and exit sections so the CS is used correctly. Locks, semaphores and the other solutions (Lessons 19–21) are different ways to write them.</li>
+          <li>Keep the CS <b>short</b>: others wait while one thread is inside. Testbook MCQ: a CS of 8 ms, needed once by each of 4 threads → at least <b>4 × 8 = 32 ms</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="requirements">
+      <h2>6. The 3 requirements of a correct solution <span class="pill must">🔴 Asked very often</span></h2>
+      <div data-scene="three-rules"></div>
+      <div class="explain">
+        <p>Testbook MCQ: the solution to the critical section problem must ensure "Mutual Exclusion, Progress, and Bounded Waiting". Exact wording below is from university course slides (CUNY Hunter College, CSCI 340) and course notes (University of Illinois Chicago).</p>
+        <table>
+          <tr><th>Requirement</th><th>Exact wording</th><th>Simple words</th><th>Example of breaking it</th></tr>
+          <tr><td><b>Mutual exclusion</b></td><td>"If a process is executing in its critical section, then no other processes can be executing in their critical sections."</td><td>Only <b>one</b> inside at a time.</td><td>T1 and T2 both inside doing <code>count++</code> → lost update.</td></tr>
+          <tr><td><b>Progress</b></td><td>"If no process is executing in its critical section and there exist some processes that wish to enter their critical section, then the selection of the processes that will enter the critical section next cannot be postponed indefinitely." Also: "only the processes not in their remainder sections can participate in the decision".</td><td>If the CS is <b>free</b> and someone wants it, someone gets in <b>soon</b>. A process not interested must not block others.</td><td><b>Strict alternation:</b> <code>turn = P0</code>, P0 is in its remainder section; P1 wants in, CS empty, but P1 waits (GATE CS 2016: violates progress).</td></tr>
+          <tr><td><b>Bounded waiting</b></td><td>"A bound must exist on the number of times that other processes are allowed to enter their critical sections after a process has made a request to enter its critical section and before that request is granted."</td><td>Once you ask, a <b>limit</b> on how many go before you. <b>No starvation.</b></td><td>P1 and P2 keep entering; P3 asked long ago but is never chosen → starves.</td></tr>
+        </table>
+        <p><b>Memory trick:</b> Mutual exclusion → "not two inside" · Progress → "no useless waiting when the room is empty" · Bounded waiting → "no one waits forever" (starvation, Lesson 15).</p>
+        <p>🟡 Assumptions when checking a solution (Hunter slides): "each process executes at a nonzero speed", and "We cannot assume that processes execute at any particular relative speeds". Mutual exclusion is compulsory; without it the "solution" is simply wrong.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="interrupts">
+      <h2>7. Why not just disable interrupts? + what comes next <span class="pill gate">🎯</span></h2>
+      <div data-scene="interrupts"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Idea:</b> on one CPU, turn interrupts off before the CS and on after it: no timer interrupt → no switch → no race.</li>
+          <li>🎯 <b>Does not work on multiprocessors.</b> Hunter slides: "On multiprocessors, this does not suffice, because the shared data can be modified by two different processes on separate cores." OSTEP: threads on other CPUs "could enter the critical section".</li>
+          <li>🟢 Dangerous for user programs: a buggy program could keep the CPU forever (OSTEP: "requires too much trust in applications"). Turning interrupts off is a privileged, kernel-mode instruction (Lesson 3).</li>
+          <li>🎯 A <b>non-preemptive kernel</b> (does not preempt a process running kernel code) is essentially free from race conditions on kernel data (Testbook MCQ answer: "Non-preemptive kernels"). A <b>preemptive kernel</b> "must be carefully written to avoid race conditions" (UIC notes).</li>
+        </ul>
+        <p><b>Solutions (taught next, not here):</b> mutex &amp; semaphore → <b>Lesson 19</b> · classic problems (producer–consumer, readers–writers, dining philosophers) → <b>Lesson 20</b> · Peterson's solution, hardware instructions (test-and-set) &amp; monitors → <b>Lesson 21</b>.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="relevance">
+      <h2>8. Practical relevance: why a software engineer cares <span class="pill imp">🟡 Important</span></h2>
+      <ul>
+        <li><b>Multithreaded servers</b> (a thread per request, Lesson 10) update shared counters, caches, stock and seat counts. Every such update is a critical section.</li>
+        <li><b>Databases</b> face the same problem with many users (Testbook MCQ: coordinating concurrent database processes = <b>concurrency management</b>). You will meet this again as transactions in DBMS.</li>
+        <li><b>The kernel itself</b> has critical sections: OSTEP notes that page tables, process lists and file system structures need proper synchronization.</li>
+        <li>🟡 <b>Debugging note:</b> race conditions are <b>timing-dependent and hard to reproduce</b>. OSTEP's two-thread counter (expected 20,000,000) printed 19,345,221 on one run and 19,221,041 on the next. OSTEP calls such output <b>indeterminate</b>.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Important differences</h2>
+      <h3>Race condition vs critical section vs mutual exclusion <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Term</th><th>What it is</th><th>One-liner</th></tr>
+        <tr><td><b>Race condition</b></td><td>The <b>problem / bug</b></td><td>Result depends on timing because threads use shared data together.</td></tr>
+        <tr><td><b>Critical section (CS)</b></td><td>The <b>code</b></td><td>The part of the program that accesses shared data.</td></tr>
+        <tr><td><b>Mutual exclusion</b></td><td>The <b>rule / property</b></td><td>At most one thread inside its critical section at a time.</td></tr>
+        <tr><td><b>Synchronization</b></td><td>The <b>overall technique</b></td><td>Coordinating threads so the rule holds (locks, semaphores: Lesson 19).</td></tr>
+      </table>
+      <p>Chain: shared data → accessed in a <b>critical section</b> → without <b>mutual exclusion</b> → <b>race condition</b>.</p>
+      <h3>Progress vs bounded waiting <span class="pill imp">🟡 Common confusion</span></h3>
+      <table>
+        <tr><th>Progress</th><th>Bounded waiting</th></tr>
+        <tr><td>About the moment the CS is <b>free</b></td><td>About a process that has <b>already asked</b> to enter</td></tr>
+        <tr><td>"Someone who wants it must get in; don't postpone the decision forever"</td><td>"There is a limit on how many times others go before me"</td></tr>
+        <tr><td>Broken by strict alternation (empty CS, willing process waits)</td><td>Broken by the same processes always winning → starvation</td></tr>
+      </table>
+      <h3>"Mutual exclusion" in deadlock vs here <span class="pill aware">🟢</span></h3>
+      <p>The same words appear in the four deadlock conditions (Module 5): "only one process can use a resource at a time". Same idea (exclusive use), different role: here it is a <b>requirement we want</b>; in deadlock it is one of the <b>conditions that make deadlock possible</b>.</p>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A race condition is when two or more threads or processes access the same shared data at the same time and at least one of them modifies it, so the final result depends on the order in which they happen to run. The part of the code that accesses the shared data is called the critical section. To avoid race conditions we ensure mutual exclusion, meaning only one thread can be inside its critical section at a time, using tools like mutex locks or semaphores."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"Threads of a process share memory, and the OS can switch between them at any instruction. Even count++ is three machine steps: load, add, store. If thread 1 loads count, gets preempted, and thread 2 loads the same old value, both store the same result, and one increment is lost. That's a race condition: the output depends on timing. The code that touches shared data is the critical section. Each thread runs an entry section to ask permission, the critical section, an exit section to release it, and then its remainder section. A correct solution must give mutual exclusion, progress and bounded waiting. Disabling interrupts doesn't work on multiprocessors, so we use locks, semaphores or monitors."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is a race condition, and how can it be avoided? (placementpreparation.io freshers list)</summary>When the outcome depends on the timing/order in which threads access shared data. Avoid it by putting the code that uses shared data in a critical section protected by mutual exclusion (mutex lock, semaphore, monitor, atomic operations).</details>
+      <details class="qa"><summary>Q2. What is a critical section? (GeeksforGeeks Q58)</summary>A part of a program where shared data or resources are accessed; only one process/thread should execute it at a time.</details>
+      <details class="qa"><summary>Q3. What are the requirements of a solution to the critical section problem?</summary>Mutual exclusion (one inside at a time), progress (if the CS is free, a willing process gets in without indefinite delay), bounded waiting (a limit on how many times others enter before a waiting process).</details>
+      <details class="qa"><summary>Q4. What is mutual exclusion, and why is it important? (placementpreparation.io)</summary>Only one process at a time can be in its critical section. Without it, simultaneous updates corrupt shared data (race condition).</details>
+      <details class="qa"><summary>Q5. Define bounded waiting. (GeeksforGeeks Q65)</summary>After a process asks to enter its CS, there is a limit on how many times others may enter before it. It prevents starvation.</details>
+      <details class="qa"><summary>Q6. Why is count++ not safe with two threads?</summary>It is three machine steps (load, add, store). A switch between them lets both threads read the same old value, so one update is lost.</details>
+      <details class="qa"><summary>Q7. What are the solutions to the critical section problem? (GeeksforGeeks Q66)</summary>Software (Peterson's algorithm), hardware instructions (test-and-set, compare-and-swap), and OS/language tools (mutex locks, semaphores, monitors). Lessons 19–21.</details>
+      <details class="qa"><summary>Q8. What are the issues related to concurrency? (GeeksforGeeks Q71)</summary>Non-atomic operations, race conditions, blocking, starvation and deadlock.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Can a race condition happen on a single-core CPU?</summary>Yes. Preemption can switch threads in the middle of load-add-store. Multicore only makes it more likely.</details>
+      <details class="qa"><summary>If two threads only read a shared variable, is there a race?</summary>No harmful race: the data is not changed. The problem needs at least one writer.</details>
+      <details class="qa"><summary>Why not just disable interrupts?</summary>It does not work on multiprocessors, and user programs cannot be trusted with it.</details>
+      <details class="qa"><summary>Which requirement does strict alternation break?</summary>Progress (GATE CS 2016). Mutual exclusion and bounded waiting still hold.</details>
+      <details class="qa"><summary>Which requirement prevents starvation?</summary>Bounded waiting.</details>
+      <details class="qa"><summary>Why are race conditions hard to debug?</summary>They depend on timing, so the bug may not appear when you re-run the program or add print statements.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"<code>count++</code> is one instruction, so it is safe." It is load, add, store.</li>
+          <li>"Race conditions need multiple CPUs." Preemption on one CPU is enough.</li>
+          <li>Mixing the terms: race condition = the <b>bug</b>, critical section = the <b>code</b>, mutual exclusion = the <b>rule</b>.</li>
+          <li>Calling the whole program the critical section. Only the part that touches shared data; keep it short.</li>
+          <li>Confusing <b>progress</b> with <b>bounded waiting</b> (see section 9).</li>
+          <li>"Disabling interrupts solves it everywhere." Not on multiprocessors.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 1998:</b> "When the result of a computation depends on the speed of the processes involved there is said to be" → <b>(B) Race condition</b>.</li>
+        <li><b>GATE CS 1996:</b> "A critical section is a program segment" → <b>(C) Where shared resources are accessed</b>. (GATE CS 1987 asked the same about a "critical region".)</li>
+        <li><b>GATE CS 2015 (Set 1):</b> B = 2. P1: <code>C = B − 1; B = 2 * C;</code> P2: <code>D = 2 * B; B = D − 1;</code> → distinct final values of B = <b>3</b> (2, 3, 4). P1 then P2 → 3; P2 then P1 → 4; both read 2 first → P1 writes 2, P2 writes 3, the last write wins → 2 or 3.</li>
+        <li><b>GATE CS 2019:</b> D = 100; P1: <code>D = D + 20</code>, P2: <code>D = D − 50</code>, P3: <code>D = D + 10</code>; uniprocessor, time-shared. Y − X = <b>80</b>. Max 130: P1 reads 100 and is preempted, P2 runs fully (50), P1 writes 120, P3 runs → 130. Min 50: P2 reads 100 and is preempted, P1 and P3 run fully (130), P2 writes 50.</li>
+        <li><b>GATE CS 2024 (Set 1):</b> a = 1, b = 1, each statement atomic; T1: <code>a = a + 1; b = b + 1;</code> T2: <code>b = 2 * b; a = 2 * a;</code> → all possible (a, b) = <b>(4, 4), (3, 3), (4, 3)</b>, option (A). (3, 4) is impossible.</li>
+        <li><b>GATE CS 2016 (Set 2):</b> <code>turn = 0</code>; Process 0: <code>loop while (turn == 1); CS; turn = 1;</code> Process 1: <code>loop while (turn == 0); CS; turn = 0;</code> → <b>violates progress</b> (strict alternation).</li>
+        <li><b>GATE CS 2010:</b> P1: <code>while (S1 == S2); CS; S1 = S2;</code> P2: <code>while (S1 != S2); CS; S2 = not(S1);</code> → <b>mutual exclusion but not progress</b>.</li>
+        <li><b>Trick:</b> split each statement into load → compute → store; the <b>last store wins</b>; list what each process could have read.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=qMQsd7Iy5jo" target="_blank" rel="noopener">Gate Smashers L-3.4: Critical Section Problem, Mutual Exclusion, Progress and Bounded Waiting (YouTube, Hindi)</a></td><td>Whiteboard explanation of the critical section problem and the three requirements. (Checked: YouTube confirms title and channel. Content not reviewed in detail.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=race+condition+critical+section+operating+system" target="_blank" rel="noopener">YouTube search: race condition critical section OS</a></td><td>This is a <b>search link</b>, not a checked video. Useful if you want an English video.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf" target="_blank" rel="noopener">OSTEP chapter 26: Concurrency, An Introduction (PDF)</a></td><td>Free textbook chapter. Sections 26.3–26.4: the real counter program giving different wrong totals, and the instruction-by-instruction trace (50 → 51). Optional.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/critical-section-in-synchronization/" target="_blank" rel="noopener">GeeksforGeeks: Critical Section in Synchronization</a></td><td>Text: structure (entry, critical, exit, remainder) and the three requirements.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Race condition</b> = shared data + concurrent access (at least one write) → result <b>depends on timing</b>. Two <code>count++</code> from 50 can give <b>51</b> instead of 52 (lost update).</li>
+        <li><code>count++</code> = <b>load, add, store</b>: not atomic. <b>Final value = last store.</b></li>
+        <li><b>Critical section (CS)</b> = code that accesses shared data. Structure: <b>entry section → critical section → exit section → remainder section</b>.</li>
+        <li><b>Mutual exclusion</b> (one inside), <b>Progress</b> (CS free → a willing process gets in; uninterested ones can't block), <b>Bounded waiting</b> (limit on waiting → no starvation).</li>
+        <li><b>Disabling interrupts</b> fails on multiprocessors. Solutions: Lesson 19 (mutex, semaphore), 20 (classic problems), 21 (Peterson, test-and-set, monitors). Races are <b>hard to reproduce</b>.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 63 interview, numerical, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is a race condition? What is a critical section? Use the words <i>shared data</i> and <i>timing</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A <b>race condition</b> happens when two or more threads/processes access the same <b>shared data</b> at the same time (at least one writes), so the final result depends on the <b>timing</b>, that is, on the order in which they happen to run. A <b>critical section</b> is the part of the code that accesses that shared data; only one thread at a time should execute it.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> <code>count++</code> is a single line of code. Why can two threads that each run <code>count++</code> once still give a wrong answer?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The CPU runs <code>count++</code> as three steps: load count into a register, add 1, store it back. A context switch can happen between them. If T1 loads 50 and adds 1 (register 51) and is then preempted, T2 also loads 50 and stores 51; when T1 resumes it stores its 51. count = 51 instead of 52: one update is lost.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> <code>x = 10</code>. T1 runs <code>x = x + 5</code>, T2 runs <code>x = x - 3</code>, concurrently on one CPU. List all possible final values of x, with one order for each wrong value.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Possible values: <b>12, 7, 15</b>. 12 = correct (one after the other: 10 → 15 → 12, or 10 → 7 → 12). <b>7</b>: T1 loads 10, T2 loads 10, T1 stores 15, T2 stores 7 last (T1's +5 lost). <b>15</b>: T1 loads 10, T2 loads 10, T2 stores 7, T1 stores 15 last (T2's −3 lost). (Checked by trying all 20 orders.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Requirements)</b> Name the 3 requirements of a correct critical-section solution, with a one-line meaning and an example of breaking each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Mutual exclusion:</b> at most one process in its CS at a time. Broken: two threads both inside doing <code>count++</code> → lost update. <b>Progress:</b> if the CS is free and some processes want to enter, one of them must be chosen without indefinite delay; processes in their remainder section can't block it. Broken: strict alternation with <code>turn</code>: the CS is empty but P1 must wait for P0, who doesn't want to enter. <b>Bounded waiting:</b> after a process requests entry, there is a limit on how many times others enter before it. Broken: P1 and P2 keep re-entering while P3 waits forever (starvation).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> Your friend says: "Just disable interrupts before the critical section and enable them after." When does this work, and why is it not the general solution?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">It works on a <b>single-CPU</b> system: with interrupts off there is no timer interrupt, so no context switch, so no other thread can run in the middle. But it <b>fails on multiprocessors</b>: disabling interrupts on one CPU does not stop a thread on another CPU from entering the same critical section. Also, it is a privileged (kernel-mode) operation; letting user programs do it is dangerous, since a buggy program could keep the CPU forever. So real systems use locks, semaphores and hardware instructions (Lessons 19–21).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> When the result of a computation depends on the speed (timing) of the processes involved, there is said to be:
+        <div class="opts"><button data-k="a">(a) Cycle stealing</button><button data-k="b">(b) Race condition</button><button data-k="c">(c) A time clock</button><button data-k="d">(d) A deadlock</button></div>
+        <div class="feedback explain">Answer: <b>(b) Race condition</b>. (GATE CS 1998.) Cycle stealing is a DMA term; a deadlock is processes waiting forever for each other.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> A shared counter starts at 5. T1 runs <code>count++</code> and T2 runs <code>count--</code> at the same time, with no synchronization. All possible final values:
+        <div class="opts"><button data-k="a">(a) Only 5</button><button data-k="b">(b) 4 and 6 only</button><button data-k="c">(c) 4, 5 and 6</button><button data-k="d">(d) 3, 4, 5, 6 and 7</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. No overlap → 5. Both load 5: if T2 stores last → 4; if T1 stores last → 6.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> A shared variable <code>turn</code> forces two processes to enter the critical section strictly one after the other (P0, P1, P0, …). If P0 does not want to enter, P1 cannot enter twice in a row. Which requirement is violated?
+        <div class="opts"><button data-k="a">(a) Mutual exclusion</button><button data-k="b">(b) Progress</button><button data-k="c">(c) Bounded waiting</button><button data-k="d">(d) None, it is correct</button></div>
+        <div class="feedback explain">Answer: <b>(b) Progress</b>. The CS is free and P1 wants it, but a process that is not interested (P0) blocks it. Mutual exclusion holds, and with two processes bounded waiting holds too (same idea as GATE CS 2016).</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../17-multilevel-queue-feedback/">← Lesson 17: Multilevel Queue &amp; Feedback Queue</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../19-mutex-semaphore/"><b>Lesson 19: Mutex and Semaphore →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

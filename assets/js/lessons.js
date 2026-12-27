@@ -27,13 +27,13 @@ const MODULES = [
     [14, 'FCFS and SJF / SRTF', 'must', 'lessons/14-fcfs-sjf-srtf/'],
     [15, 'Priority Scheduling, Starvation, Aging', 'must', 'lessons/15-priority-scheduling-starvation-aging/'],
     [16, 'Round Robin', 'must', 'lessons/16-round-robin/'],
-    [17, 'Multilevel Queue & Feedback Queue', 'aware'],
+    [17, 'Multilevel Queue & Feedback Queue', 'aware', 'lessons/17-multilevel-queue-feedback/'],
   ]},
   { title: 'Module 4: Synchronization', lessons: [
-    [18, 'Race Condition and Critical Section', 'must'],
-    [19, 'Mutex and Semaphore', 'must'],
-    [20, 'Producer-Consumer, Readers-Writers, Dining Philosophers', 'imp'],
-    [21, "Peterson's Solution, Monitors", 'gate'],
+    [18, 'Race Condition and Critical Section', 'must', 'lessons/18-race-condition-critical-section/'],
+    [19, 'Mutex and Semaphore', 'must', 'lessons/19-mutex-semaphore/'],
+    [20, 'Producer-Consumer, Readers-Writers, Dining Philosophers', 'imp', 'lessons/20-classic-synchronization-problems/'],
+    [21, "Peterson's Solution, Monitors", 'gate', 'lessons/21-peterson-solution-monitors/'],
   ]},
   { title: 'Module 5: Deadlock', lessons: [
     [22, 'Deadlock and its 4 Necessary Conditions', 'must'],
