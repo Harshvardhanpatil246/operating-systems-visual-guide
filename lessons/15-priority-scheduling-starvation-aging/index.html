@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 15: Priority Scheduling, Starvation, Aging | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 15</h4>
+    <a href="#what">1. What is priority scheduling?</a>
+    <a href="#why">2. Why do we need it?</a>
+    <a href="#nonpreemptive">3. Non-preemptive example</a>
+    <a href="#preemptive">4. Preemptive example</a>
+    <a href="#types">5. Static vs dynamic priority</a>
+    <a href="#starvation">6. Starvation</a>
+    <a href="#aging">7. Aging</a>
+    <a href="#inversion">8. Priority inversion</a>
+    <a href="#example">9. Real-world example</a>
+    <a href="#relevance">10. Practical relevance</a>
+    <a href="#differences">11. Important differences</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 3 · CPU Scheduling</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 15: Priority Scheduling, Starvation, Aging</h1>
+      <p class="oneliner">In one line: <b>priority scheduling gives the CPU to the ready process with the highest priority.</b> Its problem is <b>starvation</b> (a low-priority process may wait forever), and the fix is <b>aging</b> (raise a process's priority the longer it waits).</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <div class="explain">
+      <h3>Quick recall (Lessons 13 and 14)</h3>
+      <p><b>Arrival Time (AT)</b> = when the process enters the ready queue. <b>Burst Time (BT)</b> = CPU time it needs. <b>Completion Time (CT)</b> = when it finishes. <b>TAT = CT − AT</b>, <b>WT = TAT − BT</b>, <b>RT = first CPU time − AT</b>. A <b>Gantt chart</b> is a time bar showing which process runs when.</p>
+      <p><b>FCFS</b> = arrival order. <b>SJF</b> = shortest burst first. <b>SRTF</b> = preemptive SJF. <b>Ready queue</b> = processes ready and waiting for the CPU. <b>Non-preemptive</b> = a process keeps the CPU until it finishes; <b>preemptive</b> = the OS can take the CPU away.</p>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. What is priority scheduling? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Every process gets a priority number. The CPU always goes to the highest-priority ready process.</p>
+      <div data-scene="what-priority"></div>
+      <div class="explain">
+        <ul>
+          <li>The scheduler picks the <b>ready</b> process with the <b>highest priority</b>.</li>
+          <li><b>Tie-break rule (this lesson):</b> equal priority → <b>FCFS</b> (earlier arrival first). GeeksforGeeks says the same.</li>
+          <li><b>Non-preemptive priority:</b> the chosen process runs to completion; a higher-priority arrival waits.</li>
+          <li><b>Preemptive priority:</b> a process with <b>strictly higher</b> priority that arrives takes the CPU at once. Equal priority does not preempt.</li>
+          <li><b>SJF is a special case</b>: priority = burst time (smaller burst = higher priority).</li>
+        </ul>
+        <h3>⚠️ The priority number convention: always read the question</h3>
+        <table>
+          <tr><th>Where</th><th>Convention</th></tr>
+          <tr><td><b>This lesson</b> (and most textbook / GATE questions)</td><td><b>Lower number = higher priority</b></td></tr>
+          <tr><td>GATE CS 2017 question</td><td>"0 is the highest priority"</td></tr>
+          <tr><td>Linux nice value (man page sched(7))</td><td>−20 = high, +19 = low → lower = higher</td></tr>
+          <tr><td>Linux real-time priority (same page)</td><td>1 = low, 99 = high → higher = higher</td></tr>
+          <tr><td>Windows (Microsoft docs)</td><td>0 = lowest, 31 = highest → higher = higher</td></tr>
+          <tr><td>GeeksforGeeks priority page</td><td>Uses both, in different examples</td></tr>
+        </table>
+        <p>✅ <b>Exam rule:</b> if the question says nothing, use lower number = higher priority and <b>write your assumption</b>.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="why">
+      <h2>2. Why do we need it? <span class="pill imp">🟡 Important</span></h2>
+      <ul>
+        <li><b>Not all work is equally urgent.</b> Keyboard and mouse input should feel instant; a background backup can wait.</li>
+        <li><b>System and real-time tasks</b> (device handling, audio without breaks) must run before ordinary jobs.</li>
+        <li><b>FCFS</b> treats everyone the same, so an urgent job can wait behind a long, unimportant one.</li>
+      </ul>
+      <div class="explain">
+        <h3>How to solve any priority numerical</h3>
+        <ol>
+          <li>Write the table (process, AT, BT, priority) and note the convention.</li>
+          <li>At each decision point, look <b>only at processes that have arrived</b>.</li>
+          <li>Pick the highest priority (tie → earlier arrival).</li>
+          <li><b>Non-preemptive:</b> decide only when a process finishes. <b>Preemptive:</b> also check every time a new process arrives.</li>
+          <li>Draw the Gantt chart, then fill CT, TAT, WT (and RT).</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="nonpreemptive">
+      <h2>3. Example 1: Non-preemptive priority <span class="pill must">🔴 Numerical</span></h2>
+      <p class="sub">Same 4 processes in both examples, so you can compare. Lower number = higher priority. Times in ms.</p>
+      <table>
+        <tr><th>Process</th><th>AT</th><th>BT</th><th>Priority</th></tr>
+        <tr><td>P1</td><td>0</td><td>5</td><td>3</td></tr>
+        <tr><td>P2</td><td>1</td><td>3</td><td>1</td></tr>
+        <tr><td>P3</td><td>2</td><td>1</td><td>4</td></tr>
+        <tr><td>P4</td><td>3</td><td>2</td><td>2</td></tr>
+      </table>
+      <div data-scene="np-gantt"></div>
+      <div class="explain">
+        <h3>Step by step</h3>
+        <ul>
+          <li><b>t = 0:</b> only P1 → P1 runs its full burst, 0 → 5. P2 (higher priority) arrives at 1 but <b>must wait</b>.</li>
+          <li><b>t = 5:</b> ready P2 (1), P3 (4), P4 (2) → <b>P2</b>, 5 → 8.</li>
+          <li><b>t = 8:</b> ready P3 (4), P4 (2) → <b>P4</b>, 8 → 10.</li>
+          <li><b>t = 10:</b> <b>P3</b>, 10 → 11.</li>
+        </ul>
+        <pre>| P1            | P2       | P4    | P3 |
+0               5          8       10   11</pre>
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th><th>Pri</th><th>CT</th><th>TAT = CT − AT</th><th>WT = TAT − BT</th><th>RT</th></tr>
+          <tr><td>P1</td><td>0</td><td>5</td><td>3</td><td>5</td><td>5</td><td>0</td><td>0</td></tr>
+          <tr><td>P2</td><td>1</td><td>3</td><td>1</td><td>8</td><td>7</td><td>4</td><td>4</td></tr>
+          <tr><td>P3</td><td>2</td><td>1</td><td>4</td><td>11</td><td>9</td><td>8</td><td>8</td></tr>
+          <tr><td>P4</td><td>3</td><td>2</td><td>2</td><td>10</td><td>7</td><td>5</td><td>5</td></tr>
+          <tr><td colspan="5"><b>Total</b></td><td><b>28</b></td><td><b>17</b></td><td><b>17</b></td></tr>
+        </table>
+        <p><b>Average TAT = 28 / 4 = 7 ms. Average WT = 17 / 4 = 4.25 ms.</b> In non-preemptive scheduling, RT = WT (each process runs once, without a break).</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="preemptive">
+      <h2>4. Example 2: Preemptive priority <span class="pill must">🔴 Numerical</span></h2>
+      <p class="sub">Same table. Now a higher-priority arrival interrupts the running process.</p>
+      <div data-scene="p-gantt"></div>
+      <div class="explain">
+        <h3>Step by step</h3>
+        <ul>
+          <li><b>t = 0:</b> P1 starts.</li>
+          <li><b>t = 1:</b> P2 (pri 1) arrives, higher than P1 (pri 3) → ⚡ <b>P2 preempts P1</b>. P1 has 5 − 1 = 4 left.</li>
+          <li><b>t = 2, 3:</b> P3 (pri 4) and P4 (pri 2) arrive; neither beats P2 → P2 finishes at 4.</li>
+          <li><b>t = 4:</b> ready P1 (3), P3 (4), P4 (2) → <b>P4</b>, 4 → 6.</li>
+          <li><b>t = 6:</b> ready P1 (3), P3 (4) → <b>P1</b> runs its remaining 4, 6 → 10.</li>
+          <li><b>t = 10:</b> <b>P3</b>, 10 → 11.</li>
+        </ul>
+        <pre>| P1 | P2       | P4    | P1            | P3 |
+0    1          4       6               10   11
+     ⚡ P2 preempts P1 here</pre>
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th><th>Pri</th><th>CT</th><th>TAT</th><th>WT</th><th>First CPU time</th><th>RT</th></tr>
+          <tr><td>P1</td><td>0</td><td>5</td><td>3</td><td>10</td><td>10</td><td>5</td><td>0</td><td>0</td></tr>
+          <tr><td>P2</td><td>1</td><td>3</td><td>1</td><td>4</td><td>3</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>P3</td><td>2</td><td>1</td><td>4</td><td>11</td><td>9</td><td>8</td><td>10</td><td>8</td></tr>
+          <tr><td>P4</td><td>3</td><td>2</td><td>2</td><td>6</td><td>3</td><td>1</td><td>4</td><td>1</td></tr>
+          <tr><td colspan="5"><b>Total</b></td><td><b>25</b></td><td><b>14</b></td><td></td><td><b>9</b></td></tr>
+        </table>
+        <p><b>Average TAT = 25 / 4 = 6.25 ms. Average WT = 14 / 4 = 3.5 ms. Average RT = 9 / 4 = 2.25 ms.</b></p>
+        <p>Here preemptive gave a lower average WT (3.5 vs 4.25), because the important P2 did not wait for P1. This is true for this input, not a rule for every input. Tip: for preemptive problems, always use <b>WT = CT − AT − BT</b>.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="types">
+      <h2>5. Static vs dynamic priority <span class="pill imp">🟡 Important</span></h2>
+      <table>
+        <tr><th>Static priority</th><th>Dynamic priority</th></tr>
+        <tr><td>Fixed when the process is created; never changes</td><td>Changes while the process is in the system</td></tr>
+        <tr><td>Simple</td><td>Used for fairness, e.g. <b>aging</b> raises it while the process waits</td></tr>
+        <tr><td>Can cause starvation</td><td>Can prevent starvation</td></tr>
+      </table>
+      <p>🎯 <b>Internal vs external priority (textbook):</b> internal = computed by the OS from measurable things (memory needs, burst time); external = set from outside the OS (how important the user or job is).</p>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="starvation">
+      <h2>6. Starvation <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">A ready process waits for a very long time, possibly forever, because others keep getting the CPU first. Also called indefinite blocking.</p>
+      <div data-scene="starvation"></div>
+      <div class="explain">
+        <ul>
+          <li>As long as higher-priority processes <b>keep arriving</b>, a low-priority process is always skipped.</li>
+          <li>GeeksforGeeks: "a low-priority process keeps waiting indefinitely because higher-priority processes continuously get the CPU".</li>
+          <li><b>Can starve:</b> Priority scheduling, SJF (GATE CS 2023), SRTF (GATE CS 2010). <b>Cannot starve:</b> FCFS, Round Robin.</li>
+          <li>Other processes <b>do</b> make progress. Only the starving one is stuck. (That is how it differs from deadlock.)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="aging">
+      <h2>7. Aging: the fix for starvation <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Gradually increase the priority of a process the longer it waits. Sooner or later it becomes the highest and runs.</p>
+      <div data-scene="aging"></div>
+      <div class="explain">
+        <h3>Worked illustration (made-up rule, only to show the idea)</h3>
+        <p>L: priority 5, arrives at 0, burst 3. A new priority-1 job arrives every 2 units (burst 2). Rule: every 2 units of waiting → L's priority number − 1.</p>
+        <table>
+          <tr><th>Time</th><th>L has waited</th><th>L's priority</th><th>Who runs next</th></tr>
+          <tr><td>0</td><td>0</td><td>5</td><td>new job (pri 1), 0 → 2</td></tr>
+          <tr><td>2</td><td>2</td><td>4</td><td>new job (pri 1), 2 → 4</td></tr>
+          <tr><td>4</td><td>4</td><td>3</td><td>new job (pri 1), 4 → 6</td></tr>
+          <tr><td>6</td><td>6</td><td>2</td><td>new job (pri 1), 6 → 8</td></tr>
+          <tr><td>8</td><td>8</td><td><b>1</b></td><td>tie → L arrived first (FCFS) → <b>L runs 8 → 11</b> ✅</td></tr>
+        </table>
+        <p><b>Textbook example</b> (also on Wikipedia "Aging (scheduling)" and GeeksforGeeks): priorities 127 (low) to 0 (high); raise a waiting process by 1 every 15 minutes → 127 × 15 = 1905 minutes, <b>less than 32 hours</b> to reach 0.</p>
+        <p>Aging changes only the <b>priority</b>, never the burst time.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="inversion">
+      <h2>8. Priority inversion <span class="pill imp">🟡 Important</span> <span class="pill gate">🎯</span></h2>
+      <p class="sub">A high-priority task waits for a low-priority task that holds a resource it needs, while a medium-priority task runs.</p>
+      <div data-scene="inversion"></div>
+      <div class="explain">
+        <p>A <b>lock</b> = an "only one at a time" key for a shared resource (full lesson in Module 4).</p>
+        <ol>
+          <li>LOW takes the lock.</li>
+          <li>HIGH needs the same lock → blocked.</li>
+          <li>MEDIUM (doesn't need the lock) preempts LOW.</li>
+          <li>LOW can't release the lock → HIGH waits behind MEDIUM ❌</li>
+        </ol>
+        <p><b>Fix: priority inheritance</b> = while LOW holds a lock HIGH needs, LOW temporarily gets HIGH's priority, so MEDIUM cannot preempt it. 🎯 Another fix: <b>priority ceiling protocol</b>.</p>
+        <p><b>Real case 🟢 (Mars Pathfinder, 1997):</b> the lander kept resetting its computer. Glenn Reeves, who led its software team, explained that a high-priority task was blocked by a much lower-priority task holding a shared resource (a lock inside the <code>select()</code> mechanism) while medium-priority tasks ran. The team reproduced it on Earth and fixed it by turning on priority inheritance, sent to the spacecraft as a software patch.</p>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="example">
+      <h2>9. Real-world example: a hospital emergency room</h2>
+      <table>
+        <tr><th>Hospital</th><th>OS idea</th></tr>
+        <tr><td>Patients get a priority by how serious they are (triage)</td><td>Priority number</td></tr>
+        <tr><td>Heart attack treated before a sprained ankle that came first</td><td>Highest priority first, not arrival order</td></tr>
+        <tr><td>Doctor leaves a minor case when an ambulance arrives</td><td>Preemptive priority</td></tr>
+        <tr><td>Minor case waits forever if serious cases never stop</td><td>Starvation</td></tr>
+        <tr><td>"Anyone waiting over 4 hours moves up the list"</td><td>Aging</td></tr>
+      </table>
+      <p>On your laptop: while a big backup runs, the OS gives your typing in VS Code a higher priority, so it feels instant.</p>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="relevance">
+      <h2>10. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li><b>Linux:</b> <code>nice</code> / <code>renice</code> set a nice value from −20 (high priority) to +19 (low) (man page sched(7)). Run a heavy build "nicely" so it doesn't slow other work.</li>
+        <li><b>Windows:</b> priority classes such as IDLE, NORMAL, HIGH, REALTIME. Microsoft warns: "If a thread runs at the highest priority level for extended periods, other threads in the system will not get processor time." That is starvation, in official docs.</li>
+        <li><b>Priority inversion</b> is a real bug in multi-threaded and real-time code that uses locks.</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="differences">
+      <h2>11. Important differences</h2>
+      <h3>11.1 Non-preemptive vs preemptive priority <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Point</th><th>Non-preemptive</th><th>Preemptive</th></tr>
+        <tr><td>When does the scheduler decide?</td><td>When the running process finishes (or blocks)</td><td>Also whenever a new process arrives</td></tr>
+        <tr><td>Higher priority arrives</td><td>Waits</td><td>Takes the CPU at once</td></tr>
+        <tr><td>Response for urgent work</td><td>Can be poor</td><td>Good</td></tr>
+        <tr><td>Context switches</td><td>Fewer</td><td>More</td></tr>
+        <tr><td>Starvation possible?</td><td>Yes</td><td>Yes</td></tr>
+      </table>
+      <h3>11.2 Starvation vs deadlock <span class="pill must">🔴</span> (teaser, Module 5)</h3>
+      <table>
+        <tr><th>Starvation</th><th>Deadlock</th></tr>
+        <tr><td>One process waits very long / forever; <b>others keep running</b></td><td>A group of processes wait <b>for each other</b> forever; <b>none</b> can continue</td></tr>
+        <tr><td>Cause: unfair scheduling (e.g. low priority)</td><td>Cause: circular waiting for resources</td></tr>
+        <tr><td>Fix: aging</td><td>Fix: prevention / avoidance / detection (Module 5)</td></tr>
+      </table>
+      <h3>11.3 Starvation vs priority inversion <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Starvation</th><th>Priority inversion</th></tr>
+        <tr><td>A <b>low</b>-priority process waits too long</td><td>A <b>high</b>-priority process waits for a lower-priority one</td></tr>
+        <tr><td>Fix: aging</td><td>Fix: priority inheritance</td></tr>
+      </table>
+      <h3>11.4 Which algorithms can cause starvation? <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Algorithm</th><th>Starvation?</th><th>Why</th></tr>
+        <tr><td>FCFS</td><td>No</td><td>Served in arrival order</td></tr>
+        <tr><td>SJF / SRTF</td><td><b>Yes</b></td><td>Long jobs skipped while short ones keep coming</td></tr>
+        <tr><td>Priority (both types)</td><td><b>Yes</b></td><td>Low priority keeps getting skipped</td></tr>
+        <tr><td>Round Robin (Lesson 16)</td><td>No</td><td>Everyone gets a time slice in turn</td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Priority scheduling is a CPU scheduling algorithm in which each process is assigned a priority and the CPU is given to the ready process with the highest priority; equal priorities are usually served in FCFS order. It can be preemptive or non-preemptive. Its main problem is starvation, where low-priority processes may wait indefinitely, which is solved by aging: gradually increasing the priority of processes that wait for a long time."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"In priority scheduling, every process has a priority number and the scheduler always runs the highest-priority ready process. Usually a lower number means higher priority, but I always check the question's convention. In the non-preemptive version, a running process keeps the CPU until it finishes. In the preemptive version, a newly arrived higher-priority process takes the CPU immediately. SJF is a special case where priority equals burst time. The problem is starvation: if high-priority processes keep arriving, a low-priority process may never run. The fix is aging, where the OS keeps increasing a process's priority the longer it waits. A related issue is priority inversion, where a high-priority task waits for a low-priority task holding a lock; priority inheritance fixes it."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is priority scheduling?</summary>Each process has a priority; the CPU goes to the highest-priority ready process. Ties are broken by FCFS. It can be preemptive or non-preemptive.</details>
+      <details class="qa"><summary>Q2. What are starvation and aging? (GeeksforGeeks list, Q46)</summary>Starvation: a process waits indefinitely because others keep getting the CPU. Aging: gradually raising the priority of waiting processes, so every process eventually runs.</details>
+      <details class="qa"><summary>Q3. Explain the concept of priority inversion. (Unstop, Advanced Q18)</summary>A high-priority task waits for a resource held by a low-priority task, and a medium-priority task preempts the low one, so the high task is delayed by lower-priority work. Fix: priority inheritance.</details>
+      <details class="qa"><summary>Q4. Preemptive vs non-preemptive priority scheduling?</summary>Preemptive: a higher-priority arrival takes the CPU at once. Non-preemptive: it waits until the running process finishes.</details>
+      <details class="qa"><summary>Q5. Which scheduling algorithms can cause starvation?</summary>Priority and SJF/SRTF. FCFS and Round Robin do not.</details>
+      <details class="qa"><summary>Q6. Does a lower number mean higher priority?</summary>It depends on the system or question. Many textbooks and GATE use lower = higher; Windows and Linux real-time priorities use higher = higher. Always read the question.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>How is SJF related to priority scheduling?</summary>SJF is priority scheduling with priority = burst time (smaller burst = higher priority).</details>
+      <details class="qa"><summary>What if two processes have the same priority?</summary>Usually FCFS among them (earlier arrival first).</details>
+      <details class="qa"><summary>Starvation vs deadlock?</summary>Starvation: one process waits while others progress. Deadlock: every process in the group waits for another in the group; none progresses.</details>
+      <details class="qa"><summary>Does aging change the burst time?</summary>No. It changes only the priority.</details>
+      <details class="qa"><summary>Can preemptive priority scheduling also cause starvation?</summary>Yes, both versions can.</details>
+      <details class="qa"><summary>Give a real example of priority inversion.</summary>Mars Pathfinder (1997): repeated computer resets, fixed by enabling priority inheritance on a lock.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Assuming "bigger number = higher priority" without reading the question.</li>
+          <li>In <b>non-preemptive</b>, stopping the running process when a higher priority arrives. It runs to completion.</li>
+          <li>In <b>preemptive</b>, letting an <b>equal</b>-priority newcomer preempt. Only <b>strictly higher</b> priority preempts.</li>
+          <li>Picking a process that <b>has not arrived yet</b>.</li>
+          <li>Saying "aging means the process gets older and slower". Aging <b>raises priority</b> with waiting time.</li>
+          <li>Mixing up starvation (low waits) and priority inversion (high waits for low).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 2017 (Set 2), preemptive priority, "0 is the highest priority":</b> P1 (AT 0, BT 11, pri 2), P2 (5, 28, 0), P3 (12, 2, 3), P4 (2, 10, 1), P5 (9, 16, 4). Gantt: P1 0–2, P4 2–5, P2 5–33, P4 33–40, P1 40–49, P3 49–51, P5 51–67. WT = 38, 0, 37, 28, 42 → <b>average WT = 145 / 5 = 29 ms</b> (accepted answer on Testbook).</li>
+        <li><b>GATE CS 2023:</b> which can cause starvation: FIFO, Round Robin, Priority, SJF? → <b>Priority and SJF</b>.</li>
+        <li><b>GATE CS 2010:</b> "SRTF may cause starvation; preemptive scheduling may cause starvation; RR gives better response time than FCFS" → <b>all three true</b>.</li>
+        <li><b>GATE CS 2013:</b> priority proportional to waiting time, all start at 0, re-evaluated every T units, all arrive at 0, no I/O → behaves like <b>Round Robin</b>.</li>
+        <li>Priority inversion fixes: <b>priority inheritance</b>, <b>priority ceiling protocol</b>.</li>
+      </ul>
+    </section>
+
+    <!-- 14 -->
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/priority-scheduling-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Priority Scheduling in OS</a></td><td>Solved non-preemptive and preemptive examples. ⚠️ Its examples switch conventions (lower = higher in one, higher = higher in others): good practice in reading the question.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/starvation-and-aging-in-operating-systems/" target="_blank" rel="noopener">GeeksforGeeks: Starvation and Aging</a></td><td>Starvation example with a Gantt chart; the 127 → 0 aging example.</td></tr>
+        <tr><td><a href="https://en.wikipedia.org/wiki/Priority_inversion" target="_blank" rel="noopener">Wikipedia: Priority inversion</a></td><td>The high/medium/low example, priority inheritance, priority ceiling.</td></tr>
+        <tr><td><a href="https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html" target="_blank" rel="noopener">Glenn Reeves: What really happened on Mars (university copy)</a></td><td>The Pathfinder software lead's own account of the bug. Optional story reading.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=priority+scheduling+preemptive+non+preemptive+gantt+chart" target="_blank" rel="noopener">YouTube search: priority scheduling (search link)</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=starvation+and+aging+in+operating+system" target="_blank" rel="noopener">YouTube search: starvation and aging (search link)</a></td><td><b>Search link</b>, not a checked video.</td></tr>
+      </table>
+    </section>
+
+    <!-- 15 -->
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>Priority scheduling:</b> CPU → highest-priority ready process; <b>tie → FCFS</b>. Read the convention (here <b>lower number = higher priority</b>).</li>
+        <li><b>Non-preemptive:</b> runs to completion. <b>Preemptive:</b> a <b>strictly higher</b> priority arrival takes the CPU.</li>
+        <li>Our example: non-preemptive avg WT <b>4.25</b>, preemptive avg WT <b>3.5</b>.</li>
+        <li><b>Starvation</b> = low priority waits forever (priority, SJF, SRTF). <b>Aging</b> = raise priority with waiting time → fixes it.</li>
+        <li><b>Priority inversion</b> = high waits for low (lock), medium runs. Fix: <b>priority inheritance</b>. Real case: Mars Pathfinder 1997.</li>
+      </ol>
+    </section>
+
+    <!-- 16 -->
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something. Lower number = higher priority; equal priority → FCFS.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, numerical, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is priority scheduling? In one more line, say what "preemptive" changes.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Priority scheduling gives the CPU to the <b>ready process with the highest priority</b> (ties → FCFS). In the <b>preemptive</b> version, a newly arrived process with strictly higher priority takes the CPU away from the running process at once; in the non-preemptive version it waits until the running process finishes.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why / Difference)</b> What is starvation, and how does aging solve it? How is starvation different from deadlock?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Starvation:</b> a low-priority process waits indefinitely because higher-priority processes keep getting the CPU. <b>Aging</b> gradually raises the priority of a process the longer it waits, so it eventually becomes the highest and runs. <b>Difference:</b> in starvation other processes keep running and only one is stuck; in deadlock a group of processes wait for each other and none can continue.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical, non-preemptive)</b> P1 (AT 0, BT 4, pri 3), P2 (1, 2, 2), P3 (2, 3, 4), P4 (3, 1, 1), P5 (4, 2, 2). Gantt chart, CT, TAT, WT and average WT?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Gantt: <b>P1 0–4 | P4 4–5 | P2 5–7 | P5 7–9 | P3 9–12</b>. At 4: P2 (2), P3 (4), P4 (1), P5 (2) → P4. At 5: P2 and P5 tie at 2 → P2 arrived first. CT: P1 4, P2 7, P3 12, P4 5, P5 9. TAT: 4, 6, 10, 2, 5 (total 27, avg 5.4). WT: 0, 4, 7, 1, 3 → total 15, <b>average WT = 15 / 5 = 3</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Numerical, preemptive)</b> Same table as Q3 with preemptive priority. Average WT and average RT? Which version gave the lower average WT?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Gantt: <b>P1 0–1 | P2 1–3 | P4 3–4 | P5 4–6 | P1 6–9 | P3 9–12</b>. At 1, P2 (2) preempts P1 (3); at 3, P4 (1) arrives as P2 finishes; at 4, P5 (2) beats P1 (3). CT: P1 9, P2 3, P3 12, P4 4, P5 6. WT: 5, 0, 7, 0, 0 → total 12, <b>average WT = 2.4</b>. RT: 0, 0, 7, 0, 0 → <b>average RT = 1.4</b>. Preemptive (2.4) is lower than non-preemptive (3) here.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> High, Medium and Low tasks: Low holds a lock that High needs, and Medium keeps running. What is this called, and what is the fix?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Priority inversion</b>: the high-priority task is stuck waiting for lower-priority work. Fix: <b>priority inheritance</b>, where Low temporarily gets High's priority while it holds the lock, so Medium cannot preempt it; Low releases the lock quickly and High runs. (Real case: Mars Pathfinder, 1997.)</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which technique prevents starvation in priority scheduling?
+        <div class="opts"><button data-k="a">(a) Paging</button><button data-k="b">(b) Aging</button><button data-k="c">(c) Swapping</button><button data-k="d">(d) Compaction</button></div>
+        <div class="feedback explain">Answer: <b>(b) Aging</b>: raising the priority of processes that wait a long time.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> Which of these algorithms can cause starvation?
+        <div class="opts"><button data-k="a">(a) FCFS and Round Robin</button><button data-k="b">(b) Priority and SJF</button><button data-k="c">(c) FCFS only</button><button data-k="d">(d) Round Robin only</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. This matches GATE CS 2023. FCFS and Round Robin give everyone a turn.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> All arrive at 0: P1 (BT 6, pri 2), P2 (BT 3, pri 1), P3 (BT 4, pri 3). Lower number = higher priority. Waiting time of P3?
+        <div class="opts"><button data-k="a">(a) 3</button><button data-k="b">(b) 6</button><button data-k="c">(c) 9</button><button data-k="d">(d) 13</button></div>
+        <div class="feedback explain">Answer: <b>(c) 9</b>. Order: P2 0–3, P1 3–9, P3 9–13. P3 waits from 0 to 9.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../14-fcfs-sjf-srtf/">← Lesson 14: FCFS and SJF / SRTF</a> · Next: <a href="../16-round-robin/"><b>Lesson 16: Round Robin →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

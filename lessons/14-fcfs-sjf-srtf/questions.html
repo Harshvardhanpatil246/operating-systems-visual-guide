@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 14 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 14 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 14 (animations)</a>
+  <h1>Lesson 14 Question Bank: FCFS and SJF / SRTF</h1>
+  <p class="sub">Every interview, numerical and MCQ question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> draw the Gantt chart on paper first. At each decision point, look only at processes that have <b>arrived</b>. Then CT → TAT = CT − AT → WT = TAT − BT.</li>
+      <li><b>Tie rule</b> (unless the question gives its own): equal time → earlier arrival → lower process number. In SRTF, equal remaining time → the running process continues (no preemption).</li>
+      <li><b>MCQ / True-False:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview question page or a previous-year exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+
+  <div class="explain company">
+    <h3>🔎 Research note: what is actually asked on FCFS / SJF / SRTF (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Source (opened)</th><th>What it asks on this topic</th></tr>
+      <tr><td>placementpreparation.io: Capgemini</td><td>"Explain CPU scheduling algorithms such as FCFS, SJF, and Round Robin." (Operating Systems topic, item 4)</td></tr>
+      <tr><td>FACE Prep: TCS NQT</td><td>OS in the interview covers "process scheduling algorithms, memory management, deadlocks, and paging". No specific FCFS/SJF question on the page.</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q12 "What are the different scheduling algorithms?", Q17 "Briefly explain FCFS.", Q42 preemptive vs non-preemptive, Q46 starvation and aging. No separate question on the convoy effect or on SJF/SRTF alone.</td></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Intermediate Q2 "Explain preemptive and non-preemptive scheduling." (names FCFS and SJF as non-preemptive); Q15 goals of CPU scheduling. No FCFS/SJF numerical.</td></tr>
+      <tr><td>Testbook: GATE previous-year questions</td><td>SRTF / preemptive SJF average-waiting-time numericals: GATE CS 2011, 2014 (Set 1, Shift 1: average turnaround time), 2014 (Shift 3), 2017 (Shift 1). GATE CS 2016: "which algorithm minimizes average waiting time" → SRTF.</td></tr>
+      <tr><td>ExamSide: GATE CSE 2024 Set 2</td><td>Same four processes under SRTF <i>and</i> non-preemptive SJF; pick both average waiting times.</td></tr>
+      <tr><td>Testbook: "Shortest Job First MCQ" page</td><td>15 practice MCQs: SJF definition, average TAT/WT numericals (non-preemptive and preemptive), "find the missing burst time", SJF gives maximum throughput, "shortest-next-CPU-burst", FCFS vs SJF vs RR comparison. The page does not say which exam each came from.</td></tr>
+      <tr><td>GeeksforGeeks: FCFS, SJF, SRTF and convoy-effect pages</td><td>Definitions, pros/cons, worked numericals (used to cross-check our method; our simulator matched their FCFS, SJF and SRTF examples).</td></tr>
+    </table>
+    <h3>Analysis: the patterns that appear most</h3>
+    <ol>
+      <li><b>Average waiting time numericals with arrival times</b>, especially <b>SRTF / preemptive SJF</b>: by far the most common exam pattern (5 of the 6 GATE PYQs found). → Section C and F have 21 numericals.</li>
+      <li><b>"Explain FCFS / SJF / Round Robin"</b> and <b>"Briefly explain FCFS"</b>: the interview form (Capgemini page, GeeksforGeeks list). → Section A.</li>
+      <li><b>"Which algorithm gives the minimum average waiting time?"</b> → SJF / SRTF (GATE 2016). → Sections B and F.</li>
+      <li><b>Preemptive vs non-preemptive</b> classification of FCFS / SJF / SRTF (Unstop, GeeksforGeeks). → Sections A, E, G.</li>
+      <li><b>SJF vs SRTF on the same data</b> (GATE 2024) and <b>average turnaround time</b> instead of waiting time (GATE 2014). → Section C, F.</li>
+      <li><b>Starvation</b> (GeeksforGeeks Q46) and the <b>convoy effect</b>: the convoy effect is named on GeeksforGeeks' FCFS page as FCFS's main drawback, but no opened interview list asks it word for word; it is a standard textbook follow-up, so it is tagged core/new here.</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) All company sources are third-party prep sites, not official company material. Only Capgemini's page names FCFS/SJF explicitly. (2) The "16, 20 and 10 ms" question is shown on Testbook as a numerical-entry question without an exam name; search results attribute it to GATE CS 2021 Set 1, but I could not open a page that confirms this, and the four options in our MCQ version were added by us. (3) Testbook's GATE 2016 explanation gives 3.67 ms for one illustrative SRTF example (arrival 0, 1, 2; bursts 5, 7, 3); our simulator and a hand check give 3.33 ms. The official answer to the question itself (SRTF) is not affected. (4) I found no FCFS-only GATE PYQ on an opened page. (5) Sanfoundry returned 403 and IndiaBix's scheduling page had no questions, so they were not used.</p>
+  </div>
+
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+
+  <div id="bank"></div>
+
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://www.placementpreparation.io/capgemini/interview-questions/" target="_blank" rel="noopener">placementpreparation.io: Capgemini interview questions</a></li>
+      <li><a href="https://faceprep.in/article/tcs-nqt-interview-questions-for-tcs-national-qualifier-test-technical-and-hr-questions/" target="_blank" rel="noopener">FACE Prep: TCS NQT interview questions</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a></li>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://testbook.com/question-answer/consider-the-following-table-of-arrival-time-and-b--60b614cb9acdf8967364d2f5" target="_blank" rel="noopener">Testbook: GATE CS 2011 preemptive SJF question</a></li>
+      <li><a href="https://testbook.com/question-answer/consider-the-following-set-of-processes-that-need--5efdd013c6a48c0d1170317c" target="_blank" rel="noopener">Testbook: GATE CS 2014 (Set 1) SRTF average turnaround time</a></li>
+      <li><a href="https://testbook.com/question-answer/an-operating-system-uses-shortest-remaining-time-f--5f156d9edceddd0d1139f4a4" target="_blank" rel="noopener">Testbook: GATE CS 2014 (Shift 3) SRTF average waiting time</a></li>
+      <li><a href="https://testbook.com/question-answer/consider-an-arbitrary-set-of-cpu-bound-processes-w--5df4d5b3f60d5d4cbdd33ebc" target="_blank" rel="noopener">Testbook: GATE CS 2016 minimum average waiting time</a></li>
+      <li><a href="https://testbook.com/question-answer/consider-the-following-cpu-processes-with-arrival--5de77999f60d5d73966d29f3" target="_blank" rel="noopener">Testbook: GATE CS 2017 SRTF average waiting time</a></li>
+      <li><a href="https://questions.examside.com/past-years/year-wise/gate/gate-cse/gate-cse-2024-set-2/lwuftel4" target="_blank" rel="noopener">ExamSide: GATE CSE 2024 Set 2 SRTF vs NP-SJF</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-shortest-job-first--5eea6a1539140f30f369f363" target="_blank" rel="noopener">Testbook: Shortest Job First MCQ page</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/first-come-first-serve-cpu-scheduling-non-preemptive/" target="_blank" rel="noopener">GeeksforGeeks: FCFS scheduling</a> · <a href="https://www.geeksforgeeks.org/operating-systems/shortest-job-first-or-sjf-cpu-scheduling/" target="_blank" rel="noopener">SJF</a> · <a href="https://www.geeksforgeeks.org/operating-systems/shortest-remaining-time-first-preemptive-sjf-scheduling-algorithm/" target="_blank" rel="noopener">SRTF</a> · <a href="https://www.geeksforgeeks.org/operating-systems/convoy-effect-operating-systems/" target="_blank" rel="noopener">Convoy effect</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Shortest_job_next" target="_blank" rel="noopener">Wikipedia: Shortest job next</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 14 animations</a></p>
+</main>
+
+<footer>OS Visual Guide · Question bank for Lesson 14</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l14-bank');</script>
+</body>
+</html>

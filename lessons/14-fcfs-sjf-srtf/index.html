@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 14: FCFS and SJF / SRTF | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 14</h4>
+    <a href="#what">1. The three algorithms</a>
+    <a href="#fcfs">2. FCFS</a>
+    <a href="#convoy">3. Convoy effect</a>
+    <a href="#sjf">4. SJF</a>
+    <a href="#srtf">5. SRTF</a>
+    <a href="#differences">6. Comparison</a>
+    <a href="#example">7. Real-world example</a>
+    <a href="#relevance">8. Practical relevance</a>
+    <a href="#interview">9. Interview preparation</a>
+    <a href="#gate">10. GATE / Govt corner</a>
+    <a href="#watch">11. Watch more</a>
+    <a href="#revision">12. Quick revision</a>
+    <a href="#practice">13. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 3 · CPU Scheduling</span><span class="pill">~40 min</span></div>
+      <h1>Lesson 14: FCFS and SJF / SRTF</h1>
+      <p class="oneliner">In one line: <b>FCFS</b> runs processes in arrival order; <b>SJF</b> runs the shortest job next; <b>SRTF</b> is SJF that <b>preempts</b> when a shorter job arrives. SJF/SRTF give the <b>lowest average waiting time</b>; FCFS is simplest but has the <b>convoy effect</b>.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. The three algorithms <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">A scheduling algorithm is the rule the OS uses to pick which process in the ready queue runs next.</p>
+      <div class="explain">
+        <p><b>Quick recall (Lesson 13):</b> <b>AT</b> = Arrival Time, <b>BT</b> = Burst Time (CPU time needed), <b>CT</b> = Completion Time. <b>TAT = CT − AT</b> · <b>WT = TAT − BT</b> · <b>RT = first CPU time − AT</b>. A <b>Gantt chart</b> is a time bar showing who ran when. <b>Preemptive</b> = the OS can take the CPU away from a running process; <b>non-preemptive</b> = it keeps the CPU until it finishes. The <b>ready queue</b> = processes ready to run, waiting for the CPU.</p>
+        <table>
+          <tr><th>Algorithm</th><th>Full name</th><th>Rule</th><th>Preemptive?</th></tr>
+          <tr><td><b>FCFS</b></td><td>First Come First Served</td><td>Earliest arrival runs first</td><td>❌ No</td></tr>
+          <tr><td><b>SJF</b></td><td>Shortest Job First (also SJN, "shortest-next-CPU-burst")</td><td>Smallest burst time among the <b>arrived</b> processes</td><td>❌ No (basic form)</td></tr>
+          <tr><td><b>SRTF</b></td><td>Shortest Remaining Time First</td><td>Smallest <b>remaining</b> time; a shorter arrival preempts</td><td>✅ Yes (= preemptive SJF)</td></tr>
+        </table>
+        <h3>How to solve any scheduling numerical (5 steps)</h3>
+        <ol>
+          <li>Write the table: Process, AT, BT.</li>
+          <li>At each decision point, look <b>only at processes that have arrived</b>.</li>
+          <li>Pick one by the algorithm's rule; draw it on the Gantt chart.</li>
+          <li>If nobody has arrived, the CPU is <b>idle</b> until the next arrival (draw a gap).</li>
+          <li>Read CT from the chart, then TAT = CT − AT, WT = TAT − BT, and average them.</li>
+        </ol>
+        <p><b>Tie rule used in this lesson:</b> equal time → <b>earlier arrival</b> → then <b>lower process number</b>. In SRTF, if a new arrival needs <b>exactly</b> the running process's remaining time → <b>no preemption</b>. ⚠️ Exams usually state their own rule; always follow the question.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="fcfs">
+      <h2>2. FCFS: First Come First Served <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The ready queue is a FIFO queue (First In, First Out). The front process runs to completion. Non-preemptive.</p>
+      <div data-scene="fcfs"></div>
+      <div class="explain">
+        <h3>Solved example (times in ms)</h3>
+<pre>| P1        | P2      | P3 | idle  | P4    |
+0           4         7    8       10      12</pre>
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT = CT − AT</th><th>WT = TAT − BT</th><th>RT</th></tr>
+          <tr><td>P1</td><td>0</td><td>4</td><td>4</td><td>4</td><td>0</td><td>0</td></tr>
+          <tr><td>P2</td><td>1</td><td>3</td><td>7</td><td>6</td><td>3</td><td>3</td></tr>
+          <tr><td>P3</td><td>2</td><td>1</td><td>8</td><td>6</td><td>5</td><td>5</td></tr>
+          <tr><td>P4</td><td>10</td><td>2</td><td>12</td><td>2</td><td>0</td><td>0</td></tr>
+          <tr><td><b>Average</b></td><td></td><td></td><td></td><td><b>18/4 = 4.5</b></td><td><b>8/4 = 2</b></td><td>2</td></tr>
+        </table>
+        <ul>
+          <li>The CPU is idle from 8 to 10: nobody had arrived. <b>Idle time is nobody's waiting time</b>, so P4 waits 0.</li>
+          <li>Non-preemptive → <b>RT = WT</b> for every process.</li>
+        </ul>
+        <h3>FCFS: pros and cons <span class="pill imp">🟡</span></h3>
+        <table>
+          <tr><th>✅ Pros</th><th>❌ Cons</th></tr>
+          <tr><td>Simplest to understand and code (just a queue)</td><td><b>Convoy effect</b>: high average waiting time</td></tr>
+          <tr><td>Fair by arrival; <b>no starvation</b></td><td>Non-preemptive: a long job blocks everyone; bad for interactive systems</td></tr>
+          <tr><td>Very low overhead (fewest context switches)</td><td>Average WT depends heavily on arrival order</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="convoy">
+      <h2>3. Convoy effect <span class="pill must">🔴 Asked by name</span></h2>
+      <p class="sub">In FCFS, short processes get stuck behind one long process, like small cars behind a slow truck on a one-lane road.</p>
+      <div data-scene="convoy"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Order (all arrive at 0)</th><th>Gantt chart</th><th>Waiting times</th><th>Average WT</th></tr>
+          <tr><td>A: P1 (24), P2 (3), P3 (3)</td><td>P1 0–24 · P2 24–27 · P3 27–30</td><td>0, 24, 27</td><td><b>17 ms</b></td></tr>
+          <tr><td>B: P2 (3), P3 (3), P1 (24)</td><td>P2 0–3 · P3 3–6 · P1 6–30</td><td>0, 3, 6</td><td><b>3 ms</b></td></tr>
+        </table>
+        <p><b>Cause:</b> FCFS is non-preemptive, so nobody can overtake the long job. <b>Fix:</b> run short jobs first (SJF/SRTF) or use time slices (Round Robin, Lesson 16).</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="sjf">
+      <h2>4. SJF: Shortest Job First (non-preemptive) <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">When the CPU is free, run the arrived process with the smallest burst time, to completion.</p>
+      <div data-scene="sjf"></div>
+      <div class="explain">
+        <h3>Solved example: P1 (0, 7), P2 (2, 4), P3 (4, 1), P4 (5, 4) as (AT, BT)</h3>
+<pre>| P1                  | P3 | P2         | P4         |
+0                     7    8            12           16</pre>
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT (= RT)</th></tr>
+          <tr><td>P1</td><td>0</td><td>7</td><td>7</td><td>7</td><td>0</td></tr>
+          <tr><td>P2</td><td>2</td><td>4</td><td>12</td><td>10</td><td>6</td></tr>
+          <tr><td>P3</td><td>4</td><td>1</td><td>8</td><td>4</td><td>3</td></tr>
+          <tr><td>P4</td><td>5</td><td>4</td><td>16</td><td>11</td><td>7</td></tr>
+          <tr><td><b>Average</b></td><td></td><td></td><td></td><td><b>32/4 = 8</b></td><td><b>16/4 = 4</b></td></tr>
+        </table>
+        <ul>
+          <li>At t = 0 only P1 has arrived, so it runs (P3 is shorter but arrives at 4). ⚠️ Never pick a process that has not arrived.</li>
+          <li>At t = 8, P2 and P4 tie at 4 → earlier arrival, P2.</li>
+          <li><b>Known result (no proof needed):</b> SJF gives the <b>minimum average waiting time</b>. Non-preemptive SJF is optimal when jobs are available together; <b>SRTF</b> is optimal when they arrive at different times (GATE CS 2016 answer: SRTF).</li>
+          <li><b>Problem 1:</b> burst time must be known in advance; the OS can only predict it. 🎯 Textbook method: <b>exponential averaging</b>, τ<sub>n+1</sub> = α·t<sub>n</sub> + (1 − α)·τ<sub>n</sub>.</li>
+          <li><b>Problem 2: starvation</b> (a ready process waits forever because others are always picked first): long jobs starve if short jobs keep arriving. Fix: <b>aging</b> (Lesson 15).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="srtf">
+      <h2>5. SRTF: Shortest Remaining Time First (preemptive SJF) <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">At every arrival and completion, the process with the smallest remaining time runs. A shorter newcomer preempts the running process.</p>
+      <div data-scene="srtf"></div>
+      <div class="explain">
+        <h3>Same data, step by step (remaining time in brackets)</h3>
+        <table>
+          <tr><th>Time</th><th>Event</th><th>Remaining</th><th>Decision</th></tr>
+          <tr><td>0</td><td>P1 arrives</td><td>P1 (7)</td><td>P1 runs</td></tr>
+          <tr><td>2</td><td>P2 arrives</td><td>P1 (5), P2 (4)</td><td>4 &lt; 5 → <b>P2 preempts P1</b></td></tr>
+          <tr><td>4</td><td>P3 arrives</td><td>P1 (5), P2 (2), P3 (1)</td><td>1 &lt; 2 → <b>P3 preempts P2</b></td></tr>
+          <tr><td>5</td><td>P3 done, P4 arrives</td><td>P1 (5), P2 (2), P4 (4)</td><td>P2 resumes</td></tr>
+          <tr><td>7</td><td>P2 done</td><td>P1 (5), P4 (4)</td><td>P4 runs</td></tr>
+          <tr><td>11</td><td>P4 done</td><td>P1 (5)</td><td>P1 resumes, done at 16</td></tr>
+        </table>
+<pre>| P1    | P2    | P3 | P2    | P4         | P1             |
+0       2       4    5       7            11               16</pre>
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th><th>RT</th></tr>
+          <tr><td>P1</td><td>0</td><td>7</td><td>16</td><td>16</td><td>9</td><td>0</td></tr>
+          <tr><td>P2</td><td>2</td><td>4</td><td>7</td><td>5</td><td>1</td><td>0</td></tr>
+          <tr><td>P3</td><td>4</td><td>1</td><td>5</td><td>1</td><td>0</td><td>0</td></tr>
+          <tr><td>P4</td><td>5</td><td>4</td><td>11</td><td>6</td><td>2</td><td>2</td></tr>
+          <tr><td><b>Average</b></td><td></td><td></td><td></td><td><b>28/4 = 7</b></td><td><b>12/4 = 3</b></td><td><b>0.5</b></td></tr>
+        </table>
+        <p><b>RT vs WT:</b> P1 got the CPU at 0 (RT 0) but waited 9 ms in pieces (WT 9). For preempted processes always use <b>WT = CT − AT − BT</b>.</p>
+        <p><b>Pros:</b> lowest average WT; short jobs respond fast. <b>Cons:</b> needs remaining-time prediction; long jobs can starve; most context switches (each preemption saves one process and loads another, Lesson 9).</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="differences">
+      <h2>6. FCFS vs SJF vs SRTF <span class="pill must">🔴 Common question</span></h2>
+      <div data-scene="compare"></div>
+      <table>
+        <tr><th>Point</th><th>FCFS</th><th>SJF (non-preemptive)</th><th>SRTF (preemptive SJF)</th></tr>
+        <tr><td>Picks</td><td>Earliest arrival</td><td>Smallest burst (among arrived)</td><td>Smallest <b>remaining</b> time</td></tr>
+        <tr><td>Preemptive?</td><td>No</td><td>No</td><td><b>Yes</b></td></tr>
+        <tr><td>Average WT</td><td>Usually highest</td><td>Low (optimal among non-preemptive)</td><td><b>Lowest</b> (optimal)</td></tr>
+        <tr><td>Convoy effect?</td><td><b>Yes</b></td><td>Less (a started long job still blocks)</td><td>No</td></tr>
+        <tr><td>Starvation?</td><td><b>No</b></td><td>Yes (long jobs)</td><td>Yes (long jobs)</td></tr>
+        <tr><td>Needs burst time in advance?</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Context switches</td><td>Fewest</td><td>Few</td><td>Most</td></tr>
+        <tr><td>RT vs WT</td><td>RT = WT</td><td>RT = WT</td><td>RT ≤ WT</td></tr>
+        <tr><td>Our example: avg WT / avg TAT</td><td>4.75 / 8.75</td><td>4 / 8</td><td>3 / 7</td></tr>
+      </table>
+      <p>FCFS on our example: P1 0–7, P2 7–11, P3 11–12, P4 12–16 → WT 0, 5, 7, 7. Priority scheduling (Lesson 15) runs the highest-priority process first; Round Robin (Lesson 16) gives each process a fixed time slice in turn.</p>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="example">
+      <h2>7. Real-world example: one billing counter</h2>
+      <p class="sub">Counter = CPU, line = ready queue, items in the cart = burst time.</p>
+      <div data-scene="real-world"></div>
+      <div class="explain">
+        <p><b>FCFS:</b> strict line, 1 item behind 50 items → convoy. <b>SJF:</b> next customer = fewest items, but a bill in progress is never stopped. <b>SRTF:</b> a 1-item customer arrives and the big cart is paused → the big cart may starve. <b>Printer queue:</b> a shared office printer printing in send order is FCFS; a 200-page report sent first makes every 1-page print wait.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="relevance">
+      <h2>8. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li>Windows and Linux don't use pure FCFS or SJF for normal programs; they use preemptive, time-sliced schedulers (Lessons 16–17). But the ideas appear everywhere: "short jobs first" in task queues, and "one slow request blocks everyone" in single-threaded servers and queues.</li>
+        <li>FCFS = a simple <b>FIFO queue</b>: message queues, print spoolers (Lesson 6), job runners.</li>
+        <li>Coding rounds sometimes ask you to <b>write</b> FCFS or SJF: sort by arrival (FCFS), or at each completion pick the smallest burst among arrived jobs, often with a <b>min-heap</b> (SJF).</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="interview">
+      <h2>9. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"FCFS is a non-preemptive scheduling algorithm that runs processes in the order they arrive in the ready queue. SJF picks the process with the smallest CPU burst time next, and it gives the minimum average waiting time. SRTF is the preemptive version of SJF: if a new process arrives with less remaining time than the running one, the running process is preempted."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"FCFS, first come first served, is the simplest algorithm: the ready queue is a FIFO queue, and each process runs to completion in arrival order. It has no starvation, but it suffers from the convoy effect: short jobs wait behind a long job, so the average waiting time is high. SJF, shortest job first, picks the shortest burst among the arrived processes. It gives the minimum average waiting time, but it needs to know burst times in advance, which is only possible by prediction, and long jobs can starve. SRTF is preemptive SJF: whenever a shorter job arrives, it takes the CPU. It gives the lowest average waiting time, but has more context switches and can starve long jobs. Aging fixes starvation, and Round Robin avoids the convoy effect."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. Briefly explain FCFS. <small>(GeeksforGeeks interview list, Q17)</small></summary>Non-preemptive; the process that arrives first in the ready queue runs first, to completion. Simple, but short processes can wait a long time behind long ones.</details>
+      <details class="qa"><summary>Q2. Explain CPU scheduling algorithms such as FCFS, SJF and Round Robin. <small>(placementpreparation.io, Capgemini page)</small></summary>FCFS: arrival order, non-preemptive. SJF: shortest burst next, minimum average WT, needs burst prediction, can starve long jobs. Round Robin: each process gets a fixed time slice in turn (Lesson 16).</details>
+      <details class="qa"><summary>Q3. What is the convoy effect?</summary>In FCFS, short processes wait behind one long process, so the average waiting time becomes high. Fix: SJF or a preemptive algorithm like Round Robin.</details>
+      <details class="qa"><summary>Q4. Which algorithm gives the minimum average waiting time?</summary>SJF (non-preemptive, jobs available together); in general its preemptive form SRTF. GATE CS 2016's answer: SRTF.</details>
+      <details class="qa"><summary>Q5. Difference between SJF and SRTF?</summary>SJF is non-preemptive: a started job finishes. SRTF is preemptive: a newly arrived job with smaller remaining time takes the CPU.</details>
+      <details class="qa"><summary>Q6. Why is SJF hard to implement?</summary>The OS cannot know the next CPU burst in advance; it can only predict it (exponential averaging).</details>
+      <details class="qa"><summary>Q7. Which of these can cause starvation?</summary>SJF and SRTF (long jobs). FCFS has no starvation.</details>
+      <details class="qa"><summary>Q8. Is FCFS preemptive? SJF?</summary>Both are non-preemptive (Unstop's list also names FCFS and SJF as non-preemptive examples). SRTF is preemptive.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>How do you avoid the convoy effect?</summary>Run short jobs first (SJF/SRTF) or use preemption with time slices (Round Robin).</details>
+      <details class="qa"><summary>How do you fix starvation in SJF?</summary>Aging: slowly increase the priority of processes that have waited long (Lesson 15).</details>
+      <details class="qa"><summary>Why does SRTF have more overhead?</summary>Every preemption is a context switch (save one PCB, load another).</details>
+      <details class="qa"><summary>When is FCFS good enough?</summary>Batch jobs of similar length, or when simplicity and no starvation matter more than waiting time.</details>
+      <details class="qa"><summary>Why is RT = WT in non-preemptive scheduling?</summary>A process starts once and never stops, so all its waiting happens before it first runs.</details>
+      <details class="qa"><summary>How would you code SJF?</summary>At each completion, push all arrived jobs into a min-heap keyed by burst time and pop the smallest; if none has arrived, jump time to the next arrival.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Running a process <b>before it has arrived</b>. Only arrived processes can be picked.</li>
+          <li>Counting <b>idle time</b> as waiting time. Idle CPU = nobody is waiting.</li>
+          <li>In SRTF, comparing the newcomer with the running process's <b>original</b> burst. Compare with its <b>remaining</b> time.</li>
+          <li>Using WT = start time − AT for a preempted process. Use <b>WT = CT − AT − BT</b>.</li>
+          <li>Saying "FCFS causes starvation". It doesn't; its problem is the <b>convoy effect</b>.</li>
+          <li>Saying "SJF is preemptive". Basic SJF is non-preemptive; the preemptive one is <b>SRTF</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="gate">
+      <h2>10. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <p>Previous-year questions opened on Testbook / ExamSide and re-checked with our own simulator:</p>
+      <ul>
+        <li><b>GATE CS 2011:</b> P0 (0, 9), P1 (1, 4), P2 (2, 9), preemptive SJF, scheduling only at arrival/completion → avg WT = <b>5.0 ms</b>.</li>
+        <li><b>GATE CS 2014 (Set 1, Shift 1):</b> A (0, 6), B (3, 2), C (5, 4), D (7, 6), E (10, 3), SRTF → avg <b>TAT</b> = <b>7.2 ms</b>.</li>
+        <li><b>GATE CS 2014 (Shift 3):</b> P1 (0, 12), P2 (2, 4), P3 (3, 6), P4 (8, 5), SRTF → avg WT = <b>5.5 ms</b>.</li>
+        <li><b>GATE CS 2017 (Shift 1):</b> P1 (0, 7), P2 (3, 3), P3 (5, 5), P4 (6, 2), SRTF → avg WT = <b>3 ms</b>.</li>
+        <li><b>GATE CSE 2024 (Set 2):</b> A (0, 10), B (2, 6), C (4, 3), D (6, 7) → SRTF avg WT <b>6</b>, non-preemptive SJF avg WT <b>7.5</b>.</li>
+        <li><b>GATE CS 2016 (Shift 1):</b> jobs submitted together, unequal bursts → minimum average waiting time = <b>SRTF</b>.</li>
+        <li><b>Exponential averaging:</b> τ<sub>n+1</sub> = α·t<sub>n</sub> + (1 − α)·τ<sub>n</sub>; α = 0 ignores recent history, α = 1 uses only the last burst.</li>
+        <li>Watch the wording: "waiting time" vs "turnaround time", and the tie rule given in the question.</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block links-list" id="watch">
+      <h2>11. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://amirshakibafar.github.io/OS-Visualizer" target="_blank" rel="noopener">OS Visualizer: CPU scheduling (interactive)</a></td><td>Add your own processes, pick FCFS, SRTF, SPN (Shortest Process Next = SJF) and more, and watch an animated run with average wait and response time. Good for checking practice answers.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=MZdVAVMgNpA" target="_blank" rel="noopener">Gate Smashers: L-2.3 FCFS CPU Scheduling Algorithm with Example (Hindi)</a></td><td>An FCFS numerical solved with a Gantt chart, exam style. (YouTube confirms title and channel.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=VCIVXPoiLpU" target="_blank" rel="noopener">Gate Smashers: L-2.4 Shortest Job First (SJF) Scheduling Algorithm with Example (Hindi)</a></td><td>An SJF numerical step by step. (YouTube confirms title and channel.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=SRTF+shortest+remaining+time+first+scheduling+example" target="_blank" rel="noopener">YouTube search: SRTF solved example (search link)</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/first-come-first-serve-cpu-scheduling-non-preemptive/" target="_blank" rel="noopener">GeeksforGeeks: FCFS scheduling</a></td><td>Text: FCFS with and without arrival times, pros/cons, convoy effect.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/shortest-remaining-time-first-preemptive-sjf-scheduling-algorithm/" target="_blank" rel="noopener">GeeksforGeeks: SRTF (preemptive SJF)</a></td><td>Text: SRTF examples with Gantt charts.</td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="revision">
+      <h2>12. Quick revision</h2>
+      <ol>
+        <li><b>FCFS</b> = arrival order, FIFO, non-preemptive. Simple, <b>no starvation</b>, but <b>convoy effect</b> (24, 3, 3 → avg WT 17 vs 3 with short jobs first).</li>
+        <li><b>SJF</b> = smallest burst among <b>arrived</b> processes, non-preemptive. <b>Minimum average WT</b>; needs burst prediction; long jobs can <b>starve</b>.</li>
+        <li><b>SRTF</b> = preemptive SJF: a newcomer with <b>smaller remaining time</b> preempts. <b>Lowest average WT</b>, most context switches.</li>
+        <li>Tie rule (ours): earlier arrival → lower number; SRTF equal remaining → no preemption. Follow the exam's rule if given.</li>
+        <li><b>WT = CT − AT − BT</b> always works. RT = WT for non-preemptive; RT ≤ WT for SRTF. Idle time is nobody's waiting time.</li>
+      </ol>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="practice">
+      <h2>13. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something. Tie rule: earlier arrival, then lower number; SRTF equal remaining → no preemption.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, numerical, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is the difference between FCFS, SJF and SRTF? Say which ones are preemptive.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>FCFS</b> runs processes in arrival order (FIFO). <b>SJF</b> runs the arrived process with the smallest burst time. <b>SRTF</b> runs the process with the smallest <b>remaining</b> time and preempts the running process if a shorter one arrives. FCFS and (basic) SJF are <b>non-preemptive</b>; SRTF is <b>preemptive</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> What is the convoy effect? Why does it happen in FCFS, and how can it be avoided?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Short processes stuck behind one long process, which makes the average waiting time high. It happens because FCFS is <b>non-preemptive</b> and strictly arrival-ordered, so nobody can overtake a long job. Avoid it with <b>SJF/SRTF</b> (short jobs first) or a time-sliced preemptive algorithm like <b>Round Robin</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical: FCFS)</b> P1 (0, 3), P2 (2, 6), P3 (4, 4), P4 (6, 5) as (AT, BT) in ms. Gantt chart, average WT and average TAT with FCFS?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Gantt: P1 0–3, P2 3–9, P3 9–13, P4 13–18. CT 3, 9, 13, 18 → TAT 3, 7, 9, 12 → <b>avg TAT 31/4 = 7.75 ms</b>. WT 0, 1, 5, 7 → <b>avg WT 13/4 = 3.25 ms</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Numerical: SJF vs SRTF)</b> P1 (0, 8), P2 (1, 4), P3 (2, 2), P4 (3, 1). Average WT with (a) non-preemptive SJF, (b) SRTF? For SRTF, also give each response time.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) SJF: P1 0–8, P4 8–9, P3 9–11, P2 11–15. WT 0, 10, 7, 5 → <b>22/4 = 5.5 ms</b>. (b) SRTF: P1 0–1, P2 1–2 (4 &lt; 7), P3 2–4 (2 &lt; 3), at 3 P4 needs 1 and P3 has 1 left → tie → no preemption, P4 4–5, P2 5–8, P1 8–15. WT 7, 3, 0, 1 → <b>11/4 = 2.75 ms</b>. RT: P1 0, P2 0, P3 0, P4 1.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Thinking)</b> SJF gives the minimum average waiting time. So why don't real operating systems simply use SJF? Give two reasons.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">1) The OS <b>cannot know burst times in advance</b>; it can only predict them. 2) <b>Starvation</b>: long jobs may wait forever if short jobs keep coming. (Also: non-preemptive SJF is bad for interactive response; a long job that started still blocks everyone.)</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which scheduling algorithm suffers from the convoy effect?
+        <div class="opts"><button data-k="a">(a) Round Robin</button><button data-k="b">(b) SRTF</button><button data-k="c">(c) FCFS</button><button data-k="d">(d) None of these</button></div>
+        <div class="feedback explain">Answer: <b>(c) FCFS</b>. Non-preemptive and arrival-ordered, so short jobs wait behind a long one.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> Three processes arrive at time 0 with burst times 6, 2 and 4 ms (P1, P2, P3). Average waiting time with non-preemptive SJF?
+        <div class="opts"><button data-k="a">(a) 4.67 ms</button><button data-k="b">(b) 2.67 ms</button><button data-k="c">(c) 2 ms</button><button data-k="d">(d) 6.67 ms</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Order P2 0–2, P3 2–6, P1 6–12. WT 0, 2, 6 → 8/3 ≈ 2.67 ms. (4.67 would be FCFS.)</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Which of the following can cause starvation?
+        <div class="opts"><button data-k="a">(a) FCFS only</button><button data-k="b">(b) SJF and SRTF</button><button data-k="c">(c) FCFS and SJF</button><button data-k="d">(d) None of them</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Long jobs can starve in SJF and SRTF; FCFS has no starvation.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../13-cpu-scheduling-basics/">← Lesson 13: CPU Scheduling Basics</a> · Next: <a href="../15-priority-scheduling-starvation-aging/"><b>Lesson 15: Priority Scheduling, Starvation, Aging →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

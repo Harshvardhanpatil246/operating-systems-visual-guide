@@ -20,13 +20,13 @@ const MODULES = [
     [9, 'Context Switching, Schedulers, Dispatcher', 'imp', 'lessons/09-context-switching-schedulers-dispatcher/'],
     [10, 'Threads, Process vs Thread, Multithreading', 'must', 'lessons/10-threads-process-vs-thread/'],
     [11, 'fork(), Zombie and Orphan Processes', 'imp', 'lessons/11-fork-zombie-orphan/'],
-    [12, 'Inter-Process Communication (IPC)', 'imp'],
+    [12, 'Inter-Process Communication (IPC)', 'imp', 'lessons/12-inter-process-communication/'],
   ]},
   { title: 'Module 3: CPU Scheduling', lessons: [
-    [13, 'Scheduling Basics: AT, BT, WT, TAT, Preemptive vs Non-preemptive', 'must'],
-    [14, 'FCFS and SJF / SRTF', 'must'],
-    [15, 'Priority Scheduling, Starvation, Aging', 'must'],
-    [16, 'Round Robin', 'must'],
+    [13, 'Scheduling Basics: AT, BT, WT, TAT, Preemptive vs Non-preemptive', 'must', 'lessons/13-cpu-scheduling-basics/'],
+    [14, 'FCFS and SJF / SRTF', 'must', 'lessons/14-fcfs-sjf-srtf/'],
+    [15, 'Priority Scheduling, Starvation, Aging', 'must', 'lessons/15-priority-scheduling-starvation-aging/'],
+    [16, 'Round Robin', 'must', 'lessons/16-round-robin/'],
     [17, 'Multilevel Queue & Feedback Queue', 'aware'],
   ]},
   { title: 'Module 4: Synchronization', lessons: [

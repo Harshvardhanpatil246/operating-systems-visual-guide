@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 16 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 16 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 16 (animations)</a>
+  <h1>Lesson 16 Question Bank: Round Robin (RR) Scheduling</h1>
+  <p class="sub">Every interview, numerical and MCQ question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> write the ready queue at every step and draw the Gantt chart on paper first. Rules used here (unless a question says otherwise): a process that arrives at the same instant a quantum ends joins the queue <b>before</b> the preempted process; context-switch time = 0; a context switch = every change to a different process, not counting the first dispatch.</li>
+      <li><b>MCQ / True-False:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on Round Robin</th></tr>
+      <tr><td>placementpreparation.io: Capgemini interview questions</td><td>Operating Systems sample question: "Explain CPU scheduling algorithms such as FCFS, SJF, and Round Robin."</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q12 "What are the different scheduling algorithms?", Q14 "What is a Time-Sharing System?", Q18 "What is the RR scheduling algorithm?", Q42 preemptive vs non-preemptive (RR listed as preemptive).</td></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Intermediate: "Explain preemptive and non-preemptive scheduling" (RR named as preemptive), "What is context switching in an OS?", "What are the goals of CPU scheduling?" (RR guarantees each process its share).</td></tr>
+      <tr><td>Testbook: Round Robin MCQ quiz</td><td>15 MCQs. RR-specific patterns: fixed time quantum → RR; number of preemptions of one process (17 ms, q 4 → 4); waiting time of one process (all at 0); average TAT and WT with different arrivals (q 2 → 5.66, 1.66); maximum wait = (n − 1) × q (20 processes, q 4 → 76 ms); RR best for time-sharing; circular queue; quantum vs average TAT ("varies irregularly"); priority proportional to waiting time → RR; GATE 2020 SJF vs RR.</td></tr>
+      <tr><td>Testbook / examside: GATE CS papers</td><td>GATE 2020 (|avg TAT SJF − RR| = 5.25), GATE 2022 (context switches between named pairs, q 4), GATE 2012 (completion order FCFS vs RR, q 2), GATE 2010 (RR better than FCFS in response time), GATE 1996 and 1993 (completion time with q 1), GATE 1998 (choosing q given switch time; not used here, see notes).</td></tr>
+      <tr><td>Silberschatz slides (via IIT Kharagpur course page), OSTEP chapter 7, GeeksforGeeks RR pages, Linux sched(7), Wikipedia</td><td>Used to check facts: example 24/3/3 with q 4, "q large ⇒ FIFO", 80% rule, 10–100 ms, context switch &lt; 10 µs, (n − 1)q bound, time-slice trade-off (10 ms + 1 ms switch ≈ 10% wasted), SCHED_RR, the tie order in solved examples.</td></tr>
+    </table>
+    <h3>📊 Question analysis: what is asked most</h3>
+    <ol>
+      <li><b>Average WT / TAT with a given quantum</b> (all at 0, or different arrival times): the most common numerical (Testbook Q9, Q13; GATE 2020; GeeksforGeeks examples).</li>
+      <li><b>Effect of quantum size</b>: very large → FCFS, very small → context-switch overhead; quantum vs turnaround (Testbook Q12; Silberschatz).</li>
+      <li><b>Context switches / preemptions</b>: count them from the Gantt chart (GATE 2022; Testbook Q2).</li>
+      <li><b>Completion time or completion order</b> of a process (GATE 1993, 1996, 2012).</li>
+      <li><b>Definitions</b>: what is RR, preemptive or not, time-sharing, ready queue structure, starvation (GeeksforGeeks, Unstop, Capgemini, Testbook).</li>
+      <li><b>Comparisons</b>: RR vs FCFS (response time, GATE 2010), RR vs SJF (average waiting time).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) The only company page that names Round Robin is Capgemini's (third-party prep site, not official). No other company-specific RR question was verified, so no other company name appears here. (2) Sources do not state the tie rule as a written rule; GeeksforGeeks' and Testbook's solved examples follow "new arrival first", and that is the rule used here. (3) GATE 2012's accepted answer (C) (RR order P1, P3, P2) matches a strict FIFO simulation with the new-arrival-first rule; GATE Overflow and Testbook agree. (4) GATE 1998 (q in terms of n, s, t) was left out: the opened pages did not show an answer key, and a quick check gave a formula that matches none of the options. (5) The GATE 1993 answer (11) is our own working; no official key was seen. (6) Every numerical here was checked with a small Round Robin simulator (it prints the ready queue at each step) and by hand. 22 questions are tagged ✅.</p>
+  </div>
+
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+
+  <div id="bank"></div>
+
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://www.placementpreparation.io/capgemini/interview-questions/" target="_blank" rel="noopener">placementpreparation.io: Capgemini interview questions</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a></li>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-round-robin--5eea6a1539140f30f369f35f" target="_blank" rel="noopener">Testbook: Round Robin MCQ quiz</a></li>
+      <li><a href="https://testbook.com/question-answer/consider-the-following-set-of-processes-assumed-t--5ebe81c0f60d5d10bb1016df" target="_blank" rel="noopener">Testbook: GATE CS 2020 RR vs SJF question</a></li>
+      <li><a href="https://testbook.com/question-answer/consider-four-processes-p-q-r-and-s-scheduled-o--62171babffc71b6dee173b33" target="_blank" rel="noopener">Testbook: GATE CS 2022 context-switch question</a></li>
+      <li><a href="https://testbook.com/question-answer/consider-the-3-processes-p1-p2-and-p3-shown-in-t--60924a31533c9c1c36bb160b" target="_blank" rel="noopener">Testbook: GATE CS 2012 completion-order question</a></li>
+      <li><a href="https://testbook.com/question-answer/which-of-the-following-statements-are-truei-sh--60b62f4416d3ab3ef4dc9ec7" target="_blank" rel="noopener">Testbook: GATE CS 2010 statements question</a></li>
+      <li><a href="https://testbook.com/question-answer/four-jobs-to-be-executed-on-a-single-processor-sys--5dc2c469f60d5d0adf760d60" target="_blank" rel="noopener">Testbook: "Four jobs … A, B, C, D" (same as GATE 1996; answer 9)</a></li>
+      <li><a href="https://questions.examside.com/past-years/gate/gate-cse/operating-systems/process-concepts-and-cpu-scheduling" target="_blank" rel="noopener">examside: GATE CSE process and CPU scheduling questions (1993, 1996, 1998, 2010, 2012, 2020, 2022)</a></li>
+      <li><a href="https://cse.iitkgp.ac.in/~ksrao/caos2018files/cpu-scheduling.pdf" target="_blank" rel="noopener">Silberschatz, Galvin, Gagne: Operating System Concepts, Chapter 5 slides (PDF, IIT Kharagpur course page)</a></li>
+      <li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf" target="_blank" rel="noopener">OSTEP: Scheduling Introduction (PDF)</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/round-robin-scheduling-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Round Robin Scheduling in OS</a> · <a href="https://www.geeksforgeeks.org/operating-systems/round-robin-scheduling-with-different-arrival-times/" target="_blank" rel="noopener">RR with different arrival times</a> · <a href="https://www.geeksforgeeks.org/operating-systems/program-for-round-robin-scheduling-for-the-same-arrival-time/" target="_blank" rel="noopener">RR with the same arrival time</a></li>
+      <li><a href="https://man7.org/linux/man-pages/man7/sched.7.html" target="_blank" rel="noopener">Linux manual page: sched(7)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Round-robin_scheduling" target="_blank" rel="noopener">Wikipedia: Round-robin scheduling</a></li>
+      <li><a href="https://amirshakibafar.github.io/OS-Visualizer" target="_blank" rel="noopener">OS Visualizer (interactive RR with time quantum)</a></li>
+          <li><a href="https://gateoverflow.in/1749" target="_blank" rel="noopener">GATE Overflow: GATE 2012 Q31 (Round Robin completion order)</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 16 animations</a></p>
+</main>
+
+<footer>OS Visual Guide · Question bank for Lesson 16</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l16-bank');</script>
+</body>
+</html>

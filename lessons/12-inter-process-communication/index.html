@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 12: Inter-Process Communication (IPC) | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 12</h4>
+    <a href="#what">1. What &amp; why IPC</a>
+    <a href="#shared">2. Shared memory</a>
+    <a href="#message">3. Message passing</a>
+    <a href="#mechanisms">4. IPC mechanisms</a>
+    <a href="#pipe">5. Pipes</a>
+    <a href="#signals">6. Signals</a>
+    <a href="#modes">7. Direct/indirect, blocking</a>
+    <a href="#producer">8. Producer–consumer (teaser)</a>
+    <a href="#example">9. Real world: Chrome</a>
+    <a href="#relevance">10. Practical relevance</a>
+    <a href="#differences">11. Important differences</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 2 · Processes &amp; Threads</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 12: Inter-Process Communication (IPC)</h1>
+      <p class="oneliner">In one line: <b>IPC</b> is the set of ways the OS gives processes to <b>exchange data and coordinate</b>, because each process has its <b>own separate memory</b>. Two models: <b>shared memory</b> and <b>message passing</b>.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. What is IPC, and why do we need it? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Every process has its own memory, so processes need OS-provided channels to talk.</p>
+      <div data-scene="why-ipc"></div>
+      <div class="explain">
+        <p><b>Quick recall (Lessons 4, 7, 10, 11):</b> every <b>process</b> gets its <b>own memory</b> (address space), and one process cannot touch another's (Lesson 7). <b>Threads</b> of one process share memory, but separate processes do not (Lesson 10). After <b>fork()</b>, parent and child have separate copies (Lesson 11). A <b>system call</b> is a program's request to the kernel (Lesson 4).</p>
+        <p><b>IPC (Inter-Process Communication)</b> = mechanisms provided by the OS that let processes <b>send data to each other and synchronize</b> (coordinate) their work.</p>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Cooperating process</b></td><td>Shares data with other processes (can affect or be affected by them). Needs IPC</td></tr>
+          <tr><td><b>Independent process</b></td><td>Shares nothing with other processes. Needs no IPC</td></tr>
+        </table>
+        <table>
+          <tr><th>Real example</th><th>Who talks to whom</th></tr>
+          <tr><td><b>Shell pipeline</b> <code>ls | grep txt</code></td><td><code>ls</code> sends its output to <code>grep</code>: two separate processes</td></tr>
+          <tr><td><b>Chrome</b></td><td>The main <b>browser process</b> and the <b>renderer processes</b> (web pages) exchange messages (Chromium design document)</td></tr>
+          <tr><td><b>Client and server</b></td><td>An app asks a database or web server (another process, same or another machine) for data</td></tr>
+          <tr><td><b>Ctrl+C</b></td><td>The OS sends a small notification (a <b>signal</b>) to the running program</td></tr>
+        </table>
+        <p><b>Why allow cooperation?</b> Information sharing, speed (split a job), modularity (build a system from parts), convenience.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="shared">
+      <h2>2. Model 1: Shared memory <span class="pill must">🔴 Most asked</span></h2>
+      <p class="sub">One memory region that both processes read and write directly. Fastest, but they must take turns.</p>
+      <div data-scene="shared-memory"></div>
+      <div class="explain">
+        <ol>
+          <li>One process asks the OS (a system call) to <b>create a shared region</b>.</li>
+          <li>The other process <b>attaches</b> the same region.</li>
+          <li>Both <b>read and write it directly</b>. No kernel in each access → <b>fastest IPC</b>.</li>
+          <li>⚠️ If both write at once, data gets mixed up → they must <b>synchronize</b> (semaphores, mutex locks: Module 4).</li>
+        </ol>
+<pre>  Process A ──write──►  [ SHARED REGION ]  ◄──read── Process B
+          kernel is used only to SET UP the region</pre>
+        <p style="color:var(--muted);font-size:.9rem">Linux manual page shm_overview(7): "Typically, processes must synchronize their access to a shared memory object, using, for example, POSIX semaphores." (POSIX = a common standard for Unix-like systems.)</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="message">
+      <h2>3. Model 2: Message passing <span class="pill must">🔴 Most asked</span></h2>
+      <p class="sub">No shared memory. Processes use send() and receive(), and the kernel carries every message.</p>
+      <div data-scene="message-passing"></div>
+      <div class="explain">
+<pre>  Process A ──send(msg)──►  [ kernel buffer ]  ──receive()──► Process B
+        every message = a system call + a copy</pre>
+        <h3>Shared memory vs message passing <span class="pill must">🔴</span></h3>
+        <table>
+          <tr><th>Point</th><th>Shared memory</th><th>Message passing</th></tr>
+          <tr><td>How data moves</td><td>Both read/write <b>one common area</b></td><td>Messages <b>sent and received</b> through the kernel</td></tr>
+          <tr><td>Kernel involvement</td><td>Only to <b>set up</b></td><td>In <b>every</b> send and receive</td></tr>
+          <tr><td>Speed</td><td><b>Faster</b></td><td><b>Slower</b> (system call + copy per message)</td></tr>
+          <tr><td>Synchronization</td><td><b>Programmer must do it</b></td><td>Mostly handled by the kernel</td></tr>
+          <tr><td>Best for</td><td>Large data, same computer</td><td>Small messages, also <b>across computers</b></td></tr>
+          <tr><td>Ease</td><td>Harder (risk of conflicts)</td><td>Easier, safer</td></tr>
+          <tr><td>Examples</td><td>POSIX shared memory, <code>shmget</code></td><td>Pipes, message queues, sockets</td></tr>
+        </table>
+        <p><b>One-liner:</b> shared memory = <b>fast but you must synchronize</b>; message passing = <b>slower but simpler, and works over a network</b>.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="mechanisms">
+      <h2>4. Common IPC mechanisms (one line each) <span class="pill must">🔴 "Name the IPC mechanisms"</span></h2>
+      <p class="sub">Know each one in one line, with one example.</p>
+      <div class="explain">
+        <table>
+          <tr><th>Mechanism</th><th>What it is</th><th>Real example</th></tr>
+          <tr><td><b>Pipe</b> (anonymous)</td><td><b>One-way</b> channel in the kernel; between <b>related</b> processes (parent–child)</td><td><code>ls | grep txt</code></td></tr>
+          <tr><td><b>Named pipe (FIFO)</b></td><td>A pipe with a <b>name in the file system</b>, so <b>unrelated</b> processes can use it. FIFO = First In, First Out</td><td><code>mkfifo mypipe</code></td></tr>
+          <tr><td><b>Message queue</b></td><td>A list of messages kept by the kernel; sender and receiver need not run at the same moment</td><td>Programs dropping messages for a logging service</td></tr>
+          <tr><td><b>Shared memory</b></td><td>One memory area that several processes attach. <b>Fastest</b>; needs synchronization</td><td>Sharing a large image or video buffer</td></tr>
+          <tr><td><b>Socket</b></td><td>Endpoint for <b>client–server</b> communication, over a network <b>or on the same machine</b> (IP address + port, from CN)</td><td>Browser ↔ web server; app ↔ database on <code>localhost</code></td></tr>
+          <tr><td><b>Signal</b></td><td>A <b>small notification</b> (a number, no real data) from the kernel to a process</td><td><b>Ctrl+C → SIGINT</b>; <code>kill</code> → SIGTERM</td></tr>
+        </table>
+        <p>🟢 Some lists (e.g. GeeksforGeeks) also count the <b>semaphore</b>. It carries no data; it is a <b>synchronization tool</b> (Module 4, Lessons 18–20).</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="pipe">
+      <h2>5. Pipes in detail <span class="pill imp">🟡 Real-world example</span></h2>
+      <p class="sub">The shell's | symbol connects two processes with a one-way pipe.</p>
+      <div data-scene="pipe-shell"></div>
+      <div class="explain">
+        <ul>
+          <li>Linux manual page pipe(2): "pipe() creates a pipe, a unidirectional data channel that can be used for interprocess communication."</li>
+          <li><code>pipe(fd)</code> gives two ends: <code>fd[0]</code> = <b>read end</b>, <code>fd[1]</code> = <b>write end</b>. Usual pattern: <code>pipe()</code> then <code>fork()</code>; one process writes, the other reads, and each closes the end it does not use.</li>
+          <li><b>Waiting is automatic:</b> reading an <b>empty</b> pipe blocks until data arrives; writing to a <b>full</b> pipe blocks until the reader takes data (pipe(7)).</li>
+          <li><b>Two-way talk needs two pipes.</b></li>
+          <li><b>stdout</b> = a program's normal output; <b>stdin</b> = its normal input. The shell connects <code>ls</code>'s stdout to the write end and <code>grep</code>'s stdin to the read end. Both run at the same time.</li>
+        </ul>
+        <table>
+          <tr><th>Anonymous pipe</th><th>Named pipe (FIFO)</th></tr>
+          <tr><td>No name; exists only while in use</td><td>Has a <b>name in the file system</b></td></tr>
+          <tr><td>Only <b>related</b> processes (via fork)</td><td><b>Unrelated</b> processes can use it</td></tr>
+          <tr><td><code>pipe()</code> or <code>|</code> in the shell</td><td><code>mkfifo</code></td></tr>
+          <tr><td>One-way</td><td>One-way</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="signals">
+      <h2>6. Signals <span class="pill imp">🟡 Connects to Lesson 11</span></h2>
+      <p class="sub">A signal is a small notification from the kernel. Ctrl+C is the everyday example.</p>
+      <div data-scene="signals"></div>
+      <div class="explain">
+        <table>
+          <tr><th>You do this</th><th>Signal</th><th>Default effect</th></tr>
+          <tr><td>Press <b>Ctrl+C</b></td><td><b>SIGINT</b> ("Interrupt from keyboard")</td><td>Process ends</td></tr>
+          <tr><td><code>kill 1234</code> (no signal named)</td><td><b>SIGTERM</b></td><td>Process ends; it <b>can catch it</b> and clean up first</td></tr>
+          <tr><td><code>kill -9 1234</code></td><td><b>SIGKILL</b> (number 9)</td><td>Ends at once; <b>cannot be caught or ignored</b></td></tr>
+          <tr><td>A child process ends</td><td><b>SIGCHLD</b> (Lesson 11)</td><td>Ignored by default; the parent can use it to call wait()</td></tr>
+        </table>
+        <p>A <b>signal handler</b> is a program's own function that runs when a signal arrives (e.g. save work on Ctrl+C).</p>
+        <p style="color:var(--muted);font-size:.9rem">Sources: Linux manual pages termios(3) (Ctrl-C: "Send a SIGINT signal"), signal(7) ("The signals SIGKILL and SIGSTOP cannot be caught, blocked, or ignored"), kill(1) ("If no signal is specified, the TERM signal is sent").</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="modes">
+      <h2>7. Direct vs indirect, blocking vs non-blocking <span class="pill imp">🟡 Follow-up</span></h2>
+      <p class="sub">Two ways to describe how message passing is set up.</p>
+      <div data-scene="comm-modes"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Direct</th><th>Indirect</th></tr>
+          <tr><td>Sender <b>names the receiver</b>: <code>send(P2, msg)</code>, <code>receive(P1, msg)</code></td><td>Through a <b>mailbox</b> (also called a <b>port</b>): <code>send(A, msg)</code>, <code>receive(A, msg)</code></td></tr>
+          <tr><td>A link connects <b>exactly one pair</b></td><td>Many processes can share one mailbox</td></tr>
+        </table>
+        <table>
+          <tr><th></th><th>Blocking = synchronous</th><th>Non-blocking = asynchronous</th></tr>
+          <tr><td><b>send</b></td><td>Sender <b>waits</b> until the message is received</td><td>Sender sends and <b>continues</b></td></tr>
+          <tr><td><b>receive</b></td><td>Receiver <b>waits</b> until a message arrives</td><td>Receiver gets a message <b>or null</b> and continues</td></tr>
+        </table>
+        <p>Example: reading an empty pipe = blocking receive. Analogy: phone call = synchronous; WhatsApp text = asynchronous. 🎯 Both blocking = <b>rendezvous</b>. (Standard textbook material: Silberschatz, <i>Operating System Concepts</i>, Ch. 3.)</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="producer">
+      <h2>8. Teaser: the producer–consumer problem <span class="pill imp">🟡 Full topic in Module 4</span></h2>
+      <div class="explain">
+        <ul>
+          <li>A <b>producer</b> makes items (e.g. <code>ls</code> producing lines); a <b>consumer</b> uses them (e.g. <code>grep</code>).</li>
+          <li>Between them is a <b>buffer</b> (temporary storage) of limited size.</li>
+          <li><b>Buffer full</b> → the producer must wait. <b>Buffer empty</b> → the consumer must wait.</li>
+          <li>With a <b>pipe</b>, the <b>kernel</b> does this waiting for you. With <b>shared memory</b>, the <b>programmer</b> must do it: that is <b>synchronization</b> (semaphores, mutex), taught in <b>Module 4 (Lessons 18–20)</b>. Just remember the problem for now.</li>
+        </ul>
+<pre> Producer ──put──► [ item | item | item |  _  |  _ ] ──take──► Consumer
+ FULL → producer waits                    EMPTY → consumer waits</pre>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="example">
+      <h2>9. Real world: Chrome and sockets <span class="pill imp">🟡 Real-world example</span></h2>
+      <p class="sub">Separate processes for safety, IPC to work together.</p>
+      <div data-scene="browser"></div>
+      <div class="explain">
+        <ul>
+          <li>Chromium's design document: Chrome "uses multiple processes to protect the overall application from bugs and glitches", and "The browser and the renderers communicate using Mojo or Chromium's legacy IPC system".</li>
+          <li><b>Sockets</b> (from CN) connect a browser to a web server, and also work <b>on the same machine</b>: e.g. your Node/Spring app and MySQL on <code>localhost:3306</code>. Linux <b>Unix domain sockets</b> are "used to communicate between processes on the same machine efficiently" (unix(7)).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="relevance">
+      <h2>10. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li><b>Shell / DevOps:</b> pipes like <code>cat log.txt | grep ERROR | wc -l</code> are used every day.</li>
+        <li><b>Backend services</b> talk to each other and to databases through <b>sockets</b>.</li>
+        <li><b>Graceful shutdown:</b> <code>docker stop</code> sends <b>SIGTERM</b> to a container's main process, then <b>SIGKILL</b> after a grace period (Docker docs). A good server catches SIGTERM and finishes its work.</li>
+        <li><b>Python</b> <code>multiprocessing</code> offers <code>Queue</code> and <code>Pipe</code> to pass data between processes (note: Python's <code>Pipe()</code> is two-way by default; an OS pipe is one-way).</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="differences">
+      <h2>11. Important differences</h2>
+      <h3>11.1 Shared memory vs message passing <span class="pill must">🔴</span></h3>
+      <p>See the table in section 3. <b>Shared memory</b> = faster, needs synchronization, same machine. <b>Message passing</b> = slower, kernel handles it, works over a network.</p>
+      <h3>11.2 Pipe vs named pipe <span class="pill imp">🟡</span></h3>
+      <p>See section 5: <b>no name + related processes</b> vs <b>name in file system + unrelated processes</b>. Both one-way.</p>
+      <h3>11.3 Threads vs processes: communication <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Threads (same process)</th><th>Processes</th></tr>
+        <tr><td>Share memory → talk directly</td><td>Own memory → need <b>IPC</b></td></tr>
+        <tr><td>Fast, but need synchronization</td><td>Slower, but isolated and safer</td></tr>
+      </table>
+      <h3>11.4 Signal vs message <span class="pill aware">🟢</span></h3>
+      <table>
+        <tr><th>Signal</th><th>Message (pipe / queue / socket)</th></tr>
+        <tr><td>Only a notification ("event X happened")</td><td>Carries real <b>data</b></td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Inter-process communication, or IPC, is the set of mechanisms an operating system provides so that processes, which each have their own separate memory, can exchange data and synchronize with each other. There are two basic models: shared memory and message passing."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"Every process has its own address space, so one process can't read another's memory. IPC solves this. There are two models. In shared memory, the OS sets up a region that both processes can read and write directly; it's the fastest method, but the processes must synchronize, for example with semaphores. In message passing, processes send and receive messages through the kernel; it's slower because each message is a system call, but it's simpler and works across machines. Common mechanisms are pipes, named pipes, message queues, shared memory, sockets and signals. For example, ls pipe grep uses a pipe, a browser talks to a server using sockets, and Ctrl+C sends the SIGINT signal."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is IPC?</summary>Mechanisms provided by the OS that let processes exchange data and synchronize, because each process has its own separate memory.</details>
+      <details class="qa"><summary>Q2. What are the different IPC mechanisms?</summary>Pipes, named pipes (FIFOs), message queues, shared memory, sockets and signals (some lists also include semaphores, which are for synchronization).</details>
+      <details class="qa"><summary>Q3. Shared memory vs message passing?</summary>Shared memory: common region, kernel only sets it up, fastest, programmer must synchronize. Message passing: send/receive through the kernel, a system call per message, slower but simpler and works across computers.</details>
+      <details class="qa"><summary>Q4. Which IPC mechanism is the fastest? Why?</summary>Shared memory: after setup, the processes read and write the memory directly, with no system call or copy for each access.</details>
+      <details class="qa"><summary>Q5. What is a pipe?</summary>A one-way channel between processes (usually parent and child). One end writes, the other reads. The shell's | uses it.</details>
+      <details class="qa"><summary>Q6. Pipe vs named pipe?</summary>A pipe has no name and works only between related processes. A named pipe (FIFO) has a name in the file system, so unrelated processes can use it.</details>
+      <details class="qa"><summary>Q7. What is a signal? Give an example.</summary>A small notification from the kernel to a process about an event. Ctrl+C sends SIGINT; kill -9 sends SIGKILL, which cannot be caught.</details>
+      <details class="qa"><summary>Q8. Why do processes need IPC when threads don't?</summary>Threads of one process share the same memory. Processes have separate memory, so they need OS-provided IPC.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Is a pipe one-way or two-way?</summary>One-way. For two-way communication, use two pipes (or a socket).</details>
+      <details class="qa"><summary>Why does shared memory need synchronization?</summary>Both processes can write at the same time and corrupt the data. Semaphores/mutexes make them take turns.</details>
+      <details class="qa"><summary>Can shared memory be used between two computers?</summary>Not directly. Use message passing, e.g. sockets.</details>
+      <details class="qa"><summary>Can sockets be used on the same machine?</summary>Yes, e.g. localhost, or Unix domain sockets.</details>
+      <details class="qa"><summary>What happens when a process reads from an empty pipe?</summary>It blocks (waits) until data is written.</details>
+      <details class="qa"><summary>What is the producer–consumer problem?</summary>A producer puts items in a limited buffer and a consumer takes them; the producer waits when it is full, the consumer when it is empty. Solved with synchronization (Module 4).</details>
+      <details class="qa"><summary>Can SIGKILL be caught?</summary>No. SIGKILL and SIGSTOP cannot be caught, blocked or ignored.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"Message passing is faster than shared memory." <b>Shared memory is faster</b>; message passing has kernel overhead.</li>
+          <li>"Shared memory needs no synchronization." It <b>does</b>; that is its main drawback.</li>
+          <li>"A pipe is two-way." A pipe is <b>one-way</b>.</li>
+          <li>"Anonymous pipes work between any two processes." Only <b>related</b> ones; use a <b>named pipe</b> for unrelated ones.</li>
+          <li>"Sockets are only for the network." They also work <b>on the same machine</b>.</li>
+          <li>"Ctrl+C kills the process directly." It sends <b>SIGINT</b>, which the program can catch.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>IPC is listed in the official GATE CS syllabus</b> (Operating System section, next to processes, threads, concurrency and synchronization). No GATE previous-year question purely on IPC mechanisms was found in this research; most GATE questions are on synchronization (Module 4).</li>
+        <li><b>Direct:</b> a link between exactly <b>one pair</b> of processes. <b>Indirect:</b> through <b>mailboxes/ports</b>; a link can be shared by more than two processes.</li>
+        <li><b>Blocking send + blocking receive = rendezvous.</b></li>
+        <li><b>Buffering</b> (textbook): <b>zero capacity</b> (sender waits for the receiver), <b>bounded capacity</b> (sender waits only when the queue is full), <b>unbounded capacity</b> (sender never waits).</li>
+        <li><b>POSIX message queues</b> deliver messages <b>highest priority first</b> (mq_overview(7)).</li>
+        <li><b>Linux pipe capacity:</b> since Linux 2.6.35 the default is <b>16 pages</b> (pipe(7)).</li>
+        <li><b>Signals that cannot be caught or ignored:</b> <b>SIGKILL</b> and <b>SIGSTOP</b>.</li>
+      </ul>
+    </section>
+
+    <!-- 14 -->
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=dJuYKfR8vec" target="_blank" rel="noopener">Neso Academy: Interprocess Communication</a></td><td>English lecture: independent vs cooperating processes, why processes cooperate, shared memory and message passing. (YouTube confirms title and channel.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=pipes+inter+process+communication+operating+system" target="_blank" rel="noopener">YouTube search: pipes in operating system</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/inter-process-communication-ipc/" target="_blank" rel="noopener">GeeksforGeeks: Inter Process Communication (IPC)</a></td><td>Text: the two models with diagrams, and examples (ATM, chat).</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/methods-in-interprocess-communication/" target="_blank" rel="noopener">GeeksforGeeks: Methods in Inter process Communication</a></td><td>Text: pipes, message queues, shared memory, sockets, semaphores, signals.</td></tr>
+        <tr><td><a href="https://en.wikipedia.org/wiki/Inter-process_communication" target="_blank" rel="noopener">Wikipedia: Inter-process communication</a></td><td>A table of all IPC approaches with one-line descriptions.</td></tr>
+        <tr><td><a href="https://man7.org/linux/man-pages/man7/pipe.7.html" target="_blank" rel="noopener">Linux manual page: pipe(7)</a></td><td>Official facts on pipes and FIFOs. Optional; deeper than interviews need.</td></tr>
+      </table>
+    </section>
+
+    <!-- 15 -->
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>IPC</b> = OS-provided ways for processes (each with its <b>own memory</b>) to <b>exchange data and synchronize</b>.</li>
+        <li><b>Two models:</b> <b>shared memory</b> (fastest, kernel only sets up, <b>needs synchronization</b>) and <b>message passing</b> (send/receive through the kernel, slower, simpler, works over a network).</li>
+        <li><b>Mechanisms:</b> pipe (one-way, related, <code>|</code>), named pipe/FIFO (has a name, unrelated), message queue, shared memory, socket (client–server, network or same machine), signal (<b>Ctrl+C → SIGINT</b>).</li>
+        <li><b>Direct</b> (name the process) vs <b>indirect</b> (mailbox/port); <b>blocking = synchronous</b> vs <b>non-blocking = asynchronous</b>.</li>
+        <li><b>Producer–consumer</b> is the classic IPC problem; its solution (semaphores, mutex) comes in <b>Module 4</b>.</li>
+      </ol>
+    </section>
+
+    <!-- 16 -->
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is IPC? Use the words <i>process</i>, <i>own memory</i> and <i>exchange</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Every <b>process</b> has its <b>own memory</b>, and the OS does not let one process read another's memory. <b>IPC</b> (Inter-Process Communication) is the set of OS-provided mechanisms that let processes <b>exchange</b> data and coordinate, e.g. pipes, shared memory, message queues, sockets and signals.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Two threads of the same program can share a variable directly, but two processes cannot. Why? What does the OS give processes instead?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Threads live inside one process and <b>share its memory</b>. Separate processes each have their <b>own address space</b>, protected by the OS. So the OS provides <b>IPC</b>: shared memory regions or message passing (pipes, queues, sockets).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Difference)</b> Compare shared memory and message passing on four points: how data moves, kernel involvement, speed, synchronization. Which would you use to send small messages between two computers?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Shared memory:</b> one common region; kernel only sets it up; fastest; programmer must synchronize. <b>Message passing:</b> send/receive through the kernel; a system call + copy per message; slower; kernel handles order and waiting. Between two computers: <b>message passing</b> (sockets), because shared memory works only on one machine.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> You type <code>ls | grep txt</code>. Which IPC mechanism is used? How does the data go from ls to grep, and what happens if grep reads faster than ls writes?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A <b>pipe</b>. The shell creates a pipe and forks two children: ls writes to the <b>write end</b>, grep reads from the <b>read end</b>; both run at the same time. If grep is faster, the pipe becomes <b>empty</b> and grep's read <b>blocks (waits)</b> until ls writes more. (If ls is faster and the pipe fills, ls waits.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> You press Ctrl+C on a running program. What does the OS send? Can the program refuse to stop? How is this different from <code>kill -9</code>?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The kernel sends the <b>SIGINT</b> signal. Its default action ends the program, but the program <b>can catch it</b> with a signal handler (e.g. save work, or even keep running). <code>kill -9</code> sends <b>SIGKILL</b>, which <b>cannot be caught or ignored</b>: the process ends at once.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which IPC mechanism is generally the fastest for processes on the same computer?
+        <div class="opts"><button data-k="a">(a) Pipes</button><button data-k="b">(b) Message queues</button><button data-k="c">(c) Shared memory</button><button data-k="d">(d) Sockets</button></div>
+        <div class="feedback explain">Answer: <b>(c) Shared memory</b>. After setup there is no system call or copying for each access.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> An ordinary (anonymous) pipe is:
+        <div class="opts"><button data-k="a">(a) Two-way, used between any two processes</button><button data-k="b">(b) One-way, used between related processes (such as parent and child)</button><button data-k="c">(c) Two-way, used only across a network</button><button data-k="d">(d) One-way, used only between computers</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Unrelated processes need a named pipe (FIFO); two-way needs two pipes.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Pressing Ctrl+C in a Linux terminal sends which signal to the running program?
+        <div class="opts"><button data-k="a">(a) SIGKILL</button><button data-k="b">(b) SIGCHLD</button><button data-k="c">(c) SIGINT</button><button data-k="d">(d) SIGSTOP</button></div>
+        <div class="feedback explain">Answer: <b>(c) SIGINT</b> ("interrupt from keyboard"). SIGKILL is what kill -9 sends.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../11-fork-zombie-orphan/">← Lesson 11: fork(), Zombie and Orphan Processes</a> · <a href="../../index.html">All lessons</a> · <a href="../13-cpu-scheduling-basics/">Next: Lesson 13: CPU Scheduling Basics →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

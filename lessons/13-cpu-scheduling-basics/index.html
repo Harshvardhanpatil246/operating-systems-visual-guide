@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 13: CPU Scheduling Basics | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 13</h4>
+    <a href="#why">1. Why CPU scheduling?</a>
+    <a href="#burst">2. CPU–I/O burst cycle</a>
+    <a href="#preemptive">3. Preemptive vs non-preemptive</a>
+    <a href="#criteria">4. Scheduling criteria</a>
+    <a href="#terms">5. AT, BT, CT, TAT, WT, RT</a>
+    <a href="#gantt">6. Gantt chart: worked example</a>
+    <a href="#idle">7. Idle CPU</a>
+    <a href="#algorithms">8. Algorithms preview</a>
+    <a href="#example">9. Real-world example</a>
+    <a href="#relevance">10. Practical relevance</a>
+    <a href="#differences">11. Important differences</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 3 · CPU Scheduling</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 13: CPU Scheduling Basics</h1>
+      <p class="oneliner">In one line: <b>CPU scheduling</b> = the OS deciding <b>which ready process gets the CPU next</b>, so the CPU never sits idle. We judge it with a few times for every process: <b>AT, BT, CT, TAT, WT, RT</b>, drawn on a <b>Gantt chart</b>.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow. <b>This lesson is the base for Lessons 14–16</b>: they all use these words and formulas.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. What is CPU scheduling, and why do we need it? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">When the CPU becomes free, the OS picks the next ready process, so the CPU never sits idle.</p>
+      <div data-scene="why-scheduling"></div>
+      <div class="explain">
+        <p><b>Quick recall (Lessons 8 and 9):</b> the <b>ready queue</b> is the line of processes that are ready to run and only need the CPU. The <b>short-term scheduler</b> (CPU scheduler) <b>picks</b> the next process; the <b>dispatcher</b> <b>hands the CPU</b> to it (context switch → user mode → jump to the right place).</p>
+        <ul>
+          <li><b>CPU scheduling</b> = deciding <b>which process in the ready queue gets the CPU next, and when</b>. The rule used is a <b>scheduling algorithm</b> (FCFS, SJF, Priority, Round Robin…).</li>
+          <li><b>Why?</b> One CPU core runs one process at a time, and processes often stop to <b>wait for I/O</b>. Without scheduling, the CPU would sit <b>idle</b> during that wait.</li>
+          <li><b>Goal in one line:</b> keep the CPU busy <b>and</b> keep processes from waiting too long.</li>
+        </ul>
+<pre>   READY QUEUE                  short-term scheduler        dispatcher
+ [P4] [P3] [P2] [P1]  ───────▶  "P2 runs next"   ───────▶  gives CPU to P2  ───▶  🧠 CPU</pre>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="burst">
+      <h2>2. The CPU–I/O burst cycle <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Almost every process alternates between using the CPU and waiting for I/O.</p>
+      <div data-scene="burst-cycle"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+          <tr><td><b>CPU burst</b></td><td>A stretch of time using the CPU without stopping</td><td>Chrome running JavaScript for 3 ms</td></tr>
+          <tr><td><b>I/O burst</b></td><td>A stretch of time waiting for I/O (disk, network, keyboard)</td><td>Chrome waiting for a page to download</td></tr>
+          <tr><td><b>CPU-bound</b></td><td>Long CPU bursts (Lesson 9)</td><td>Video export</td></tr>
+          <tr><td><b>I/O-bound</b></td><td>Short CPU bursts, lots of I/O</td><td>Text editor</td></tr>
+        </table>
+<pre> P1: [ CPU ]──[ I/O ]──[ CPU ]──[ I/O ]──[ CPU ] end
+                 └─ while P1 waits for I/O, the CPU runs P2</pre>
+        <p>In numericals, <b>Burst Time</b> = the CPU time the process needs. Unless the question says otherwise, assume <b>no I/O</b> in between.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="preemptive">
+      <h2>3. Preemptive vs non-preemptive scheduling <span class="pill must">🔴 Most asked</span></h2>
+      <p class="sub"><b>Preempt</b> = take away by force, before the owner is done.</p>
+      <div data-scene="preempt-vs-non"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Non-preemptive</b> (also called <i>cooperative</i>): once a process gets the CPU, it <b>keeps it</b> until it <b>finishes</b> or <b>goes to wait for I/O</b>. Examples: <b>FCFS, SJF</b>, non-preemptive Priority.</li>
+          <li><b>Preemptive</b>: the OS <b>can take the CPU away</b> before the process finishes (time slice over, or a higher-priority process arrives). The process goes back to the ready queue (Running → Ready). Examples: <b>Round Robin, SRTF</b>, preemptive Priority.</li>
+        </ul>
+        <p><b>The 4 moments when the scheduler can run</b> (textbook: Silberschatz, <i>Operating System Concepts</i>):</p>
+        <table>
+          <tr><th>#</th><th>Moment</th><th>Example</th><th>Must the OS pick a new process?</th></tr>
+          <tr><td>1</td><td>Running → Waiting</td><td>Process asks for I/O</td><td><b>Yes</b> (CPU is free)</td></tr>
+          <tr><td>2</td><td>Running → Ready</td><td>Timer interrupt: time slice over</td><td>Optional</td></tr>
+          <tr><td>3</td><td>Waiting → Ready</td><td>Its I/O finished</td><td>Optional</td></tr>
+          <tr><td>4</td><td>Process terminates</td><td>It finished</td><td><b>Yes</b> (CPU is free)</td></tr>
+        </table>
+        <p>Scheduling <b>only at 1 and 4</b> → <b>non-preemptive</b>. Also at 2 and 3 → <b>preemptive</b>.</p>
+        <table>
+          <tr><th></th><th>Preemptive</th><th>Non-preemptive</th></tr>
+          <tr><td>✅ Pros</td><td>Better response time; one long process cannot hog the CPU; good for interactive systems</td><td>Simple; fewer context switches (less overhead)</td></tr>
+          <tr><td>❌ Cons</td><td>More context switches; more complex; low-priority processes may starve (Lesson 15); a process can be stopped while using shared data (Module 4)</td><td>A long process blocks everyone behind it; poor response for short jobs</td></tr>
+        </table>
+        <p><b>Real-life picture:</b> non-preemptive = a single ATM (nobody can push the current user out). Preemptive = a hospital emergency room (the doctor pauses a check-up for an emergency, then comes back).</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="criteria">
+      <h2>4. Scheduling criteria: what makes a scheduler good? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Two "work done" measures to maximize, three "time" measures to minimize.</p>
+      <div data-scene="criteria-goals"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Criterion</th><th>Meaning</th><th>Want it</th></tr>
+          <tr><td><b>CPU utilization</b></td><td>% of time the CPU is busy</td><td><b>Maximize</b> ⬆</td></tr>
+          <tr><td><b>Throughput</b></td><td>Processes completed per unit time</td><td><b>Maximize</b> ⬆</td></tr>
+          <tr><td><b>Turnaround time</b></td><td>Arrival → completion</td><td><b>Minimize</b> ⬇</td></tr>
+          <tr><td><b>Waiting time</b></td><td>Time spent in the ready queue</td><td><b>Minimize</b> ⬇</td></tr>
+          <tr><td><b>Response time</b></td><td>Arrival → first time on the CPU</td><td><b>Minimize</b> ⬇</td></tr>
+        </table>
+        <p>Textbook note: CPU utilization can reach 100%; on a real system it ranges from about <b>40% (light load) to 90% (heavy load)</b>. Fairness (no process waits forever) is also listed as a goal. In numericals we compare <b>averages</b>.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="terms">
+      <h2>5. The time terms and formulas <span class="pill must">🔴 Used in every numerical</span></h2>
+      <p class="sub">Learn these six words and three formulas. Lessons 14, 15 and 16 use exactly these.</p>
+      <div data-scene="time-terms"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Term</th><th>Short</th><th>Meaning</th></tr>
+          <tr><td><b>Arrival Time</b></td><td>AT</td><td>When the process enters the ready queue</td></tr>
+          <tr><td><b>Burst Time</b></td><td>BT</td><td>CPU time the process needs</td></tr>
+          <tr><td><b>Completion Time</b></td><td>CT</td><td>When it finishes</td></tr>
+          <tr><td><b>Turnaround Time</b></td><td>TAT</td><td>Arrival → completion</td></tr>
+          <tr><td><b>Waiting Time</b></td><td>WT</td><td>Time spent waiting in the ready queue</td></tr>
+          <tr><td><b>Response Time</b></td><td>RT</td><td>Arrival → first time on the CPU</td></tr>
+        </table>
+<pre>  TAT = CT − AT
+  WT  = TAT − BT
+  RT  = (time it first gets the CPU) − AT
+  Average WT = sum of WT ÷ number of processes   (same for TAT, RT)</pre>
+        <p><b>Why WT = TAT − BT?</b> The process stays TAT units in the system; BT of them it is running, the rest it is waiting (no I/O assumed).</p>
+        <p><b>RT vs WT:</b> non-preemptive → a process runs in one go, so <b>RT = WT</b>. Preemptive → it can wait again later, so <b>WT can be larger than RT</b>.</p>
+        <p style="color:var(--muted);font-size:.9rem">⚠️ Sources word these slightly differently. The textbook (Silberschatz) defines response time for interactive programs as the time from a request until the <i>first response</i> starts; Wikipedia calls the time until a job first starts "wait time". Placement tests and GATE-style numericals use <b>RT = first CPU time − AT</b> and <b>WT = TAT − BT</b> (as on GeeksforGeeks' CPU scheduling page). This course uses that convention.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="gantt">
+      <h2>6. Gantt chart: a fully worked example <span class="pill must">🔴 Solve it yourself too</span></h2>
+      <p class="sub">A Gantt chart is a horizontal time bar showing which process runs on the CPU in each interval.</p>
+      <div data-scene="gantt-example"></div>
+      <div class="explain">
+        <p>Three processes get the CPU <b>in the given order P1 → P2 → P3</b>, each running to completion (non-preemptive). (Choosing this order by arrival is FCFS; its rules come in Lesson 14. Here we only practise the formulas.)</p>
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th></tr>
+          <tr><td>P1</td><td>0</td><td>4</td></tr>
+          <tr><td>P2</td><td>1</td><td>3</td></tr>
+          <tr><td>P3</td><td>2</td><td>1</td></tr>
+        </table>
+<pre> | P1 | P2 | P3 |
+ 0    4    7    8</pre>
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT = CT − AT</th><th>WT = TAT − BT</th><th>RT</th></tr>
+          <tr><td>P1</td><td>0</td><td>4</td><td>4</td><td>4</td><td>0</td><td>0</td></tr>
+          <tr><td>P2</td><td>1</td><td>3</td><td>7</td><td>6</td><td>3</td><td>3</td></tr>
+          <tr><td>P3</td><td>2</td><td>1</td><td>8</td><td>6</td><td>5</td><td>5</td></tr>
+          <tr><td colspan="4"><b>Sum</b></td><td><b>16</b></td><td><b>8</b></td><td><b>8</b></td></tr>
+        </table>
+        <ul>
+          <li><b>Average TAT</b> = 16 ÷ 3 = <b>5.33</b>; <b>Average WT</b> = 8 ÷ 3 = <b>2.67</b>; Average RT = 2.67.</li>
+          <li><b>Throughput</b> = 3 processes ÷ 8 units = <b>0.375 per unit</b>. CPU utilization = 8 ÷ 8 = 100%.</li>
+          <li><b>Check trick:</b> WT + BT = TAT for every process (P2: 3 + 3 = 6 ✔).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="idle">
+      <h2>7. Idle CPU in a Gantt chart <span class="pill imp">🟡 Common trap</span></h2>
+      <p class="sub">If no process has arrived yet, the CPU is idle. Never start a process before its arrival time.</p>
+      <div data-scene="idle-cpu"></div>
+      <div class="explain">
+<pre> P1 (AT 0, BT 2), P2 (AT 4, BT 3)
+ | P1 | idle | P2 |
+ 0    2      4    7</pre>
+        <p>P2: CT 7, TAT 7 − 4 = 3, WT 0. CPU utilization = 5 ÷ 7 ≈ <b>71.43%</b>.</p>
+        <p>⚠️ <b>Rule:</b> start time = <b>max(previous completion time, arrival time)</b>.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="algorithms">
+      <h2>8. The algorithms coming next (preview) <span class="pill imp">🟡 Names only</span></h2>
+      <table>
+        <tr><th>Algorithm</th><th>One line</th><th>Type</th><th>Lesson</th></tr>
+        <tr><td><b>FCFS</b> (First Come First Serve)</td><td>Whoever arrives first runs first</td><td>Non-preemptive</td><td>14</td></tr>
+        <tr><td><b>SJF</b> (Shortest Job First)</td><td>Smallest burst time runs first</td><td>Non-preemptive</td><td>14</td></tr>
+        <tr><td><b>SRTF</b> (Shortest Remaining Time First)</td><td>Preemptive SJF: a shorter new job can take the CPU</td><td>Preemptive</td><td>14</td></tr>
+        <tr><td><b>Priority</b></td><td>Highest priority runs first</td><td>Both versions</td><td>15</td></tr>
+        <tr><td><b>Round Robin</b></td><td>Fixed time slice for each process, in turns</td><td>Preemptive</td><td>16</td></tr>
+        <tr><td><b>Multilevel queue / feedback queue</b></td><td>Several ready queues with different rules</td><td>Usually preemptive between queues</td><td>17</td></tr>
+      </table>
+      <p><b>Starvation</b> (a process waits a very long time, maybe forever, because others keep going first) is explained in Lesson 15.</p>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="example">
+      <h2>9. Real-world example: a doctor's clinic</h2>
+      <table>
+        <tr><th>Clinic</th><th>OS term</th></tr>
+        <tr><td>One doctor</td><td>CPU</td></tr>
+        <tr><td>Waiting room</td><td>Ready queue</td></tr>
+        <tr><td>Receptionist who decides who goes in next</td><td>Scheduler</td></tr>
+        <tr><td>Time the patient walks in</td><td>Arrival Time</td></tr>
+        <tr><td>Time the doctor needs for that patient</td><td>Burst Time</td></tr>
+        <tr><td>Time the patient walks out</td><td>Completion Time</td></tr>
+        <tr><td>Walk out − walk in</td><td>Turnaround Time</td></tr>
+        <tr><td>Time sitting in the waiting room</td><td>Waiting Time</td></tr>
+        <tr><td>Time until the doctor first sees the patient</td><td>Response Time</td></tr>
+        <tr><td>Patients treated per hour / % of day the doctor is busy</td><td>Throughput / CPU utilization</td></tr>
+        <tr><td>Doctor pauses a check-up for an emergency</td><td>Preemptive</td></tr>
+      </table>
+      <p>On your laptop: while VS Code waits for your next key press, the OS runs Spotify; when you press a key, VS Code gets the CPU quickly, so typing feels instant (good response time).</p>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="relevance">
+      <h2>10. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li>Desktop and phone OSes are <b>preemptive</b>, so one heavy app cannot freeze everything.</li>
+        <li>For a backend service you track <b>throughput</b> (requests per second) and <b>response time</b> (latency): the same ideas.</li>
+        <li><code>top</code> on Linux shows how busy the CPU is (Lesson 35).</li>
+        <li>Thread pools and job queues use a queue plus a rule for "who runs next", just like a scheduler.</li>
+        <li>Online tests and GATE ask you to compute <b>average waiting / turnaround time</b> from a table.</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="differences">
+      <h2>11. Important differences</h2>
+      <h3>11.1 Preemptive vs Non-preemptive <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Point</th><th>Preemptive</th><th>Non-preemptive</th></tr>
+        <tr><td>OS can take the CPU away?</td><td><b>Yes</b></td><td><b>No</b></td></tr>
+        <tr><td>Process leaves the CPU when</td><td>Time slice ends / higher-priority arrives / finishes / waits for I/O</td><td>Finishes or waits for I/O</td></tr>
+        <tr><td>Running → Ready?</td><td>Yes</td><td>Never</td></tr>
+        <tr><td>Context switches</td><td>More</td><td>Fewer</td></tr>
+        <tr><td>Response time</td><td>Better</td><td>Worse for short jobs</td></tr>
+        <tr><td>Complexity</td><td>Higher</td><td>Simple</td></tr>
+        <tr><td>Examples</td><td>Round Robin, SRTF, preemptive Priority</td><td>FCFS, SJF, non-preemptive Priority</td></tr>
+      </table>
+      <h3>11.2 Turnaround vs Waiting vs Response time <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th></th><th>Turnaround</th><th>Waiting</th><th>Response</th></tr>
+        <tr><td>Measures</td><td>Arrival → finish</td><td>Time in the ready queue</td><td>Arrival → first CPU</td></tr>
+        <tr><td>Formula</td><td>CT − AT</td><td>TAT − BT</td><td>first CPU − AT</td></tr>
+        <tr><td>Includes running time?</td><td>Yes</td><td>No</td><td>No</td></tr>
+      </table>
+      <h3>11.3 AT vs BT vs CT <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>AT</th><th>BT</th><th>CT</th></tr>
+        <tr><td>A moment (when it arrives); given</td><td>A duration (CPU time needed); given</td><td>A moment (when it finishes); <b>you compute it</b></td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say them like this</h3>
+      <p class="say">"CPU scheduling is the process by which the operating system decides which process in the ready queue gets the CPU next. It keeps the CPU busy, so that while one process waits for I/O, another one runs. The short-term scheduler makes the choice using a scheduling algorithm, and the dispatcher gives the CPU to that process."</p>
+      <p class="say">"In preemptive scheduling, the OS can take the CPU away from a running process before it finishes, for example when its time slice ends or a higher-priority process arrives. In non-preemptive scheduling, once a process gets the CPU it keeps it until it finishes or goes to wait for I/O. Round Robin and SRTF are preemptive; FCFS and SJF are non-preemptive."</p>
+      <h3>🗣️ 30-second answer: "What are the goals of CPU scheduling?"</h3>
+      <p class="say">"A good CPU scheduler tries to maximize CPU utilization, which is how busy the CPU is, and throughput, the number of processes completed per unit time. At the same time it tries to minimize turnaround time, the total time from arrival to completion; waiting time, the time spent in the ready queue; and response time, the time until a process first gets the CPU. It should also be fair. To compare algorithms we compute the average waiting and turnaround time: turnaround is completion time minus arrival time, and waiting time is turnaround time minus burst time."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is CPU scheduling? Why is it needed?</summary>Deciding which ready process gets the CPU next. It keeps the CPU busy (when one process waits for I/O, another runs) and keeps waiting times low.</details>
+      <details class="qa"><summary>Q2. Explain preemptive and non-preemptive scheduling.</summary>Preemptive: the OS can take the CPU away before the process finishes (time slice over, higher-priority arrival). Non-preemptive: the process keeps the CPU until it finishes or waits for I/O.</details>
+      <details class="qa"><summary>Q3. Give examples of each.</summary>Preemptive: Round Robin, SRTF, preemptive Priority. Non-preemptive: FCFS, SJF, non-preemptive Priority.</details>
+      <details class="qa"><summary>Q4. What are the goals (criteria) of CPU scheduling?</summary>Maximize CPU utilization and throughput; minimize turnaround, waiting and response time; be fair.</details>
+      <details class="qa"><summary>Q5. Define turnaround, waiting and response time.</summary>TAT = CT − AT. WT = TAT − BT. RT = first CPU time − AT.</details>
+      <details class="qa"><summary>Q6. What is throughput?</summary>Processes completed per unit time. Example: 3 processes in 8 ms → 0.375 per ms.</details>
+      <details class="qa"><summary>Q7. What is a Gantt chart?</summary>A time bar showing which process runs on the CPU in each interval; used to find CT, then TAT, WT and RT.</details>
+      <details class="qa"><summary>Q8. What is the role of the dispatcher in CPU scheduling?</summary>It gives the CPU to the process chosen by the short-term scheduler: context switch, switch to user mode, jump to the right place. Its delay = dispatch latency (Lesson 9).</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>When are scheduling decisions made?</summary>Running → Waiting, Running → Ready, Waiting → Ready, and on termination. Only the 1st and 4th → non-preemptive.</details>
+      <details class="qa"><summary>Which is better, preemptive or non-preemptive?</summary>It depends. Preemptive gives better response for interactive systems; non-preemptive is simpler with less overhead. Modern desktop and phone OSes are preemptive.</details>
+      <details class="qa"><summary>Can waiting time be more than response time?</summary>Yes, in preemptive scheduling. In non-preemptive scheduling RT = WT.</details>
+      <details class="qa"><summary>Can turnaround time be less than burst time?</summary>No. TAT = WT + BT and WT ≥ 0.</details>
+      <details class="qa"><summary>Why does preemption add overhead?</summary>Each preemption is a context switch, which is pure overhead.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"TAT = CT − BT". ✅ <b>TAT = CT − AT</b>, then <b>WT = TAT − BT</b>.</li>
+          <li>Starting a process before it has arrived. ✅ start = max(previous CT, AT); otherwise the CPU is <b>idle</b>.</li>
+          <li>Mixing up RT and WT. They are equal only in non-preemptive scheduling.</li>
+          <li>"Maximize waiting time" or "minimize throughput". ✅ Max: utilization, throughput. Min: TAT, WT, RT.</li>
+          <li>"SJF is preemptive". ❌ Plain SJF is non-preemptive; its preemptive version is <b>SRTF</b>.</li>
+          <li>Forgetting to divide by the number of processes for the average.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>ISRO Scientist CS 2014</b> (seen on Testbook): "Which of the following is not an optimization criterion in the design of a CPU scheduling algorithm?" Options: minimum CPU utilization, maximum throughput, minimum turnaround time, minimum waiting time. <b>Answer: minimum CPU utilization.</b></li>
+        <li><b>GATE CS 2002</b> (question seen on GeeksforGeeks): "Which of the following scheduling algorithms is non-preemptive?" Options: Round Robin, First-In First-Out, Multilevel Queue Scheduling, Multilevel Queue Scheduling with Feedback. <b>Answer: First-In First-Out</b> (FCFS).</li>
+        <li><b>State-diagram trick</b> (pattern from a GATE 2009 question): a <b>Running → Ready</b> transition means the OS uses <b>preemptive</b> scheduling.</li>
+        <li><b>Schedule length</b> = start of the first process to completion of the last (includes idle time). Throughput = processes ÷ schedule length. CPU utilization = busy time ÷ total time × 100.</li>
+        <li>Silberschatz calls non-preemptive scheduling <b>cooperative</b>.</li>
+      </ul>
+    </section>
+
+    <!-- 14 -->
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=EWkQl0n0w5M" target="_blank" rel="noopener">Neso Academy: Introduction to CPU Scheduling</a></td><td>English board-style lecture introducing CPU scheduling. (YouTube confirms title and channel.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=zFnrUVqtiOY" target="_blank" rel="noopener">Gate Smashers: L-2.1 Process Scheduling Algorithms (Preemption Vs Non-Preemption) (Hindi)</a></td><td>Preemptive vs non-preemptive. (YouTube confirms title and channel.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=n7Owxwfr6Ko" target="_blank" rel="noopener">Gate Smashers: L-2.2 Arrival, Burst, Completion, Turnaround, Waiting and Response time (Hindi)</a></td><td>Exactly this lesson's time terms. (YouTube confirms title and channel.)</td></tr>
+        <tr><td><a href="https://process-scheduling-solver.boonsuen.com/" target="_blank" rel="noopener">Process Scheduling Solver (interactive)</a></td><td>Enter AT and BT, pick an algorithm; it draws the Gantt chart and table. Use it to check answers after Lesson 14.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/cpu-scheduling-in-operating-systems/" target="_blank" rel="noopener">GeeksforGeeks: CPU Scheduling in Operating Systems</a></td><td>All terms, formulas and criteria in text.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/preemptive-and-non-preemptive-scheduling/" target="_blank" rel="noopener">GeeksforGeeks: Preemptive and Non-Preemptive Scheduling</a></td><td>Comparison table, pros and cons.</td></tr>
+        <tr><td><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_CPU_Scheduling.html" target="_blank" rel="noopener">UIC course notes: CPU Scheduling (based on Silberschatz)</a></td><td>Burst cycle, the 4 decision moments, dispatcher, criteria. Optional, textbook level.</td></tr>
+      </table>
+    </section>
+
+    <!-- 15 -->
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>CPU scheduling</b> = choosing which ready process runs next; keeps the CPU busy. Scheduler <b>chooses</b>, dispatcher <b>hands over</b>.</li>
+        <li><b>Non-preemptive</b>: keeps the CPU until it finishes or waits for I/O (FCFS, SJF). <b>Preemptive</b>: the OS can take it away (Round Robin, SRTF, preemptive Priority).</li>
+        <li><b>Maximize</b> CPU utilization and throughput. <b>Minimize</b> turnaround, waiting and response time.</li>
+        <li><b>TAT = CT − AT</b>, <b>WT = TAT − BT</b>, <b>RT = first CPU − AT</b>. Average = sum ÷ number of processes.</li>
+        <li><b>Gantt chart</b>: CT = end of the last box. Nobody arrived → CPU <b>idle</b>; start = max(previous CT, AT).</li>
+      </ol>
+    </section>
+
+    <!-- 16 -->
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, numerical, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is CPU scheduling? Use the words <i>ready queue</i>, <i>scheduler</i> and <i>dispatcher</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">CPU scheduling is the OS deciding which process in the <b>ready queue</b> gets the CPU next. The short-term <b>scheduler</b> picks the process using a scheduling algorithm, and the <b>dispatcher</b> gives the CPU to it (context switch, user mode, jump to the right place).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does an OS need CPU scheduling at all? What would happen to the CPU when a process waits for I/O if there were no scheduling?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">One CPU core runs one process at a time, and processes often wait for I/O. Without scheduling, the CPU would sit <b>idle</b> while the process waits. With scheduling, the OS gives the CPU to another ready process, so the CPU stays busy and processes wait less.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Difference)</b> Explain preemptive and non-preemptive scheduling. Give two examples of each and one advantage of each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Preemptive:</b> the OS can take the CPU away before the process finishes (time slice over, higher-priority arrival). Examples: Round Robin, SRTF (also preemptive Priority). Advantage: better response time; no process can hog the CPU. <b>Non-preemptive:</b> the process keeps the CPU until it finishes or waits for I/O. Examples: FCFS, SJF (also non-preemptive Priority). Advantage: simple, fewer context switches.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Criteria)</b> List the 5 scheduling criteria. For each, say whether a good scheduler tries to maximize or minimize it.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Maximize:</b> CPU utilization, throughput. <b>Minimize:</b> turnaround time, waiting time, response time.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Numerical)</b> P1 (AT 0, BT 6), P2 (AT 2, BT 3), P3 (AT 3, BT 2) get the CPU in the order P1 → P2 → P3, non-preemptive. Draw the Gantt chart; find CT, TAT, WT, RT and the average TAT and WT.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Gantt: <b>| P1 0–6 | P2 6–9 | P3 9–11 |</b>. CT = 6, 9, 11. TAT = 6 − 0 = 6, 9 − 2 = 7, 11 − 3 = 8 → <b>average 21 ÷ 3 = 7</b>. WT = 6 − 6 = 0, 7 − 3 = 4, 8 − 2 = 6 → <b>average 10 ÷ 3 ≈ 3.33</b>. RT = WT = 0, 4, 6 (non-preemptive).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Turnaround time of a process is:
+        <div class="opts"><button data-k="a">(a) Completion time − Burst time</button><button data-k="b">(b) Completion time − Arrival time</button><button data-k="c">(c) Waiting time − Burst time</button><button data-k="d">(d) Arrival time + Burst time</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. TAT = CT − AT. Then WT = TAT − BT.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which of the following is <b>not</b> a goal of a CPU scheduling algorithm?
+        <div class="opts"><button data-k="a">(a) Maximum throughput</button><button data-k="b">(b) Minimum waiting time</button><button data-k="c">(c) Minimum CPU utilization</button><button data-k="d">(d) Minimum response time</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. We want <b>maximum</b> CPU utilization. (Same idea as ISRO Scientist CS 2014.)</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Which scheduling algorithm is <b>non-preemptive</b>?
+        <div class="opts"><button data-k="a">(a) Round Robin</button><button data-k="b">(b) First Come First Serve (FCFS)</button><button data-k="c">(c) Shortest Remaining Time First (SRTF)</button><button data-k="d">(d) Preemptive Priority</button></div>
+        <div class="feedback explain">Answer: <b>(b) FCFS</b>. The others can take the CPU away from a running process.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../12-inter-process-communication/">← Lesson 12: Inter-Process Communication (IPC)</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../14-fcfs-sjf-srtf/"><b>Lesson 14: FCFS and SJF / SRTF →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

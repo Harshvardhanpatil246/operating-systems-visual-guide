@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 16: Round Robin (RR) Scheduling | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 16</h4>
+    <a href="#what">1. What is Round Robin?</a>
+    <a href="#why">2. Why do we need it?</a>
+    <a href="#how">3. How it works + queue rule</a>
+    <a href="#cswitch">4. Counting context switches</a>
+    <a href="#example1">5. Solved example 1</a>
+    <a href="#example2">6. Solved example 2</a>
+    <a href="#quantum">7. Quantum size</a>
+    <a href="#relevance">8. Real world &amp; relevance</a>
+    <a href="#differences">9. Comparison of algorithms</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 3 · CPU Scheduling</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 16: Round Robin (RR) Scheduling</h1>
+      <p class="oneliner">In one line: <b>Round Robin</b> gives every ready process the CPU for at most one fixed <b>time quantum</b>; if it is not finished, it goes to the <b>back of the ready queue</b>. It is <b>FCFS + preemption with a time limit</b>.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. What is Round Robin? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Every process gets the CPU in turn, for at most one time quantum. Then it goes to the back of the line.</p>
+      <div data-scene="rr-idea"></div>
+      <div class="explain">
+        <p><b>Quick recall (Lesson 13):</b> <b>AT</b> = Arrival Time, <b>BT</b> = Burst Time (CPU time needed), <b>CT</b> = Completion Time. <b>TAT = CT − AT</b> · <b>WT = TAT − BT</b> · <b>RT = (first time on the CPU) − AT</b>. A <b>Gantt chart</b> is a time bar showing which process ran when. <b>Preemptive</b> = the OS can take the CPU away from a running process.</p>
+        <p><b>Recall (Lessons 14–15):</b> FCFS runs in arrival order (convoy effect). SJF/SRTF run the shortest job first (lowest average WT). Priority runs the most important first. SJF, SRTF and Priority can cause <b>starvation</b> (waiting forever); <b>aging</b> fixes it.</p>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Time quantum</b> (time slice)</td><td>The fixed maximum CPU time a process gets in one turn, e.g. 4 ms. Written <b>q</b> or <b>TQ</b> in exams.</td></tr>
+          <tr><td><b>Ready queue</b></td><td>The line of processes ready to run (Lesson 8). In RR it is <b>FIFO</b> (First In, First Out): join at the <b>back</b>, CPU takes from the <b>front</b>.</td></tr>
+          <tr><td><b>Circular queue</b></td><td>Front → CPU → back → front again: it goes "round". Testbook MCQ: the best data structure for the RR ready queue is a <b>circular queue</b>.</td></tr>
+          <tr><td><b>Preempted</b></td><td>Stopped by the OS before finishing, so another process can run.</td></tr>
+        </table>
+<pre>          ┌──────────────── back of the queue ◄──────────────┐
+          │                                                  │  not finished after q
+  new ──► [ P3 | P2 | P1 ] ──► front ──► CPU (at most q) ────┘
+          ready queue (FIFO)                  └──► finished? → leaves</pre>
+        <p>GeeksforGeeks: RR is "the preemptive version of the First come First Serve CPU Scheduling algorithm". OSTEP: RR "is sometimes called time-slicing".</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="why">
+      <h2>2. Why do we need it? <span class="pill imp">🟡 Important</span></h2>
+      <ul>
+        <li><b>FCFS problem:</b> a long job keeps the CPU until it ends. Your keypress in an editor may wait seconds behind it. Bad for interactive use.</li>
+        <li><b>SJF / Priority problem:</b> long or low-priority jobs can <b>starve</b>.</li>
+        <li><b>RR fixes both:</b> nobody keeps the CPU longer than one quantum. Silberschatz's slides: with n processes and quantum q, "No process waits more than (n-1)q time units". So: <b>no starvation</b> and <b>good response time</b>.</li>
+        <li>This is the "time slices" idea from <b>Lesson 1</b> (Chrome, Spotify, VS Code taking turns). RR is the simplest algorithm that does it.</li>
+      </ul>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="how">
+      <h2>3. How does it work? + the queue rule for ties <span class="pill must">🔴 Exam trap</span></h2>
+      <p class="sub">What if a new process arrives at the same instant a quantum ends?</p>
+      <div data-scene="tie-rule"></div>
+      <div class="explain">
+        <ol>
+          <li>Ready processes wait in a <b>FIFO</b> ready queue.</li>
+          <li>The process at the <b>front</b> gets the CPU (the dispatcher does this, Lesson 9). A hardware <b>timer</b> is set for one quantum.</li>
+          <li><b>Finishes (or waits for I/O) before the quantum ends</b> → it leaves the CPU at once; the next process starts <b>immediately</b>. The CPU never sits idle for the rest of the quantum.</li>
+          <li><b>Quantum ends first</b> → the <b>timer interrupt</b> fires, the OS preempts the process, saves its state in its PCB (<b>context switch</b>) and puts it at the <b>back</b> of the queue.</li>
+          <li>Repeat until all finish.</li>
+        </ol>
+        <p>Silberschatz slides: "Timer interrupts every quantum to schedule next process." OSTEP: the time slice must be a multiple of the timer-interrupt period (timer every 10 ms → slice 10, 20, … ms).</p>
+        <h3>The tie rule</h3>
+        <p>✅ <b>Convention used in this course:</b> when a process arrives at the same instant a running process's quantum ends, the <b>new arrival joins the queue first</b>, then the <b>preempted</b> process goes behind it.</p>
+        <ul>
+          <li>GeeksforGeeks' solved example shows the queue at 4 ms as <code>[P2, P1]</code> (P2 arrived at 4, P1's quantum ended at 4). Testbook's solved RR MCQ (quantum 2 ms, answer 5.66 / 1.66) also needs this order.</li>
+          <li>⚠️ Not every source uses it; some put the preempted process first. <b>If the question states a rule, follow the question.</b></li>
+          <li>If the queue is <b>empty</b> when the quantum ends, the same process just <b>continues</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="cswitch">
+      <h2>4. Counting context switches <span class="pill must">🔴 Asked in MCQs</span></h2>
+      <div class="explain">
+        <p>✅ <b>Convention used in this course:</b> count every change from one process to a <b>different</b> process, <b>including</b> when the next process starts after one finishes. <b>Do not count</b> the first dispatch at time 0 or the end. The same process continuing alone is <b>not</b> a switch.</p>
+        <ul>
+          <li><b>Easy method:</b> draw the Gantt chart, merge neighbouring blocks of the same process, then <b>switches = number of blocks − 1</b> (ignore idle gaps).</li>
+          <li><b>GATE CS 2022</b> used the same idea: a switch to a ready process after another process <b>terminates</b> also counts.</li>
+          <li>Some questions count only switches caused by preemption. Read the question.</li>
+          <li>In numericals, the <b>context-switch time is 0</b> unless the question gives a value.</li>
+          <li><b>Preemptions of one process</b> (no I/O): <b>⌈BT / q⌉ − 1</b>. Example (Testbook MCQ): BT 17, q 4 → turns 4, 4, 4, 4, 1 → <b>4</b> preemptions.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="example1">
+      <h2>5. Solved example 1: all arrive at time 0 <span class="pill must">🔴 Numerical</span></h2>
+      <p class="sub">The classic example from Silberschatz's <i>Operating System Concepts</i> slides. Quantum q = 4.</p>
+      <div data-scene="rr-example1"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th></tr>
+          <tr><td>P1</td><td>0</td><td>24</td></tr><tr><td>P2</td><td>0</td><td>3</td></tr><tr><td>P3</td><td>0</td><td>3</td></tr>
+        </table>
+        <table>
+          <tr><th>Time</th><th>What happens</th><th>Ready queue after (front → back), (n) = time still needed</th></tr>
+          <tr><td>0</td><td>P1 runs 0–4</td><td>P2(3), P3(3), P1(20)</td></tr>
+          <tr><td>4</td><td>P2 runs 4–7 and <b>finishes</b> (needs only 3)</td><td>P3(3), P1(20)</td></tr>
+          <tr><td>7</td><td>P3 runs 7–10 and <b>finishes</b></td><td>P1(20)</td></tr>
+          <tr><td>10</td><td>Only P1 left: runs 10–14, 14–18, 18–22, 22–26, 26–30</td><td>empty</td></tr>
+        </table>
+<pre>| P1 | P2 | P3 | P1 | P1 | P1 | P1 | P1 |
+0    4    7    10   14   18   22   26   30</pre>
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT = CT − AT</th><th>WT = TAT − BT</th><th>RT</th></tr>
+          <tr><td>P1</td><td>0</td><td>24</td><td>30</td><td>30</td><td>6</td><td>0</td></tr>
+          <tr><td>P2</td><td>0</td><td>3</td><td>7</td><td>7</td><td>4</td><td>4</td></tr>
+          <tr><td>P3</td><td>0</td><td>3</td><td>10</td><td>10</td><td>7</td><td>7</td></tr>
+          <tr><td><b>Average</b></td><td></td><td></td><td></td><td><b>47/3 = 15.67</b></td><td><b>17/3 = 5.67</b></td><td><b>11/3 = 3.67</b></td></tr>
+        </table>
+        <p><b>Context switches = 3</b> (P1→P2, P2→P3, P3→P1). With <b>FCFS</b> the WTs would be 0, 24, 27 → average <b>17</b>.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="example2">
+      <h2>6. Solved example 2: different arrival times <span class="pill must">🔴 Numerical</span></h2>
+      <p class="sub">Watch the ready queue and the Gantt chart grow together. Quantum q = 2. Two ties happen (time 2 and time 4).</p>
+      <div data-scene="rr-example2"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th></tr>
+          <tr><td>P1</td><td>0</td><td>5</td></tr><tr><td>P2</td><td>1</td><td>4</td></tr><tr><td>P3</td><td>2</td><td>2</td></tr><tr><td>P4</td><td>4</td><td>1</td></tr>
+        </table>
+        <table>
+          <tr><th>Time</th><th>Event</th><th>Runs</th><th>Ready queue after (front → back)</th></tr>
+          <tr><td>0</td><td>Only P1 has arrived</td><td>P1 runs 0–2 (3 left)</td><td>P2 (arrived at 1)</td></tr>
+          <tr><td>2</td><td><b>Tie:</b> P3 arrives and P1's quantum ends → P3 first, then P1</td><td>P2 runs 2–4 (2 left)</td><td>P3, P1</td></tr>
+          <tr><td>4</td><td><b>Tie:</b> P4 arrives and P2's quantum ends → P4 first, then P2</td><td>P3 runs 4–6, <b>done at 6</b></td><td>P1, P4, P2</td></tr>
+          <tr><td>6</td><td>P3 done</td><td>P1 runs 6–8 (1 left)</td><td>P4, P2, P1</td></tr>
+          <tr><td>8</td><td>P1 to the back</td><td>P4 runs 8–9, <b>done at 9</b></td><td>P2, P1</td></tr>
+          <tr><td>9</td><td>Next starts at once</td><td>P2 runs 9–11, <b>done at 11</b></td><td>P1</td></tr>
+          <tr><td>11</td><td></td><td>P1 runs 11–12, <b>done at 12</b></td><td>empty</td></tr>
+        </table>
+<pre>| P1 | P2 | P3 | P1 | P4 | P2 | P1 |
+0    2    4    6    8    9    11   12</pre>
+        <table>
+          <tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT = CT − AT</th><th>WT = TAT − BT</th><th>RT = first run − AT</th></tr>
+          <tr><td>P1</td><td>0</td><td>5</td><td>12</td><td>12</td><td>7</td><td>0</td></tr>
+          <tr><td>P2</td><td>1</td><td>4</td><td>11</td><td>10</td><td>6</td><td>2 − 1 = 1</td></tr>
+          <tr><td>P3</td><td>2</td><td>2</td><td>6</td><td>4</td><td>2</td><td>4 − 2 = 2</td></tr>
+          <tr><td>P4</td><td>4</td><td>1</td><td>9</td><td>5</td><td>4</td><td>8 − 4 = 4</td></tr>
+          <tr><td><b>Average</b></td><td></td><td></td><td></td><td><b>31/4 = 7.75</b></td><td><b>19/4 = 4.75</b></td><td><b>7/4 = 1.75</b></td></tr>
+        </table>
+        <p><b>Context switches = 6</b> (7 blocks − 1). ⚠️ With the <b>other</b> tie rule (preempted first) the Gantt chart becomes P1, P2, P1, P3, P2, P4, P1 and the average WT becomes 5.5. That is why the tie rule matters.</p>
+        <p><b>Check:</b> WT = CT − AT − BT. P1: 12 − 0 − 5 = 7 ✔. Also Σ BT (5 + 4 + 2 + 1 = 12) = last CT (12), since the CPU was never idle.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="quantum">
+      <h2>7. Effect of the time quantum size <span class="pill must">🔴 Asked very often</span></h2>
+      <p class="sub">Too small → too many context switches. Too large → it becomes FCFS.</p>
+      <div data-scene="rr-quantum"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Quantum (P1 24, P2 3, P3 3; all at 0)</th><th>Gantt chart (short)</th><th>Context switches</th><th>Avg WT</th></tr>
+          <tr><td>q = 1</td><td>P1 P2 P3 ×3, then P1 alone 9–30</td><td><b>9</b></td><td>5.67</td></tr>
+          <tr><td>q = 4</td><td>P1 P2 P3, then P1 alone 10–30</td><td><b>3</b></td><td>5.67</td></tr>
+          <tr><td>q = 24 (≥ longest burst)</td><td>P1 0–24, P2 24–27, P3 27–30 = <b>FCFS</b></td><td><b>2</b></td><td><b>17</b></td></tr>
+        </table>
+        <ul>
+          <li><b>Very large q</b> → every process finishes in its first turn → <b>RR becomes FCFS</b> (Silberschatz slides: "q large ⇒ FIFO").</li>
+          <li><b>Very small q</b> → too many context switches; each is pure overhead (Lesson 9). Silberschatz: q must be large compared with the context-switch time, "otherwise overhead is too high". OSTEP: slice 10 ms + 1 ms switch → about 10% wasted; slice 100 ms → less than 1%.</li>
+          <li><b>Rule of thumb</b> (Silberschatz slides): <b>80% of CPU bursts should be shorter than q</b>. Typical q = <b>10–100 ms</b>; a context switch takes <b>less than 10 microseconds</b>.</li>
+          <li>🎯 Average turnaround time does <b>not</b> always fall as q grows (Testbook MCQ: it "varies irregularly").</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="relevance">
+      <h2>8. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>Friends and one game controller:</b> each plays 2 minutes, then goes to the back of the line. Controller = CPU, friends = processes, 2 minutes = quantum, line = ready queue.</li>
+        <li><b>Your laptop:</b> Chrome, Spotify and VS Code all feel live because each gets tiny turns on the CPU (Lesson 1).</li>
+        <li><b>Time-sharing systems</b> (many users or apps expecting quick replies) are the classic use of RR. Testbook MCQ: RR is most suitable for a <b>time-sharing OS</b>.</li>
+        <li><b>Linux</b> has a real-time policy <code>SCHED_RR</code> (manual page sched(7)): a thread runs for at most a time quantum, then "it will be put at the end of the list for its priority". Normal threads use a different default (sched(7) names CFS since Linux 2.6.23), so don't say "Linux uses pure RR".</li>
+        <li>Wikipedia describes round-robin as one of the algorithms used by "process and network schedulers".</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Comparison of all scheduling algorithms <span class="pill must">🔴 This closes the algorithms</span></h2>
+      <div data-scene="rr-compare"></div>
+      <table>
+        <tr><th>Point</th><th>FCFS</th><th>SJF</th><th>SRTF</th><th>Priority</th><th>Round Robin</th></tr>
+        <tr><td>Picks next</td><td>Earliest arrival</td><td>Smallest burst</td><td>Smallest remaining time</td><td>Highest priority</td><td>Front of queue, for one quantum</td></tr>
+        <tr><td>Preemptive?</td><td>No</td><td>No</td><td>Yes</td><td>Both versions</td><td><b>Yes</b> (timer)</td></tr>
+        <tr><td>Starvation?</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes (fix: aging)</td><td><b>No</b></td></tr>
+        <tr><td>Average WT</td><td>Can be high (convoy)</td><td>Lowest (non-preemptive)</td><td>Lowest overall</td><td>Depends</td><td>Usually higher than SJF</td></tr>
+        <tr><td>Response time</td><td>Can be poor</td><td>Can be poor</td><td>Good for short jobs</td><td>Good for high priority</td><td><b>Good for all</b></td></tr>
+        <tr><td>Needs burst time?</td><td>No</td><td>Yes</td><td>Yes</td><td>No (needs priorities)</td><td><b>No</b></td></tr>
+        <tr><td>Context switches</td><td>Fewest</td><td>Few</td><td>More</td><td>More</td><td><b>Most</b> (depends on q)</td></tr>
+        <tr><td>Best for</td><td>Simple batch jobs</td><td>Batch, known lengths</td><td>Short jobs</td><td>Important jobs first</td><td><b>Time-sharing, interactive</b></td></tr>
+      </table>
+      <p>Silberschatz slides on RR: "Typically, higher average turnaround than SJF, but better response."</p>
+      <h3>RR vs FCFS <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>FCFS</th><th>Round Robin</th></tr>
+        <tr><td>Non-preemptive: runs a process to the end</td><td>Preemptive: at most one quantum per turn</td></tr>
+        <tr><td>One long job blocks all (convoy effect)</td><td>Long job is cut into slices; short jobs finish early</td></tr>
+        <tr><td>Poor response time</td><td>Good response time (GATE CS 2010: RR is better than FCFS in response time)</td></tr>
+        <tr><td>Fewest context switches</td><td>More switches (overhead)</td></tr>
+      </table>
+      <h3>Pros and cons of RR</h3>
+      <table>
+        <tr><th>✅ Advantages</th><th>❌ Disadvantages</th></tr>
+        <tr><td>Fair: equal share for every process</td><td>More context switches → overhead</td></tr>
+        <tr><td>No starvation</td><td>Average WT / TAT often higher than SJF</td></tr>
+        <tr><td>Good response time → interactive systems</td><td>Performance depends heavily on q</td></tr>
+        <tr><td>Simple; burst times need not be known</td><td>No priorities: all processes treated the same</td></tr>
+      </table>
+      <p style="color:var(--muted)">Multilevel queues (Lesson 17) combine several queues, often with RR inside a queue.</p>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Round Robin is a preemptive CPU scheduling algorithm in which each process in the ready queue gets the CPU for a fixed time called the time quantum. If the process does not finish within its quantum, it is preempted and placed at the back of the ready queue, and the next process runs. It is like FCFS with a time limit, so it is fair, has no starvation and gives good response time, which makes it suitable for time-sharing systems."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"Round Robin keeps the ready processes in a FIFO, circular queue. The scheduler gives the CPU to the process at the front for at most one time quantum, for example 10 milliseconds. A timer interrupt fires when the quantum ends; if the process hasn't finished, the OS does a context switch and moves it to the back of the queue. If it finishes early, the next process starts immediately. Every process gets a turn regularly, so there's no starvation and response time is good. The quantum size is the key: if it is very large, Round Robin behaves like FCFS; if it is very small, there are too many context switches and overhead becomes high. Its average waiting time is usually higher than SJF."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is the RR scheduling algorithm?</summary>A preemptive algorithm where each process gets the CPU for one fixed time quantum in cyclic order; unfinished processes go to the back of the ready queue.</details>
+      <details class="qa"><summary>Q2. Explain CPU scheduling algorithms such as FCFS, SJF and Round Robin. (Capgemini sample question)</summary>FCFS: arrival order, non-preemptive, convoy effect. SJF: shortest burst first, lowest average WT, long jobs may starve. RR: each process gets a time quantum in turn, preemptive, no starvation, good response time.</details>
+      <details class="qa"><summary>Q3. What happens if the time quantum is very large? Very small?</summary>Very large → RR becomes FCFS. Very small → too many context switches, so high overhead and less useful CPU work.</details>
+      <details class="qa"><summary>Q4. Is RR preemptive or non-preemptive?</summary>Preemptive: the timer interrupt takes the CPU away when the quantum ends.</details>
+      <details class="qa"><summary>Q5. Does RR cause starvation?</summary>No. Each process waits at most (n − 1) × q for its next turn (n = number of ready processes).</details>
+      <details class="qa"><summary>Q6. Which data structure is used for the ready queue in RR?</summary>A FIFO queue used in a circular way (circular queue).</details>
+      <details class="qa"><summary>Q7. Which systems is RR best suited for?</summary>Time-sharing / interactive systems, where quick response matters.</details>
+      <details class="qa"><summary>Q8. RR vs SJF: which has lower average waiting time?</summary>Usually SJF. RR has better response time and no starvation.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>What happens when a process finishes before its quantum ends?</summary>It leaves at once and the next process starts immediately; the CPU does not wait for the rest of the quantum.</details>
+      <details class="qa"><summary>Who stops a process when its quantum ends?</summary>The hardware timer interrupt; the OS then performs a context switch (Lesson 9).</details>
+      <details class="qa"><summary>How do you choose the quantum?</summary>Much larger than the context-switch time; rule of thumb: about 80% of CPU bursts shorter than q (typical 10–100 ms).</details>
+      <details class="qa"><summary>What is the maximum time a process waits for its turn?</summary>(n − 1) × q, ignoring context-switch time.</details>
+      <details class="qa"><summary>A new process arrives just as a quantum ends. Who goes first in the queue?</summary>Common convention: the new arrival, then the preempted process. Follow the question if it states otherwise.</details>
+      <details class="qa"><summary>Does Linux use Round Robin?</summary>It offers SCHED_RR as a real-time policy; normal threads use a different default scheduler (CFS, per sched(7)).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Letting the CPU wait for the full quantum when a process needs less. The next process starts as soon as the current one finishes.</li>
+          <li>Putting the preempted process at the <b>front</b>. It goes to the <b>back</b>.</li>
+          <li>Forgetting processes that <b>arrived during</b> the last quantum: they join <b>before</b> the preempted process.</li>
+          <li>Counting a context switch when the <b>same process continues</b> alone.</li>
+          <li>"A smaller quantum is always better." Too small = too much switching overhead.</li>
+          <li>"RR has the lowest average waiting time." That is SJF/SRTF. RR's strength is <b>response time and fairness</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 2020:</b> P1 = 8, P2 = 7, P3 = 2, P4 = 4 (all at 0). |avg TAT(SJF) − avg TAT(RR, q = 4)| = |10.5 − 15.75| = <b>5.25</b>. RR Gantt: P1 0–4, P2 4–8, P3 8–10, P4 10–14, P1 14–18, P2 18–21.</li>
+        <li><b>GATE CS 2022:</b> RR with q = 4, all at 0, given the number of switches between named pairs (e.g. exactly one S→Q); find the impossible burst combination. Method: draw each option's Gantt chart and count. A switch after a process terminates also counts.</li>
+        <li><b>GATE CS 1996:</b> A, B, C, D (bursts 4, 1, 8, 1) at 0+, q = 1 → A completes at <b>9</b> (Gantt: A B C D A C A C A).</li>
+        <li><b>GATE CS 1993:</b> p, q, r, s, t (bursts 4, 1, 8, 1, 2), q = 1 → p departs at <b>11</b> (our working; no official key seen).</li>
+        <li><b>GATE CS 2010:</b> "Round robin is better than FCFS in terms of response time" is <b>true</b> (all three statements in that question were true).</li>
+        <li><b>Testbook MCQ (no year shown):</b> priority proportional to waiting time, re-evaluated every T units, all at 0, no I/O → behaves like <b>Round Robin</b>.</li>
+        <li>⚠️ <b>GATE CS 2012 (careful with the queue):</b> P1 (0, 5), P2 (1, 7), P3 (3, 4), q = 2, completion order. FCFS: P1, P2, P3. RR: P1 0–2, P2 2–4, then <b>P1 again at 4</b>, because P1 re-joined the queue at time 2, before P3 arrived at time 3. Then P3 6–8, P2 8–10, P1 10–11, P3 11–13, P2 13–16, so the RR order is <b>P1, P3, P2</b>. Answer (C), the accepted answer on GATE Overflow and Testbook. The trap is putting P3 ahead of P1 at time 4.</li>
+        <li><b>Checks:</b> WT = CT − AT − BT for each process; Σ BT + idle time = last CT.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://amirshakibafar.github.io/OS-Visualizer" target="_blank" rel="noopener">OS Visualizer (interactive)</a></td><td>Add processes (arrival + duration), choose <b>RR</b>, set the <b>time quantum (TQ)</b> and even a <b>context-switch time (CS)</b>, press Play. Also FCFS, SRTF and others to compare. Great for checking your answers.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=round+robin+cpu+scheduling+algorithm+with+example" target="_blank" rel="noopener">YouTube search: Round Robin scheduling with example</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel and check that it uses the same tie rule.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/round-robin-scheduling-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Round Robin Scheduling in OS</a></td><td>Two solved examples (same and different arrival times) with the ready queue at each step.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/round-robin-scheduling-with-different-arrival-times/" target="_blank" rel="noopener">GeeksforGeeks: RR with different arrival times</a></td><td>Program and table for RR when processes arrive at different times.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf" target="_blank" rel="noopener">OSTEP chapter: Scheduling Introduction (PDF)</a></td><td>Free textbook chapter; section 7.7 explains RR, response vs turnaround time and the time-slice trade-off. Optional.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>RR = FCFS + preemption with a time quantum.</b> Each process runs at most q, then goes to the <b>back</b> of the FIFO (circular) ready queue.</li>
+        <li>Finishes early → next process starts <b>immediately</b>. Quantum ends → <b>timer interrupt</b> → context switch.</li>
+        <li><b>Tie rule (this course):</b> a new arrival joins <b>before</b> the preempted process. Follow the question if it states its own rule.</li>
+        <li><b>q very large → FCFS. q very small → too many context switches.</b> Rule of thumb: 80% of bursts shorter than q; typical 10–100 ms.</li>
+        <li><b>No starvation, good response time, best for time-sharing</b>; average WT usually <b>higher than SJF</b>. Max wait for a turn = <b>(n − 1) × q</b>.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, numerical, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is Round Robin scheduling? Use the words <i>time quantum</i>, <i>ready queue</i> and <i>preempted</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Round Robin is a preemptive CPU scheduling algorithm. Processes wait in a FIFO <b>ready queue</b>. The process at the front gets the CPU for at most one <b>time quantum</b>. If it is not finished when the quantum ends, it is <b>preempted</b> (stopped by the timer interrupt) and put at the back of the queue; if it finishes early, the next process starts at once.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does Round Robin give better response time than FCFS, and why does it never cause starvation?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">In FCFS a long job keeps the CPU until it ends, so others (even short ones) wait. In RR no process keeps the CPU for more than one quantum, so every process gets its first turn soon. Starvation cannot happen because the queue is FIFO and every process returns to it: with n processes, a process waits at most (n − 1) × q for its next turn.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> P1 = 5, P2 = 3, P3 = 2 (all arrive at 0), quantum = 2. Draw the Gantt chart. Find the average WT, average TAT and the number of context switches.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Gantt: P1 0–2, P2 2–4, P3 4–6 (P3 done), P1 6–8, P2 8–9 (P2 done), P1 9–10 (P1 done). CT: P1 10, P2 9, P3 6. TAT = CT (all at 0): 10, 9, 6 → average 25/3 = <b>8.33</b>. WT = TAT − BT: 5, 6, 4 → average 15/3 = <b>5</b>. Blocks: P1 P2 P3 P1 P2 P1 = 6 → <b>5 context switches</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Numerical with a tie)</b> P1 (AT 0, BT 6), P2 (AT 2, BT 3), P3 (AT 3, BT 4), quantum = 3. Show the ready queue at each step, the Gantt chart, and the average WT. (Use the rule: a new arrival joins before the preempted process.)
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">t=0: P1 runs 0–3 (3 left). t=3: P2 (arrived 2) is in the queue; P3 arrives at 3 and P1's quantum ends at 3 → queue P2, P3, P1. P2 runs 3–6, done at 6. P3 runs 6–9 (1 left) → queue P1, P3. P1 runs 9–12, done at 12. P3 runs 12–13, done at 13. Gantt: P1 | P2 | P3 | P1 | P3 (0, 3, 6, 9, 12, 13). CT 12, 6, 13 → TAT 12, 4, 10 → WT 6, 1, 6 → average WT 13/3 = <b>4.33</b> (average TAT 26/3 = 8.67). With the other tie rule it would be P1 | P2 | P1 | P3 and average WT 3.33, so the rule matters.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference / scenario)</b> Your friend says "To make Round Robin faster, just use a quantum of 1 ms, or better, 1 microsecond." What is wrong? What happens with a very large quantum?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A very small quantum causes a huge number of context switches. Each switch is pure overhead, so the CPU spends a big part of its time switching instead of running programs (OSTEP: 10 ms slice with 1 ms switch ≈ 10% wasted). A very large quantum makes every process finish in its first turn, so RR becomes FCFS and loses its good response time. Choose q much larger than the switch time; rule of thumb: about 80% of CPU bursts shorter than q (typically 10–100 ms).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> In Round Robin scheduling, if the time quantum is larger than the longest CPU burst, RR behaves like:
+        <div class="opts"><button data-k="a">(a) SJF</button><button data-k="b">(b) Priority scheduling</button><button data-k="c">(c) FCFS</button><button data-k="d">(d) SRTF</button></div>
+        <div class="feedback explain">Answer: <b>(c) FCFS</b>. Every process finishes in its first turn, in queue (arrival) order.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> RR with quantum 4 ms; a process needs 17 ms of CPU and does no I/O. How many times is it preempted?
+        <div class="opts"><button data-k="a">(a) 3</button><button data-k="b">(b) 4</button><button data-k="c">(c) 5</button><button data-k="d">(d) 2</button></div>
+        <div class="feedback explain">Answer: <b>(b) 4</b>. Turns of 4, 4, 4, 4 and then 1 (finishes). ⌈17/4⌉ − 1 = 4. (Testbook MCQ.)</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> Round Robin scheduling is most suitable for:
+        <div class="opts"><button data-k="a">(a) Batch systems</button><button data-k="b">(b) Hard real-time systems</button><button data-k="c">(c) Systems where burst times are known in advance</button><button data-k="d">(d) Time-sharing systems</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. RR gives every user/process quick, regular turns, which is what time-sharing needs.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../15-priority-scheduling-starvation-aging/">← Lesson 15: Priority Scheduling, Starvation, Aging</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 17: Multilevel Queue &amp; Feedback Queue</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

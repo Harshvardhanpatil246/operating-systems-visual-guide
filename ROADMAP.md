@@ -61,15 +61,15 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | 09 | Context switching, schedulers, dispatcher | 🟡 | ✅ Lesson ready |
 | 10 | Threads, Process vs Thread, Multithreading | 🔴 | ✅ Lesson ready |
 | 11 | fork(), Zombie and Orphan processes | 🟡 | ✅ Lesson ready |
-| 12 | Inter-Process Communication (shared memory, message passing, pipes) | 🟡 | ⬜ |
+| 12 | Inter-Process Communication (shared memory, message passing, pipes) | 🟡 | ✅ Lesson ready |
 
 ### Module 3: CPU Scheduling
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 13 | Scheduling basics: criteria, AT/BT/WT/TAT, preemptive vs non-preemptive | 🔴 | ⬜ |
-| 14 | FCFS and SJF / SRTF (Gantt charts, convoy effect) | 🔴 | ⬜ |
-| 15 | Priority scheduling, starvation, aging | 🔴 | ⬜ |
-| 16 | Round Robin | 🔴 | ⬜ |
+| 13 | Scheduling basics: criteria, AT/BT/WT/TAT, preemptive vs non-preemptive | 🔴 | ✅ Lesson ready |
+| 14 | FCFS and SJF / SRTF (Gantt charts, convoy effect) | 🔴 | ✅ Lesson ready |
+| 15 | Priority scheduling, starvation, aging | 🔴 | ✅ Lesson ready |
+| 16 | Round Robin | 🔴 | ✅ Lesson ready |
 | 17 | Multilevel queue and multilevel feedback queue | 🟢 (🎯) | ⬜ |
 
 ### Module 4: Synchronization

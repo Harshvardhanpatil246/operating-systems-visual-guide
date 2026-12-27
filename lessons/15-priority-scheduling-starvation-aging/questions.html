@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 15 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 15 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 15 (animations)</a>
+  <h1>Lesson 15 Question Bank: Priority Scheduling, Starvation, Aging</h1>
+  <p class="sub">Every interview, numerical and MCQ question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> draw the Gantt chart on paper first. Unless a question says otherwise: <b>lower number = higher priority</b>, and <b>equal priority → FCFS</b> (earlier arrival first). In preemptive questions, only a <b>strictly higher</b> priority preempts.</li>
+      <li><b>MCQ / True-False:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says about this lesson's topic.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on this topic</th></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Advanced Q18 "Explain the concept of priority inversion." (answer: priority inheritance). Intermediate Q2 "Explain preemptive and non-preemptive scheduling." Starvation appears only inside the answer to Q11 (synchronization problems). No aging question.</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q46 "What are Starvation and Aging in an Operating System?", Q12 "What are the different scheduling algorithms?" (answer lists Priority Scheduling), Q42 preemptive vs non-preemptive (answer names preemptive / non-preemptive priority).</td></tr>
+      <tr><td>Testbook: GATE CS 2017 (Shift 2)</td><td>Preemptive priority numerical, "0 is the highest priority", accepted answer 29 ms.</td></tr>
+      <tr><td>Testbook: GATE CS 2010 and GATE CS 2013</td><td>2010: SRTF / preemptive scheduling may cause starvation, RR better response than FCFS → all true. 2013: priority proportional to waiting time → equivalent to round robin.</td></tr>
+      <tr><td>ExamSIDE: GATE CSE 2023</td><td>"Which … can potentially cause starvation?" FIFO / RR / Priority / SJF → Priority and SJF.</td></tr>
+      <tr><td>Testbook: Process Scheduling MCQ quiz</td><td>Three aging MCQs (no exam named): fix for indefinite blockage → aging; "What is aging?"; preventing indefinite postponement → raise priority while waiting.</td></tr>
+      <tr><td>GeeksforGeeks: Priority Scheduling page</td><td>Tie rule (same priority → arrival order) and three worked examples. ⚠️ It uses lower = higher in one example and higher = higher in the other two.</td></tr>
+      <tr><td>GeeksforGeeks: Starvation and Aging; Wikipedia: Aging (scheduling)</td><td>Starvation definition; the 127 → 0, +1 every 15 minutes aging example (lower = higher).</td></tr>
+      <tr><td>Wikipedia: Priority inversion; Glenn Reeves' account (university copy)</td><td>High/medium/low example, priority inheritance and ceiling; Mars Pathfinder 1997 (resets, select() lock, fixed by enabling priority inheritance via a patch).</td></tr>
+      <tr><td>Linux man page sched(7); Microsoft Learn "Scheduling Priorities"</td><td>Real conventions: Linux nice −20 (high) to +19 (low); Linux real-time 1 (low) to 99 (high); Windows 0 (lowest) to 31 (highest).</td></tr>
+    </table>
+    <h3>📊 What is asked most (analysis)</h3>
+    <ol>
+      <li><b>Interviews:</b> "What are starvation and aging?" and "priority inversion" are the two priority-related questions on the fresher lists. Preemptive vs non-preemptive is asked in general (not only for priority).</li>
+      <li><b>MCQ tests:</b> "Which technique fixes starvation / indefinite blocking?" → aging appears repeatedly, in different wordings.</li>
+      <li><b>GATE:</b> one preemptive-priority average-WT numerical (2017), and "which algorithms can starve" statement questions (2010, 2023). 2013 asks about a waiting-time-based (aging-like) priority.</li>
+      <li><b>Biggest trap:</b> the priority number convention. Even GeeksforGeeks switches between examples; GATE states it in the question.</li>
+    </ol>
+    <p>So this bank focuses on: Gantt-chart numericals in both versions (15, with ties, idle time and convention traps), starvation / aging definitions and MCQs, and priority inversion. Section F starts with the real exam and quiz questions.</p>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: no company-specific page (TCS, Infosys, Wipro, etc.) naming priority-scheduling questions was verified, so no question here carries a company name. Sanfoundry returned "403 Forbidden" and IndiaBix had no matching page, so nothing is taken from them. 10 questions are tagged ✅. Every numerical answer was checked by hand and with a small simulator script, which also reproduced GATE 2017's accepted answer (29) and three GeeksforGeeks worked examples. Sources are third-party prep sites, not official company material.</p>
+  </div>
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+  <div id="bank"></div>
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a></li>
+      <li><a href="https://testbook.com/question-answer/consider-the-set-of-processes-with-arrival-time-i--5df258f6f60d5d08c136817b" target="_blank" rel="noopener">Testbook: GATE CS 2017 preemptive priority question</a></li>
+      <li><a href="https://testbook.com/question-answer/which-of-the-following-statements-are-truei-sh--60b62f4416d3ab3ef4dc9ec7" target="_blank" rel="noopener">Testbook: GATE CS 2010 starvation statements</a></li>
+      <li><a href="https://testbook.com/question-answer/a-scheduling-algorithm-assigns-priority-proportion--5f2589e737c52c0d0d868d48" target="_blank" rel="noopener">Testbook: GATE CS 2013 priority proportional to waiting time</a></li>
+      <li><a href="https://questions.examside.com/past-years/gate/question/pwhich-one-or-more-of-the-following-cpu-scheduling-algorit-gate-cse-theory-of-computation-finite-automata-and-regular-language-ezxr7sioysxmjqny" target="_blank" rel="noopener">ExamSIDE: GATE CSE 2023 starvation question</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-process-scheduling--5eea6a1539140f30f369f35c" target="_blank" rel="noopener">Testbook: Process Scheduling MCQ quiz</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/priority-scheduling-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Priority Scheduling in OS</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/starvation-and-aging-in-operating-systems/" target="_blank" rel="noopener">GeeksforGeeks: Starvation and Aging</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Aging_(scheduling)" target="_blank" rel="noopener">Wikipedia: Aging (scheduling)</a> · <a href="https://en.wikipedia.org/wiki/Priority_inversion" target="_blank" rel="noopener">Wikipedia: Priority inversion</a></li>
+      <li><a href="https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html" target="_blank" rel="noopener">Glenn Reeves: What really happened on Mars (university-hosted copy)</a></li>
+      <li><a href="https://man7.org/linux/man-pages/man7/sched.7.html" target="_blank" rel="noopener">Linux manual page: sched(7)</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities" target="_blank" rel="noopener">Microsoft Learn: Scheduling Priorities</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 15 animations</a></p>
+</main>
+<footer>OS Visual Guide · Question bank for Lesson 15</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l15-bank');</script>
+</body>
+</html>

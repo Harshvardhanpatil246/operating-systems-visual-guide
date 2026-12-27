@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 13 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 13 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 13 (animations)</a>
+  <h1>Lesson 13 Question Bank: CPU Scheduling Basics</h1>
+  <p class="sub">Every interview, numerical and MCQ question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> draw the Gantt chart on paper first. Then use <b>TAT = CT − AT</b>, <b>WT = TAT − BT</b>, <b>RT = first CPU time − AT</b>. A process starts at the later of (previous completion, its arrival).</li>
+      <li><b>MCQ / True-False:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on this lesson's topic</th></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Intermediate Q2 "Explain preemptive and non-preemptive scheduling."; Q3 "What is the role of a dispatcher in CPU scheduling?"; Q15 "What are the goals of CPU scheduling?" It does not define turnaround, waiting or response time, and has no Gantt chart.</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q12 "What are the different scheduling algorithms?"; Q42 "What is the difference between Preemptive and Non-Preemptive Scheduling?"; Q43 cooperative vs preemptive multitasking; Q55–56 dispatcher and dispatch latency; Q57 "What are the goals of CPU Scheduling?". The time terms appear only as goals, not defined.</td></tr>
+      <tr><td>placementpreparation.io: Capgemini page</td><td>Under "Sample Questions", Topic 4 (Operating Systems): "Explain CPU scheduling algorithms such as FCFS, SJF, and Round Robin." The page does not say whether these come from real interviews.</td></tr>
+      <tr><td>FacePrep: TCS NQT interview questions</td><td>Lists "process scheduling algorithms" among OS topics for the technical interview ("One or two conceptual questions are standard"). It is a topic list, not a question.</td></tr>
+      <tr><td>Testbook (ISRO Scientist CS 2014 official paper)</td><td>"Which of the following is not an optimization criterion in the design of a CPU scheduling algorithm?" Answer: minimum CPU utilization.</td></tr>
+      <tr><td>GeeksforGeeks GATE CS 2002 Q22</td><td>"Which of the following scheduling algorithms is non-preemptive?" (Round Robin / FIFO / Multilevel Queue / MLQ with Feedback). The answer, FIFO, follows from the definitions.</td></tr>
+      <tr><td>GeeksforGeeks CPU scheduling quiz page</td><td>Mostly algorithm numericals (FCFS, SRTF, Round Robin: Lessons 14–16), plus a state-diagram question (file name suggests GATE 2009) asking whether the OS is preemptive. Used for the "Running → Ready means preemptive" pattern.</td></tr>
+      <tr><td>GeeksforGeeks: CPU Scheduling in OS; Preemptive and Non-Preemptive Scheduling; UIC notes based on Silberschatz ch. 6</td><td>Used to check the facts: definitions and formulas (TAT = CT − AT, WT = TAT − BT, RT = first CPU − AT), the 4 decision moments, criteria and the 40%–90% utilization note.</td></tr>
+    </table>
+    <p><b>Question analysis (what appears most):</b></p>
+    <ol>
+      <li><b>Preemptive vs non-preemptive</b> (definition + difference + examples) is on every list: Unstop, GeeksforGeeks (twice, incl. cooperative vs preemptive), and GATE 2002. → Sections B, E and many MCQs.</li>
+      <li><b>Goals / criteria of CPU scheduling</b> (maximize utilization and throughput, minimize turnaround, waiting, response) appears on Unstop and GeeksforGeeks, and as an ISRO MCQ. → Sections A, B, F.</li>
+      <li><b>Name / explain the algorithms</b> (GeeksforGeeks Q12, Capgemini page). Here only a preview answer; full treatment in Lessons 14–16.</li>
+      <li><b>Dispatcher role</b> (Unstop, GeeksforGeeks): covered in Lesson 9, repeated once here.</li>
+      <li><b>Numericals</b> (average waiting / turnaround time from a Gantt chart) appear in GATE papers and GeeksforGeeks' quiz, always tied to a specific algorithm. This lesson trains the formulas and Gantt reading on simple "given order" cases and given Gantt charts, so Lessons 14–16 can focus on the algorithm rules.</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: no company page that names preemptive/non-preemptive or the time terms for a specific company was verified, so only the Capgemini algorithms question carries a company name. Sources word "response time" and "waiting time" slightly differently (the textbook: time until the first response; Wikipedia's "wait time" = time until a job first starts); this bank uses the placement/GATE convention RT = first CPU time − AT, WT = TAT − BT. Every numerical answer was computed with a small script and checked by hand. Sources are third-party prep sites, not official company material. Sanfoundry (403) and IndiaBix (no scheduling questions on the page opened) gave nothing usable.</p>
+  </div>
+
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+
+  <div id="bank"></div>
+
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a></li>
+      <li><a href="https://www.placementpreparation.io/capgemini/interview-questions/" target="_blank" rel="noopener">placementpreparation.io: Capgemini interview questions</a></li>
+      <li><a href="https://faceprep.in/article/tcs-nqt-interview-questions-for-tcs-national-qualifier-test-technical-and-hr-questions/" target="_blank" rel="noopener">FacePrep: TCS NQT interview questions</a></li>
+      <li><a href="https://testbook.com/question-answer/which-of-the-following-is-not-an-optimization-crit--6076da8fdad89253c07a3221" target="_blank" rel="noopener">Testbook: ISRO Scientist CS 2014 scheduling-criterion question</a></li>
+      <li><a href="https://www.geeksforgeeks.org/gate-gate-cs-2002-question-22/" target="_blank" rel="noopener">GeeksforGeeks: GATE CS 2002 Question 22</a></li>
+      <li><a href="https://www.geeksforgeeks.org/quizzes/cpu-scheduling-gq/" target="_blank" rel="noopener">GeeksforGeeks: CPU Scheduling quiz</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/cpu-scheduling-in-operating-systems/" target="_blank" rel="noopener">GeeksforGeeks: CPU Scheduling in Operating Systems</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/preemptive-and-non-preemptive-scheduling/" target="_blank" rel="noopener">GeeksforGeeks: Preemptive and Non-Preemptive Scheduling</a></li>
+      <li><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_CPU_Scheduling.html" target="_blank" rel="noopener">UIC course notes: CPU Scheduling (Silberschatz ch. 6)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Scheduling_(computing)" target="_blank" rel="noopener">Wikipedia: Scheduling (computing)</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 13 animations</a></p>
+</main>
+
+<footer>OS Visual Guide · Question bank for Lesson 13</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l13-bank');</script>
+</body>
+</html>
