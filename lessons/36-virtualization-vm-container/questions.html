@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 36 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 36 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 36 (animations)</a>
+  <h1>Lesson 36 Question Bank: Virtualization: VM vs Container</h1>
+  <p class="sub">Every interview, MCQ and Govt-exam question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>No numericals</b> in this lesson. Learn the <b>Type 1 vs Type 2</b> examples and the <b>VM vs container</b> table perfectly: those are what is asked.</li>
+      <li><b>MCQ / True-False:</b> click an option; the correct answer is shown. Exam questions with five options are shown as written questions, with the options copied into the question.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice or true/false question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on virtualization / VMs / containers</th></tr>
+      <tr><td>placementpreparation.io: OS interview questions for freshers</td><td>"What is virtualization, and how does it benefit operating systems?", "What is a hypervisor, and what are the two types?", "What are containers, and how do they differ from virtual machines?", plus "What are microservices, and how are they related to operating systems?" and a cloud-computing question.</td></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Advanced Q14: "What is a hypervisor in virtualization?" (answer: Type 1 bare-metal vs Type 2 on a host OS; VMware ESXi and VirtualBox). Nothing on containers.</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>No question on virtualization, hypervisors or containers.</td></tr>
+      <tr><td>placementpreparation.io company pages</td><td><b>Deloitte</b> and <b>Accenture</b> (Cloud and DevOps topic): "What are Jenkins and Docker, and how are they used in DevOps workflows?", "What role does Kubernetes play in managing containerized applications?". <b>Cognizant GenC</b>: "How do you implement microservices using Docker and Kubernetes?". <b>Capgemini</b> and <b>Infosys</b> pages: nothing on VMs or containers. (TCS and Wipro pages on this site returned "not found".)</td></tr>
+      <tr><td>IBPS SO IT Officer Mains memory-based papers (Adda247 PDFs)</td><td><b>2023 paper (held 28 Jan 2024), Q22:</b> hypervisor function that distributes CPU, memory and storage among VMs → <b>Resource Allocation</b> (answer key on the paper). The 2025 paper (held 9 Nov 2025) has no virtualization question.</td></tr>
+      <tr><td>Testbook question pages</td><td>OSSC CGL 2022 (OS runs on a hypervisor), UGC NET CS June 2026 (hypervisor creates virtual servers in the cloud), NIC Scientist B 2020 (para-virtualization). UGC NET notes page on virtual machines: host/guest, Type 1 vs Type 2 with examples, system VM vs process VM (JVM).</td></tr>
+      <tr><td>AffairsCloud OS Set 13 and an Adda247 question page</td><td>Practice questions (not past papers): definition of virtualization, guest OS, hypervisor definition, para-virtualization; "Hyper-V is a product of which of the following?" (Microsoft; no exam label).</td></tr>
+      <tr><td>OSTEP (VMM appendix), Microsoft Learn (Hyper-V, WSL), IBM, Red Hat, VMware, Xen Project, VirtualBox manual, Wikipedia (Hypervisor), Docker docs (What is a container?, Dockerfile, security, seccomp, WSL), man7.org (namespaces, cgroups, PID namespaces), AWS EC2 docs, kubernetes.io, jenkins.io</td><td>Used to check every fact: hypervisor types and each example's classification, kernel-mode trapping, containers sharing the kernel, images and layers, namespaces and cgroups, EC2 = virtual server, WSL 2 = Linux kernel in a lightweight utility VM, Docker Desktop's Linux VM.</td></tr>
+    </table>
+    <h3>📊 Question analysis: what is asked most</h3>
+    <ol>
+      <li><b>What is a hypervisor + Type 1 vs Type 2 with examples</b>: on both general fresher lists (Unstop Advanced, placementpreparation.io), and in Govt MCQs (IBPS SO 2023, OSSC CGL 2022, UGC NET 2026).</li>
+      <li><b>Containers vs virtual machines</b>: placementpreparation.io freshers list; it is the bridge to the Docker questions below.</li>
+      <li><b>Docker / Kubernetes / microservices (DevOps angle)</b>: listed on the Deloitte, Accenture and Cognizant GenC pages. Fresher-level answers are enough; this lesson gives the OS part (shared kernel, namespaces, cgroups).</li>
+      <li><b>What is virtualization and why</b>: placementpreparation.io; Govt practice sets (AffairsCloud).</li>
+      <li><b>Govt GK-style</b>: which company makes Hyper-V, host vs guest OS, para-virtualization (NIC 2020).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) The company pages are third-party prep pages (placementpreparation.io), not official company material, and they list Docker/Kubernetes under "Cloud and DevOps", not under Operating Systems. (2) placementpreparation.io's answer says containers run "on any OS"; that is loose: Linux containers need a Linux kernel, which is why Docker Desktop uses a small Linux VM on Windows and macOS (Docker docs). The answers here use the precise version. (3) Sources agree on ESXi, Hyper-V, Xen (Type 1) and VirtualBox, VMware Workstation (Type 2). For <b>KVM</b>, Red Hat and VMware list it as Type 1, while Wikipedia notes the distinction "is not always clear"; the lesson says "Type 1 for exams" and explains why. (4) Testbook's explanation for the NIC 2020 para-virtualization question describes the hypervisor as installed "over the host OS"; that is not the standard meaning, so the answer uses OSTEP's definition instead. (5) AffairsCloud and the Adda247 "Hyper-V" page are practice questions, not past papers; their src says so. The IBPS SO question comes from a memory-based paper (recalled by candidates), as its title says. (6) No GATE CS question on virtualization was found; it is not in the GATE CS OS syllabus recorded in this course's research. (7) Start-up times and sizes are kept relative ("faster", "smaller"); the only number used is Docker's own "about a second". 15 questions are tagged ✅.</p>
+  </div>
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+  <div id="bank"></div>
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">placementpreparation.io: Operating System interview questions for freshers</a></li>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://www.placementpreparation.io/deloitte/interview-questions/" target="_blank" rel="noopener">placementpreparation.io: Deloitte</a> · <a href="https://www.placementpreparation.io/accenture/interview-questions/" target="_blank" rel="noopener">Accenture</a> · <a href="https://www.placementpreparation.io/cognizant-genc/interview-questions/" target="_blank" rel="noopener">Cognizant GenC</a> · <a href="https://www.placementpreparation.io/capgemini/interview-questions/" target="_blank" rel="noopener">Capgemini</a> · <a href="https://www.placementpreparation.io/infosys/interview-questions/" target="_blank" rel="noopener">Infosys</a> interview question pages</li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a> · <a href="https://www.geeksforgeeks.org/system-design/virtualization-vs-containerization/" target="_blank" rel="noopener">Virtualization vs Containerization</a></li>
+      <li><a href="https://www.adda247.com/jobs/wp-content/uploads/2026/06/23153538/IBPS-SO-IT-Officer-Mains-Memory-Based-2023-Held-on-28-January-2024.pdf" target="_blank" rel="noopener">Adda247: IBPS SO IT Officer Mains memory-based paper 2023 (held 28 Jan 2024), PDF</a> · <a href="https://www.adda247.com/jobs/wp-content/uploads/2026/06/23154409/IBPS-SO-IT-Officer-Mains-Memory-Based-2025-Held-on-09-November-2025-1.pdf" target="_blank" rel="noopener">2025 paper (held 9 Nov 2025), PDF</a> · <a href="https://www.adda247.com/question-answer/hyper-v-is-a-product-of-which-of-the-following/q.v1.37c616b0-546a-4af9-b649-49f604c88941-en" target="_blank" rel="noopener">Adda247: Hyper-V question</a></li>
+      <li><a href="https://testbook.com/question-answer/in-virtualization-the-operating-system-runs-on-a--637cbd5939f91de16a24f1ed" target="_blank" rel="noopener">Testbook: OSSC CGL 2022 question</a> · <a href="https://testbook.com/question-answer/which-of-the-following-technologies-enables-the-cr--6a8411705d02c0615f056a9b" target="_blank" rel="noopener">UGC NET June 2026 question</a> · <a href="https://testbook.com/question-answer/in-_____-vms-do-not-simulate-the-underlying-hardwa--600049a96de0c3052d6b5f66" target="_blank" rel="noopener">NIC Scientist B 2020 question</a> · <a href="https://testbook.com/ugc-net-computer-science/virtual-machines" target="_blank" rel="noopener">UGC NET notes: Virtual Machines</a></li>
+      <li><a href="https://affairscloud.com/operating-system-questions-set-13" target="_blank" rel="noopener">AffairsCloud: Operating System Questions Set 13</a></li>
+      <li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vmm-intro.pdf" target="_blank" rel="noopener">OSTEP: Virtual Machine Monitors appendix (PDF)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Hypervisor" target="_blank" rel="noopener">Wikipedia: Hypervisor</a> · <a href="https://www.redhat.com/en/topics/virtualization/what-is-a-hypervisor" target="_blank" rel="noopener">Red Hat: What is a hypervisor?</a> · <a href="https://www.redhat.com/en/topics/virtualization/what-is-KVM" target="_blank" rel="noopener">Red Hat: What is KVM?</a> · <a href="https://www.vmware.com/topics/hypervisor" target="_blank" rel="noopener">VMware: Hypervisor</a> · <a href="https://www.ibm.com/think/topics/vmware" target="_blank" rel="noopener">IBM: What is VMware?</a> · <a href="https://xenproject.org/" target="_blank" rel="noopener">Xen Project</a> · <a href="https://www.virtualbox.org/manual/ch01.html" target="_blank" rel="noopener">VirtualBox manual, chapter 1</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview" target="_blank" rel="noopener">Microsoft Learn: Hyper-V overview</a> · <a href="https://learn.microsoft.com/en-us/windows/wsl/compare-versions" target="_blank" rel="noopener">Comparing WSL versions</a></li>
+      <li><a href="https://docs.docker.com/learn/content/what-is-a-container/" target="_blank" rel="noopener">Docker docs: What is a container?</a> · <a href="https://docs.docker.com/reference/dockerfile/" target="_blank" rel="noopener">Dockerfile reference</a> · <a href="https://docs.docker.com/engine/security/" target="_blank" rel="noopener">Docker security</a> · <a href="https://docs.docker.com/engine/security/seccomp/" target="_blank" rel="noopener">Seccomp profiles</a> · <a href="https://docs.docker.com/desktop/features/wsl/" target="_blank" rel="noopener">Docker Desktop WSL 2 backend</a></li>
+      <li><a href="https://man7.org/linux/man-pages/man7/namespaces.7.html" target="_blank" rel="noopener">man7.org: namespaces(7)</a> · <a href="https://man7.org/linux/man-pages/man7/cgroups.7.html" target="_blank" rel="noopener">cgroups(7)</a> · <a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html" target="_blank" rel="noopener">pid_namespaces(7)</a></li>
+      <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html" target="_blank" rel="noopener">AWS docs: What is Amazon EC2?</a> · <a href="https://kubernetes.io/docs/concepts/overview/" target="_blank" rel="noopener">kubernetes.io: Overview</a> · <a href="https://www.jenkins.io/" target="_blank" rel="noopener">jenkins.io</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 36 animations</a></p>
+</main>
+<footer>OS Visual Guide · Question bank for Lesson 36</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l36-bank');</script>
+</body>
+</html>

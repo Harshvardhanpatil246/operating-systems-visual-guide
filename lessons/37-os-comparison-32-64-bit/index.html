@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 37: Windows vs Linux vs macOS, 32-bit vs 64-bit | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 37</h4>
+    <a href="#compare">1. Windows vs Linux vs macOS</a>
+    <a href="#bits">2. What 32-bit / 64-bit means</a>
+    <a href="#numerical">3. Numerical: 2ⁿ addresses</a>
+    <a href="#compat">4. 32-bit apps on 64-bit OS</a>
+    <a href="#check">5. x86 / x64 / ARM64, check yours</a>
+    <a href="#differences">6. Comparison tables</a>
+    <a href="#relevance">7. Practical relevance</a>
+    <a href="#interview">8. Interview preparation</a>
+    <a href="#gate">9. GATE / Govt corner</a>
+    <a href="#watch">10. Watch more</a>
+    <a href="#revision">11. Quick revision</a>
+    <a href="#practice">12. Practice</a>
+    <a href="questions.html">📋 Question bank (53)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill aware">🟢 AWARENESS</span><span class="pill must">🔴 part: 32-bit vs 64-bit</span><span class="pill">Module 8 · Practical &amp; Revision</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 37: Windows vs Linux vs macOS, 32-bit vs 64-bit</h1>
+      <p class="oneliner">In one line: <b>Windows</b> (Microsoft) and <b>macOS</b> (Apple) are <b>closed source</b>; <b>Linux</b> (Linus Torvalds, 1991) is <b>free and open source</b>. <b>32-bit vs 64-bit</b> is the width of the CPU's registers and addresses: <b>32 bits reach 2³² bytes = 4 GiB</b>, 64 bits reach far more, and a <b>64-bit OS runs 32-bit apps but not the reverse</b>.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 53 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="compare">
+      <h2>1. Recall + Windows vs Linux vs macOS <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">The three desktop OSes, compared row by row.</p>
+      <div data-scene="compare"></div>
+      <div class="explain">
+        <p><b>Quick recall:</b> <b>Lesson 1</b> listed the common OSes and said Android is built on the Linux kernel. <b>Lesson 3</b> showed kernel types (Linux = monolithic, Windows NT and macOS's XNU = hybrid) and shells (bash, PowerShell). <b>Lesson 32</b> covers file systems, and <b>Lesson 25</b> shows that every byte of memory has an address.</p>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Open source</b></td><td>The source code is public; the licence lets anyone study, change and share it (Linux).</td></tr>
+          <tr><td><b>Closed source / proprietary</b></td><td>The code is secret and owned by a company; you only get a licence to use it (Windows, macOS).</td></tr>
+          <tr><td><b>Distribution (distro)</b></td><td>A complete Linux OS: the Linux kernel + tools + apps (Ubuntu, Fedora).</td></tr>
+          <tr><td><b>Package manager</b></td><td>A tool that installs software with one command (winget, apt, Homebrew).</td></tr>
+        </table>
+        <table>
+          <tr><th>Point</th><th>Windows</th><th>Linux</th><th>macOS</th></tr>
+          <tr><td>Made by</td><td>Microsoft</td><td>Linus Torvalds (kernel, 1991) + community</td><td>Apple</td></tr>
+          <tr><td>Source</td><td>Closed</td><td><b>Open source</b> (GPL version 2)</td><td>Closed</td></tr>
+          <tr><td>Cost / licence</td><td>Paid licence</td><td>Free</td><td>"For use on Apple-branded Systems"</td></tr>
+          <tr><td>Kernel (Lesson 3)</td><td>Hybrid (Windows NT)</td><td>Monolithic (modular)</td><td>Hybrid (XNU)</td></tr>
+          <tr><td>Default file system (Lesson 32)</td><td>NTFS</td><td>Depends on distro: ext4 classic (Ubuntu since 10.04); Fedora desktop moved to Btrfs</td><td>APFS (10.13+)</td></tr>
+          <tr><td>Shell</td><td>cmd, PowerShell</td><td>bash (usual default)</td><td>zsh (default since 10.15)</td></tr>
+          <tr><td>Install software</td><td>Installers, Microsoft Store, winget</td><td>apt (Debian/Ubuntu) and other package managers</td><td>App Store, Homebrew (third-party)</td></tr>
+          <tr><td>Typical use</td><td>Most desktops and laptops</td><td>Servers, cloud, developers; Android's kernel</td><td>Apple laptops and desktops</td></tr>
+        </table>
+        <ul>
+          <li>Sources (opened): GeeksforGeeks "Difference between Linux and Windows"; Wikipedia "Linux kernel"; Apple's macOS Tahoe 26 licence; Microsoft Learn (NTFS, WinGet); Ubuntu 10.04 release notes; Fedora Magazine; Apple Support (APFS, zsh); Unstop (bash); Debian apt man page; brew.sh.</li>
+          <li><b>Everyday differences:</b> Linux file names are <b>case-sensitive</b> (<code>file.txt</code> ≠ <code>File.txt</code>) and paths use <code>/</code>; Windows file names are not case-sensitive and paths use <code>\</code>. Admin: <b>root</b> (Linux) vs <b>Administrator</b> (Windows).</li>
+          <li>🎯 <b>GK:</b> Linux: Linus Torvalds, <b>1991</b>, University of Helsinki (version 0.01 on 17 September 1991, Wikipedia). <b>Android</b>: Google, "based on an upstream Linux Long Term Supported (LTS) kernel" (Android docs). <b>iOS</b>: Apple (Lesson 2). NTFS = <b>New Technology File System</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="bits">
+      <h2>2. What do 32-bit and 64-bit mean? <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="bits"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Bit</b> = one 0 or 1. <b>Register</b> = a tiny, very fast storage box inside the CPU holding the data or address it is working on.</li>
+          <li>A <b>32-bit CPU</b> has 32-bit registers and 32-bit memory addresses; a <b>64-bit CPU</b> has 64-bit ones. Wikipedia: "64-bit integers, memory addresses, or other data units are those that are 64 bits wide."</li>
+          <li>A <b>32/64-bit OS</b> is built for that width. A <b>64-bit OS needs a 64-bit CPU</b>; a 32-bit OS runs on a 64-bit CPU but "would not run at its full capability" (GeeksforGeeks).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="numerical">
+      <h2>3. Worked numerical: n address bits reach 2ⁿ bytes <span class="pill must">🔴 Asked in MCQs</span></h2>
+      <p class="sub">Memory is byte-addressable: each byte has its own address. n bits can write 2ⁿ different addresses.</p>
+      <div data-scene="numerical"></div>
+      <div class="explain">
+<pre>Step 1: 1 bit → 2 addresses, 2 bits → 4, 3 bits → 8   →   n bits → 2^n addresses = 2^n bytes
+Step 2: n = 32:  2^32 = 2^2 × 2^30 = 4 × 1 GiB = 4 GiB = 4,294,967,296 bytes   ("4 GB" in exams)
+Step 3: n = 64:  2^64 = 18,446,744,073,709,551,616 bytes = 16 EiB (theory) = 2^32 times the 32-bit space</pre>
+        <table>
+          <tr><th>Address width</th><th>Addresses (bytes)</th><th>Size</th></tr>
+          <tr><td>16-bit</td><td>2¹⁶ = 65,536</td><td>64 KiB</td></tr>
+          <tr><td>20-bit</td><td>2²⁰ = 1,048,576</td><td>1 MiB</td></tr>
+          <tr><td><b>32-bit</b></td><td><b>2³² = 4,294,967,296</b></td><td><b>4 GiB</b></td></tr>
+          <tr><td>48-bit</td><td>2⁴⁸ = 281,474,976,710,656</td><td>256 TiB</td></tr>
+          <tr><td><b>64-bit</b></td><td><b>2⁶⁴ = 18,446,744,073,709,551,616</b></td><td><b>16 EiB</b></td></tr>
+        </table>
+        <p><b>Solved examples:</b> (1) Chhattisgarh SETE 2019: "A CPU has 32 bit program counter. This means that the CPU can address:" → <b>4GB memory locations</b>. (2) Bits for 8 GiB: 2³ × 2³⁰ = 2³³ → <b>33 bits</b>. (3) Bits for 16 GiB: 2⁴ × 2³⁰ = 2³⁴ → <b>34 bits</b>. (4) 64-bit vs 32-bit space: 2⁶⁴ ÷ 2³² = 2³² = <b>4,294,967,296 times</b>.</p>
+        <h3>Real limits (Microsoft Learn: "Memory Limits for Windows and Windows Server Releases") <span class="pill imp">🟡</span></h3>
+        <table>
+          <tr><th></th><th>32-bit (X86) Windows</th><th>64-bit Windows</th></tr>
+          <tr><td>Physical RAM, Windows 10</td><td><b>4 GB</b> (every edition)</td><td>128 GB (Home) to 6 TB (Enterprise)</td></tr>
+          <tr><td>Physical RAM, Windows 11</td><td>no 32-bit version</td><td>128 GB (Home), 2 TB (Pro), 6 TB (Enterprise)</td></tr>
+          <tr><td>User space of a 32-bit process</td><td>2 GB (up to 3 GB with a special setting)</td><td>2 GB default; 4 GB if "large address aware"</td></tr>
+          <tr><td>User space of a 64-bit process</td><td>not possible</td><td><b>128 TB</b> (Windows 8.1 and later)</td></tr>
+        </table>
+        <p style="color:var(--muted)">Every number was checked with a small BigInt script and by hand. Microsoft's "128 TB" is exactly 2⁴⁷ bytes. Strictly, 2³² bytes is 4 GiB (gibibytes); exam options write it as "4 GB".</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="compat">
+      <h2>4. 32-bit apps on a 64-bit OS, but not the reverse <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="compat"></div>
+      <div class="explain">
+<pre>64-bit Windows → 64-bit apps ✔   32-bit apps ✔ (WOW64)
+32-bit Windows → 32-bit apps ✔   64-bit apps ✖</pre>
+        <ul>
+          <li>Microsoft: "WOW64 is the x86 emulator that allows 32-bit Windows-based applications to run seamlessly on 64-bit Windows." It "does not have to be explicitly enabled".</li>
+          <li>On a 64-bit OS, 64-bit apps go to <code>C:\Program Files</code> and 32-bit apps to <code>C:\Program Files (x86)</code> (Microsoft's Known Folder IDs page); 32-bit system DLLs live in <code>SysWOW64</code>.</li>
+          <li>The reverse is impossible: GeeksforGeeks' table says a 32-bit OS "Can run 32-bit and 16-bit applications", a 64-bit OS "Can run 32-bit and 64-bit applications". Microsoft: "64-bit Office only works on 64-bit Windows."</li>
+          <li>🟢 "32-bit processes cannot load 64-bit DLLs for execution" (Microsoft). 64-bit Windows does not run 16-bit apps. Apple: "Starting with macOS Catalina 10.15, 32-bit apps are no longer compatible with macOS."</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="check">
+      <h2>5. x86 vs x64 vs ARM64, and how to check your own system <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="check"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Name</th><th>Meaning</th></tr>
+          <tr><td><b>x86</b></td><td>32-bit Intel/AMD family; the name comes from Intel's 8086 … 80386/80486 chips ("80x86"), not from "86 bits" (GeeksforGeeks).</td></tr>
+          <tr><td><b>x64</b> = x86-64 = AMD64</td><td>The 64-bit extension of x86; AMD created it (GeeksforGeeks). Windows reports the architecture as AMD64.</td></tr>
+          <tr><td><b>ARM64</b> = AArch64</td><td>64-bit Arm. Microsoft: Arm's "power-frugal nature" gives "longer battery life"; on Windows on Arm, "x86 and x64 apps run under emulation".</td></tr>
+        </table>
+        <p><b>Windows 11/10:</b> Start → Settings → System → About → under <b>Device specifications</b>, look at <b>System type</b> (Microsoft Support). <b>Linux:</b></p>
+<pre>$ uname -m            # "print the machine hardware name" (man7.org)
+x86_64
+$ getconf LONG_BIT
+64</pre>
+        <p>This output was produced on a real Ubuntu under WSL 2 (Lesson 36) on a 64-bit Windows 11 laptop. On a 64-bit Arm board such as a Raspberry Pi 4, the machine name shows as <b>aarch64</b> (Arm's learning site). <b>Real case:</b> 32-bit Windows 10 on an 8 GB laptop can use only 4 GB (Microsoft's limit). Windows 11 "doesn't have a 32-bit version and is 64-bit only".</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="differences">
+      <h2>6. Comparison tables <span class="pill must">🔴 Most asked</span></h2>
+      <h3>32-bit vs 64-bit</h3>
+      <table>
+        <tr><th>Point</th><th>32-bit</th><th>64-bit</th></tr>
+        <tr><td>Register / address width</td><td>32 bits</td><td>64 bits</td></tr>
+        <tr><td>Addressable memory (theory)</td><td><b>2³² bytes = 4 GiB</b></td><td><b>2⁶⁴ bytes = 16 EiB</b></td></tr>
+        <tr><td>Real RAM limit (Windows 10)</td><td>4 GB</td><td>128 GB (Home) and more</td></tr>
+        <tr><td>CPU needed</td><td>32-bit or 64-bit CPU</td><td>64-bit CPU only</td></tr>
+        <tr><td>Can run</td><td>32-bit (and 16-bit) apps</td><td>64-bit and 32-bit apps (WOW64)</td></tr>
+        <tr><td>Names</td><td>x86</td><td>x64 / AMD64, ARM64</td></tr>
+        <tr><td>Windows 11</td><td>No 32-bit version</td><td>64-bit only</td></tr>
+      </table>
+      <h3>Windows vs Linux (the interview version)</h3>
+      <table>
+        <tr><th>Point</th><th>Windows</th><th>Linux</th></tr>
+        <tr><td>Cost and source</td><td>Paid, closed source</td><td>Free, open source</td></tr>
+        <tr><td>Kernel</td><td>Hybrid (Windows NT)</td><td>Monolithic</td></tr>
+        <tr><td>File names</td><td>Not case-sensitive</td><td><b>Case-sensitive</b></td></tr>
+        <tr><td>Path separator</td><td><code>\</code></td><td><code>/</code></td></tr>
+        <tr><td>Admin account</td><td>Administrator</td><td>root</td></tr>
+        <tr><td>Default file system</td><td>NTFS</td><td>ext4 classic (depends on distro)</td></tr>
+        <tr><td>Main use</td><td>Most desktops and laptops</td><td>Servers, cloud, developers; Android's kernel</td></tr>
+      </table>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="relevance">
+      <h2>7. Practical relevance</h2>
+      <ul>
+        <li><b>Servers:</b> cloud servers are usually VMs (Lesson 36), and the OS you will work with on them in this course is Linux (Lesson 35). Mind case-sensitive names and <code>/</code> paths: <code>Data.csv</code> ≠ <code>data.csv</code>.</li>
+        <li><b>Downloads:</b> many tools ship separate x64 and ARM64 builds (Microsoft's Windows on Arm page lists Arm-native VS Code, Docker Desktop, .NET and OpenJDK). Check System type or <code>uname -m</code> first.</li>
+        <li><b>Big data in one app:</b> Microsoft: "32-bit Office is limited to 2 gigabytes (GB) of virtual address space"; 64-bit Office lets Excel work with larger data.</li>
+        <li><b>Plugins must match:</b> "32-bit processes cannot load 64-bit DLLs for execution"; add-ins "written for 32-bit Office won't work in a 64-bit process" (Microsoft).</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="interview">
+      <h2>8. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Windows and macOS are proprietary operating systems from Microsoft and Apple, while Linux is a free, open-source, Unix-like OS whose kernel was created by Linus Torvalds in 1991. A 32-bit or 64-bit OS refers to the width of the CPU's registers and memory addresses: 32 bits can address 2 to the power 32 bytes, which is 4 GB, while 64-bit systems can address far more. A 64-bit OS can run 32-bit apps, but a 32-bit OS cannot run 64-bit apps."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"Windows is a paid, closed-source OS from Microsoft with a hybrid kernel, mainly used on desktops. Linux is free and open source, with a monolithic kernel, and it is widely used on servers and in the cloud, and even Android uses the Linux kernel. Linux file names are case-sensitive and it uses forward slashes; Windows doesn't. macOS is Apple's closed-source OS for Macs. As for 32-bit versus 64-bit: it is the width of the registers and addresses. With 32 bits you can address 2 to the 32 bytes, so about 4 GB, which is why 32-bit Windows 10 can't use more than 4 GB of RAM. 64-bit can address a huge amount, so the real limit comes from the OS, like 128 GB on Windows 11 Home. And 64-bit Windows runs 32-bit apps through WOW64, but not the other way round."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What's the difference between Linux and Windows operating system (OS)? (Indeed's Linux interview list)</summary>Free/open vs paid/closed; monolithic vs hybrid kernel; case-sensitive names and <code>/</code> vs not case-sensitive and <code>\</code>; root vs Administrator; servers/cloud vs desktops.</details>
+      <details class="qa"><summary>Q2. 32-bit vs 64-bit OS?</summary>Register/address width; 2³² = 4 GiB vs 2⁶⁴ = 16 EiB in theory; 64-bit needs a 64-bit CPU; 64-bit runs 32-bit apps (WOW64), not the reverse.</details>
+      <details class="qa"><summary>Q3. Why only about 4 GB on a 32-bit system?</summary>32 address bits give only 2³² = 4,294,967,296 byte addresses = 4 GiB.</details>
+      <details class="qa"><summary>Q4. Can a 64-bit OS run 32-bit apps? The reverse?</summary>Yes, through WOW64 on Windows. No: a 32-bit OS cannot run 64-bit apps.</details>
+      <details class="qa"><summary>Q5. Who developed Linux? Is it open source?</summary>Linus Torvalds, 1991, University of Helsinki; yes, the kernel is under GPL version 2.</details>
+      <details class="qa"><summary>Q6. x86, x64, ARM64?</summary>32-bit Intel/AMD; 64-bit x86 (AMD64); 64-bit Arm (AArch64).</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Is Android Linux?</summary>It is built on the Linux kernel ("based on an upstream Linux Long Term Supported (LTS) kernel"); the apps and interface on top are Android's own.</details>
+      <details class="qa"><summary>Why is 32-bit called x86 and not x32?</summary>From Intel's 8086 … 80386/80486 chip names.</details>
+      <details class="qa"><summary>How do you check if Linux is 64-bit?</summary><code>uname -m</code> → <code>x86_64</code> (or <code>aarch64</code> on 64-bit Arm); <code>getconf LONG_BIT</code> → 64.</details>
+      <details class="qa"><summary>Why does Program Files (x86) exist?</summary>It is where 32-bit apps live on 64-bit Windows.</details>
+      <details class="qa"><summary>Does 64-bit always make programs faster?</summary>Not automatically. The main advantage is addressing far more memory (the Punjab Police 2025 question's answer); Testbook adds that bit-width "does not dictate the clock speed".</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"x86 means 86-bit" or "x86 is 64-bit". x86 = 32-bit family; x64 = 64-bit.</li>
+          <li>"64-bit PCs can use 16 EiB of RAM." Only in theory; real limits come from the OS and hardware.</li>
+          <li>"A 32-bit OS can run 64-bit apps slowly." It cannot run them at all.</li>
+          <li>"Linux is a microkernel." It is monolithic (Lesson 3).</li>
+          <li>"macOS is open source because it is Unix-like." It is proprietary.</li>
+          <li>Mixing "4 GB" (exam wording) with the exact 2³² = 4,294,967,296 bytes = 4 GiB. Know both.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="gate">
+      <h2>9. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <p>Copied from Testbook pages that show the exam and the accepted answer:</p>
+      <ul>
+        <li><b>SSC CHSL 2019:</b> Linux "started as a project by a student of Finland" → <b>Linus Torvalds</b>. <b>UPPCL 2022:</b> year → <b>1991</b>. <b>MP ITI Training Officer 2024:</b> first released at the → <b>University of Helsinki</b>.</li>
+        <li><b>DSSSB Librarian 2021:</b> open source among MS-DOS, Linux, Windows NT, Windows Vista → <b>Linux</b>. <b>KVS JSA 2018:</b> multiuser and open source → <b>Linux</b>. <b>KVS JSA 2023:</b> open source among MacOS, UNIX, Android, MS Windows → <b>Android</b>.</li>
+        <li><b>UGC NET Paper 1, Jan 2025:</b> Android developed by → <b>Google</b>. <b>Maharashtra Police 2017:</b> not an OS (Java, Android, Linux, Windows) → <b>Java</b>.</li>
+        <li><b>Rajasthan CET 2023:</b> file system of Windows 10 → <b>NTFS</b>. <b>OSSC BSSO 2022:</b> NTFS stands for → <b>New Technology File System</b>.</li>
+        <li><b>Chhattisgarh SETE 2019:</b> 32-bit program counter → <b>4GB memory locations</b>. <b>Punjab Police Constable 2025:</b> main advantage of 64-bit → <b>directly address a large amount of RAM</b>.</li>
+        <li><b>GATE:</b> no question comparing OSes was found. The <b>2ⁿ</b> address skill is what GATE uses in memory and paging questions (Lesson 27): e.g. 32-bit addresses with 4 KiB pages → 2³² ÷ 2¹² = 2²⁰ = 1,048,576 pages.</li>
+      </ul>
+    </section>
+
+    <!-- 10 -->
+    <section class="block links-list" id="watch">
+      <h2>10. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=32+bit+vs+64+bit+operating+system+explained" target="_blank" rel="noopener">YouTube search: 32-bit vs 64-bit explained</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short one from a known channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=linux+vs+windows+difference" target="_blank" rel="noopener">YouTube search: Linux vs Windows</a></td><td><b>Search link</b>, not a checked video.</td></tr>
+        <tr><td><a href="https://support.microsoft.com/en-us/windows/32-bit-and-64-bit-windows-frequently-asked-questions-c6ca9541-8dce-4d48-0415-94a3faa2e13d" target="_blank" rel="noopener">Microsoft Support: 32-bit and 64-bit Windows FAQ</a></td><td>How to check System type; Windows 11 is 64-bit only.</td></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases" target="_blank" rel="noopener">Microsoft Learn: Memory limits for Windows releases</a></td><td>The official RAM and address-space limits used in section 3.</td></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/windows/win32/winprog64/running-32-bit-applications" target="_blank" rel="noopener">Microsoft Learn: Running 32-bit applications (WOW64)</a></td><td>Short official page on WOW64.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/linux-unix/difference-between-linux-and-windows/" target="_blank" rel="noopener">GeeksforGeeks: Difference between Linux and Windows</a></td><td>Comparison table: licence, kernel, case sensitivity, paths, users.</td></tr>
+      </table>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="revision">
+      <h2>11. Quick revision</h2>
+      <ol>
+        <li><b>Windows</b>: Microsoft, paid, closed, hybrid NT kernel, NTFS. <b>Linux</b>: Torvalds 1991, free, open source (GPL v2), monolithic, ext4 classic. <b>macOS</b>: Apple, closed, Apple computers only, hybrid XNU, APFS, zsh.</li>
+        <li>Linux: <b>case-sensitive</b>, <code>/</code> paths, <b>root</b>; servers, cloud and <b>Android's kernel</b>.</li>
+        <li><b>n bits → 2ⁿ bytes</b>: 2³² = <b>4 GiB</b> ("4 GB"), 2⁶⁴ = <b>16 EiB</b> in theory; real limits from the OS (Windows 10 32-bit: 4 GB; Windows 11 Home: 128 GB).</li>
+        <li><b>64-bit OS runs 32-bit apps (WOW64, Program Files (x86)); 32-bit OS cannot run 64-bit apps.</b> 64-bit OS needs a 64-bit CPU.</li>
+        <li><b>x86</b> = 32-bit, <b>x64</b> = AMD64, <b>ARM64</b> = AArch64. Check: <b>System type</b> (Windows), <b><code>uname -m</code></b> (Linux).</li>
+      </ol>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="practice">
+      <h2>12. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 53 interview, numerical, MCQ and Govt-exam questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Difference)</b> Give five differences between Windows and Linux. Include the licence, the kernel type (Lesson 3) and one everyday difference you would notice while typing file names or paths.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(1) Windows is <b>paid and closed source</b>; Linux is <b>free and open source</b> (GPL v2). (2) Windows uses a <b>hybrid</b> kernel (Windows NT); Linux is <b>monolithic</b>. (3) Linux file names are <b>case-sensitive</b> (<code>File.txt</code> ≠ <code>file.txt</code>); Windows file names are not. (4) Linux paths use <code>/</code>, Windows uses <code>\</code>. (5) Admin account: <b>root</b> vs <b>Administrator</b>. Also: default file system ext4 (classic) vs NTFS; Linux mostly on servers and cloud, Windows mostly on desktops.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Numerical)</b> Show step by step why a 32-bit address can reach exactly 4 GiB. Write the answer in bytes too. Then say how many address bits are needed for 16 GiB.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">n bits give 2ⁿ addresses, one per byte. 2³² = 2² × 2³⁰ = 4 × 1 GiB = <b>4 GiB = 4,294,967,296 bytes</b>. For 16 GiB: 16 GiB = 2⁴ × 2³⁰ = 2³⁴ bytes → <b>34 address bits</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> A 64-bit address space is how many times bigger than a 32-bit one? Write it as a power of 2 and as a normal number. Why does a 64-bit Windows 11 Home PC still not support 16 EiB of RAM?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">2⁶⁴ ÷ 2³² = <b>2³² = 4,294,967,296 times</b>. 2⁶⁴ bytes = 16 EiB is only the <b>theoretical</b> address space. The real limit is set by the OS and the hardware: Microsoft lists <b>128 GB</b> for Windows 11 Home (2 TB Pro, 6 TB Enterprise).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> Your friend's laptop has 8 GB of RAM and a 64-bit CPU, but it runs 32-bit Windows 10. (a) How much RAM can Windows use? (b) Can the friend install a 64-bit app? (c) What should the friend do, and how can they check the system type first?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) At most <b>4 GB</b> (Microsoft's limit for 32-bit Windows 10; 32-bit addresses reach only 2³² bytes). (b) <b>No</b>: a 32-bit OS cannot run 64-bit apps. (c) Install a <b>64-bit</b> Windows (the CPU supports it); first check <b>Settings → System → About → System type</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Concept)</b> On 64-bit Windows, why are there two folders, Program Files and Program Files (x86)? Use the word WOW64 in your answer, and say whether the reverse (a 64-bit app on 32-bit Windows) is possible.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">64-bit Windows runs two kinds of apps. 64-bit apps go into <b>Program Files</b>. 32-bit apps run through <b>WOW64</b> (Windows 32-bit on Windows 64-bit), which keeps them separate: they go into <b>Program Files (x86)</b>, and their system DLLs into SysWOW64. The reverse is <b>not possible</b>: a 32-bit Windows cannot run 64-bit apps.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> The Linux OS was developed by Linus Torvalds in:
+        <div class="opts"><button data-k="a">(a) 1995</button><button data-k="b">(b) 1980</button><button data-k="c">(c) 1991</button><button data-k="d">(d) 1988</button></div>
+        <div class="feedback explain">Answer: <b>(c) 1991</b> (UPPCL Assistant Accountant 2022 exam question).</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M2.</b> A CPU has a 32-bit program counter. This means that the CPU can address:
+        <div class="opts"><button data-k="a">(a) 32 KB memory locations</button><button data-k="b">(b) 32 MB memory locations</button><button data-k="c">(c) 2 GB memory locations</button><button data-k="d">(d) 4 GB memory locations</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. 2³² = 4,294,967,296 = 4 Gi locations (Chhattisgarh SETE 2019).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Which statement is TRUE?
+        <div class="opts"><button data-k="a">(a) A 32-bit OS can run 64-bit applications using emulation</button><button data-k="b">(b) A 64-bit Windows can run 32-bit applications through WOW64</button><button data-k="c">(c) x86 is the name of the 64-bit Intel/AMD architecture</button><button data-k="d">(d) macOS is an open-source operating system</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. A 32-bit OS cannot run 64-bit apps; x86 is the 32-bit family (x64 is 64-bit); macOS is proprietary.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../36-virtualization-vm-container/">← Lesson 36: Virtualization: VM vs Container</a> · <a href="../../index.html">All lessons</a> · Next: Lesson 38: Final Revision: Top OS Interview Q&amp;A (coming soon)</p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

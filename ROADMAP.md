@@ -109,8 +109,8 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | # | Topic | Priority | Status |
 |---|---|---|---|
 | 35 | Linux basics for interviews: commands, permissions, `ps`, `top`, `kill` | 🟡 | ✅ Lesson ready |
-| 36 | Virtualization: VM vs container, hypervisor | 🟢 | ⬜ |
-| 37 | Windows vs Linux vs macOS, 32-bit vs 64-bit OS | 🟢 | ⬜ |
+| 36 | Virtualization: VM vs container, hypervisor | 🟢 | ✅ Lesson ready |
+| 37 | Windows vs Linux vs macOS, 32-bit vs 64-bit OS | 🟢 | ✅ Lesson ready |
 | 38 | Final revision: top OS interview Q&A | 🔴 | ⬜ |
 
 ---
