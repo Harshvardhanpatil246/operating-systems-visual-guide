@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 26: Contiguous Allocation &amp; Fragmentation | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 26</h4>
+    <a href="#why">1. Recall + contiguous allocation</a>
+    <a href="#fixed">2. Fixed partitioning</a>
+    <a href="#variable">3. Variable partitioning, holes</a>
+    <a href="#fits">4. First, best, worst, next fit</a>
+    <a href="#numerical">5. Solved numerical</a>
+    <a href="#fragmentation">6. Internal vs external</a>
+    <a href="#compaction">7. Compaction, 50% rule, paging</a>
+    <a href="#relevance">8. Real world &amp; code</a>
+    <a href="#differences">9. Comparison tables</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (63)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Memory Management</span><span class="pill">~40 min</span></div>
+      <h1>Lesson 26: Contiguous Allocation &amp; Fragmentation</h1>
+      <p class="oneliner">In one line: <b>contiguous allocation</b> gives each process <b>one continuous block</b> of RAM, using <b>fixed partitions</b> (cut in advance) or <b>variable partitions</b> (cut to size from a free <b>hole</b>, chosen by <b>first fit, best fit or worst fit</b>). Memory that is free but unusable is <b>fragmentation</b>: <b>internal</b> (wasted <i>inside</i> a given block) or <b>external</b> (free memory split into small holes <i>between</i> blocks).</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 63 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + contiguous allocation <span class="pill must">🔴 Must learn</span></h2>
+      <div class="explain">
+        <p><b>Quick recall (Lessons 7 and 25):</b> a <b>process</b> needs memory for its text, data, heap and stack. The CPU makes <b>logical addresses</b>; the <b>MMU</b> turns them into <b>physical addresses</b> using the <b>base (relocation) register</b> (where the process starts) and the <b>limit register</b> (its size): physical = base + logical, and logical must be less than the limit.</p>
+        <p><b>Today's question:</b> one base and one limit means the process sits in <b>one continuous piece</b> of RAM. How does the OS cut RAM into such pieces for many processes, and what memory is wasted?</p>
+      </div>
+      <div data-scene="contiguous"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Contiguous</b></td><td>Continuous, side by side, no gap (seats 11, 12, 13, 14 in one row)</td></tr>
+          <tr><td><b>Partition</b></td><td>One block of RAM given to a process</td></tr>
+          <tr><td><b>Hole</b></td><td>A block of <b>free</b> RAM</td></tr>
+          <tr><td><b>Fragmentation</b></td><td>Free memory that is wasted because it cannot be used</td></tr>
+          <tr><td><b>Degree of multiprogramming</b></td><td>How many processes are in RAM at the same time</td></tr>
+        </table>
+        <ul>
+          <li><b>Contiguous memory allocation</b> = each process is loaded into <b>one continuous block</b> (UIC notes, based on Silberschatz: "load each process into a contiguous space").</li>
+          <li>✅ Simple and fast: one base + one limit per process. ❌ A process can start only if <b>one</b> free gap is big enough for all of it.</li>
+          <li>Two ways to cut memory: <b>fixed partitioning</b> (once, at boot) and <b>variable partitioning</b> (to size, when a process arrives).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="fixed">
+      <h2>2. Fixed partitioning → internal fragmentation <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Partitions of 4, 8, 8 and 16 MB (example from GeeksforGeeks' fixed-partitioning page). One process per partition.</p>
+      <div data-scene="fixed"></div>
+      <div class="explain">
+<pre> Partitions:   4 MB          8 MB           8 MB            16 MB
+ ┌────┬─────────────┬──────────────┬──────────────┬──────────────────┐
+ │ OS │ P1=1 │░░ 3 ░│ P2=7    │░1░ │ P3=7    │░1░ │ P4=14       │░2░ │
+ └────┴─────────────┴──────────────┴──────────────┴──────────────────┘
+ ░ = unused space INSIDE a partition = internal fragmentation = 3 + 1 + 1 + 2 = 7 MB</pre>
+        <ul>
+          <li><b>Internal fragmentation</b> = memory given to a process but not used by it. GeeksforGeeks: "the difference between the allocated memory and the memory actually required by the process."</li>
+          <li>P5 (7 MB) must <b>wait</b>, although 7 MB is free in total: it is in 4 pieces locked inside busy partitions. (GeeksforGeeks counts this as external fragmentation too; the <b>main</b> problem of fixed partitioning is internal.)</li>
+          <li>A 20 MB process can <b>never</b> run (largest partition 16 MB); at most <b>4</b> processes fit.</li>
+        </ul>
+        <table>
+          <tr><th>✅ Pros</th><th>❌ Cons</th></tr>
+          <tr><td>Very simple, little OS overhead (Testbook MCQ: fixed partitioning "is simple to implement little operating system overhead")</td><td>Internal fragmentation</td></tr>
+          <tr><td>Quick to decide where a process goes</td><td>Process size ≤ biggest partition; number of processes ≤ number of partitions</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="variable">
+      <h2>3. Variable partitioning, holes → external fragmentation <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">No partitions at boot. Each process gets a block of exactly its size, cut from a free hole.</p>
+      <div data-scene="variable"></div>
+      <div class="explain">
+<pre> Addresses (KB): 0     100        250      350        500        650 700
+ 4 processes:    │ OS  │ P1 150   │ P2 100 │ P3 150   │ P4 150   │ 50 │
+ P2 finishes:    │ OS  │ P1 150   │hole 100│ P3 150   │ P4 150   │ 50 │
+ P5 needs 120 KB → free = 100 + 50 = 150 KB, but no single hole ≥ 120 KB → P5 waits ✖</pre>
+        <ul>
+          <li><b>Hole</b> = block of free memory. Silberschatz slides: "holes of various size are scattered throughout memory". When a process ends next to a hole, the holes <b>merge</b> ("adjacent free partitions combined").</li>
+          <li><b>No internal fragmentation</b>: each block is exactly the process size.</li>
+          <li><b>External fragmentation</b> = "total memory space exists to satisfy a request, but it is not contiguous" (Silberschatz slides).</li>
+        </ul>
+        <table>
+          <tr><th>✅ Pros</th><th>❌ Cons</th></tr>
+          <tr><td>No internal fragmentation</td><td>External fragmentation</td></tr>
+          <tr><td>Any process size (up to free memory); number of processes not fixed</td><td>OS must track holes; compaction costs CPU time</td></tr>
+        </table>
+        <p>🎯 NIC Scientist B 2020: "Contiguous memory allocation having variable size partition suffers from:" → <b>External Fragmentation</b>.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="fits">
+      <h2>4. Placement algorithms: first fit, best fit, worst fit, next fit <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Which hole should a process get when several are big enough? (OSTEP example: holes 10, 30, 20 KB; request 15 KB.)</p>
+      <div data-scene="fits"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Algorithm</th><th>Rule</th><th>Search</th><th>Leftover</th><th>Example (15 KB)</th></tr>
+          <tr><td><b>First fit</b></td><td>The <b>first</b> hole big enough</td><td>Stops at the first fit (fast)</td><td>Any</td><td>30 → left 15</td></tr>
+          <tr><td><b>Best fit</b></td><td>The <b>smallest</b> hole big enough</td><td>Whole list (unless sorted)</td><td>Smallest</td><td>20 → left 5</td></tr>
+          <tr><td><b>Worst fit</b></td><td>The <b>largest</b> hole</td><td>Whole list</td><td>Largest</td><td>30 → left 15</td></tr>
+          <tr><td><b>Next fit</b> <span class="pill imp">🟡</span></td><td>Like first fit, but start from where the last search ended</td><td>Stops at first fit</td><td>Any</td><td>–</td></tr>
+        </table>
+        <ul>
+          <li><b>Which is better?</b> Silberschatz slides: "<b>First-fit and best-fit better than worst-fit in terms of speed and storage utilization</b>." UIC notes: "First and best fits are about equal in terms of storage utilization, but first fit is faster." OSTEP on worst fit: "most studies show that it performs badly".</li>
+          <li>⚠️ That is the general result. In one particular question, any of them can win (section 5 and GATE corner).</li>
+          <li>Best fit leaves <b>tiny useless holes</b>. Testbook: "Best Fit may cause excessive fragmentation by creating many small unusable holes." 🎯 GATE 1991: "best-fit … ensures the memory will never be fragmented" → <b>False</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="numerical">
+      <h2>5. Solved numerical <span class="pill must">🔴 Placement MCQs + GATE</span></h2>
+      <p class="sub">Holes (in address order): 100, 500, 200, 300, 600 KB. Processes (in order): 212, 417, 112, 426 KB. (This exact set appears on Testbook's quiz pages.)</p>
+      <div data-scene="numerical"></div>
+      <div class="explain">
+        <p>⚠️ <b>First read the question: can a leftover be used again?</b> "Variable partitioning", "free blocks", "holes", "allocated portions are removed" → <b>variable holes</b> (the leftover stays a smaller hole). "Fixed size partitions", "space left is not used by any other process" → <b>fixed partitions</b> (one process each; the leftover is wasted).</p>
+        <h3>(a) Variable holes</h3>
+        <table>
+          <tr><th>Process</th><th>First fit</th><th>Best fit</th><th>Worst fit</th></tr>
+          <tr><td>212 KB</td><td>500 → left 288</td><td>300 → left 88</td><td>600 → left 388</td></tr>
+          <tr><td>417 KB</td><td>600 → left 183</td><td>500 → left 83</td><td>500 → left 83</td></tr>
+          <tr><td>112 KB</td><td>288 (rest of the 500) → left 176</td><td>200 → left 88</td><td>388 (rest of the 600) → left 276</td></tr>
+          <tr><td>426 KB</td><td><b>waits</b> ✖ (holes 100, 176, 200, 300, 183)</td><td>600 → left 174 ✔</td><td><b>waits</b> ✖ (holes 100, 83, 200, 300, 276)</td></tr>
+        </table>
+        <p>First fit, step by step: 212 → 100 ✖, 500 ✔. 417 → 100 ✖, 288 ✖, 200 ✖, 300 ✖, 600 ✔. 112 → 100 ✖, <b>288 ✔</b>. 426 → no hole is 426 or more → waits.</p>
+        <h3>(b) Same numbers as fixed partitions (one process each)</h3>
+        <table>
+          <tr><th>Process</th><th>First fit</th><th>Best fit</th><th>Worst fit</th></tr>
+          <tr><td>212 KB</td><td>500 (waste 288)</td><td>300 (waste 88)</td><td>600 (waste 388)</td></tr>
+          <tr><td>417 KB</td><td>600 (waste 183)</td><td>500 (waste 83)</td><td>500 (waste 83)</td></tr>
+          <tr><td>112 KB</td><td>200 (waste 88)</td><td>200 (waste 88)</td><td>300 (waste 188)</td></tr>
+          <tr><td>426 KB</td><td><b>waits</b> (free 100, 300)</td><td>600 (waste 174)</td><td><b>waits</b> (free 100, 200)</td></tr>
+          <tr><td>Internal fragmentation</td><td>559 KB</td><td>433 KB</td><td>659 KB</td></tr>
+        </table>
+        <p><b>Recipe:</b> (1) fixed or variable? (2) list the holes in address order; (3) place each process <b>in the given order</b> by the rule; no hole big enough → it <b>waits</b>; (4) update the list (fixed: mark used; variable: replace the hole by its leftover).</p>
+        <p><b>Solved example 2 (GATE CSE 2026, Set 2):</b> variable holes 20, 4, 25, 18, 7, 9, 15, 12 KB; best fit for P1 = 16 KB, P2 = 9 KB; holes under 8 KB?</p>
+<pre>P1 = 16: holes ≥ 16 are 20, 25, 18 → smallest 18 → leftover 2
+P2 = 9 : holes ≥ 9 are 20, 25, 9, 15, 12 → the exact 9 → nothing left
+Holes now: 20, 4, 25, 2, 7, 15, 12 → under 8 KB: 4, 2, 7 → Answer 3</pre>
+        <p style="color:var(--muted)">Every number here was checked with a small first/best/worst/next-fit simulator (both modes) and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="fragmentation">
+      <h2>6. Internal vs external fragmentation <span class="pill must">🔴 Most asked</span></h2>
+      <p class="sub">Real-world picture: parking a bus. Fixed bus-sized slots vs park-anywhere.</p>
+      <div data-scene="parking"></div>
+      <table>
+        <tr><th>Point</th><th>Internal fragmentation</th><th>External fragmentation</th></tr>
+        <tr><td>Where is the waste?</td><td><b>Inside</b> an allocated block</td><td><b>Between</b> allocated blocks (free holes)</td></tr>
+        <tr><td>Cause</td><td>Block given is <b>bigger</b> than needed (fixed-size blocks)</td><td>Processes leave; free memory <b>splits into scattered holes</b> (variable sizes)</td></tr>
+        <tr><td>Free memory</td><td>Belongs to the block; others can't use it</td><td>Enough in total, but <b>not contiguous</b></td></tr>
+        <tr><td>Typical in</td><td><b>Fixed partitioning</b>, <b>paging</b> (last page)</td><td><b>Variable partitioning</b>, <b>segmentation</b></td></tr>
+        <tr><td>Fix / reduce</td><td>Smaller or better-sized blocks; variable partitioning; smaller pages</td><td><b>Compaction</b>; <b>paging</b> (non-contiguous allocation)</td></tr>
+        <tr><td>Example</td><td>1 MB process in a 4 MB partition → 3 MB wasted</td><td>Holes of 100 + 50 KB; a 120 KB process can't load</td></tr>
+      </table>
+      <ul>
+        <li>Unstop (Basic Q10): fragmentation is "the needless waste of memory caused by allocation and freeing". OSTEP: external fragmentation is when "the free space gets chopped into little pieces of different sizes".</li>
+        <li>✅ Say: "Internal fragmentation is wasted space inside an allocated block; external fragmentation is free memory that is enough in total but split into non-contiguous holes."</li>
+      </ul>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="compaction">
+      <h2>7. Compaction, the 50-percent rule, and why paging exists <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="compaction"></div>
+      <div class="explain">
+<pre> Before: │ OS │ P1 150 │ hole 100 │ P3 150 │ P4 150 │ hole 50 │   P5 (120 KB) waits
+ After:  │ OS │ P1 150 │ P3 150 │ P4 150 │      hole 150      │   P5 fits (30 KB left)
+ P3's base register: 350 K → 250 K     P4's base register: 500 K → 400 K</pre>
+        <ul>
+          <li><b>Compaction</b> = move processes together so all free memory forms one block. Silberschatz slides: "Shuffle memory contents to place all free memory together in one large block." It fixes <b>external</b> fragmentation only.</li>
+          <li><b>Condition:</b> "Compaction is possible only if relocation is dynamic, and is done at execution time" (Silberschatz slides). With execution-time binding (Lesson 25) the OS copies the process and only changes its base register (UIC: "only involves updating the relocation register").</li>
+          <li><b>Cost:</b> OSTEP: "compaction is expensive, as copying segments is memory-intensive and generally uses a fair amount of processor time". Moved processes pause.</li>
+          <li>🎯 <b>50-percent rule:</b> Silberschatz slides: "First fit analysis reveals that given N blocks allocated, 0.5 N blocks lost to fragmentation; 1/3 may be unusable → 50-percent rule". (0.5 N out of 1.5 N = 1/3.)</li>
+          <li><b>Why non-contiguous allocation exists:</b> <b>paging</b> (Lesson 27) cuts a process into equal pages that fit into any free frames; Silberschatz slides: it "Avoids external fragmentation" but "Still have Internal fragmentation". <b>Segmentation</b> (Lesson 28) uses variable-size parts, so external fragmentation can still happen (OSTEP).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="relevance">
+      <h2>8. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>Parking a bus</b> (scene in section 6): bus-sized slots waste space inside (internal); scattered gaps can't take a bus (external); cars moving up = compaction; a bus that splits into coaches = the idea of paging.</li>
+        <li><b>C <code>malloc()</code>/<code>free()</code>:</b> the heap (Lesson 7) gets external fragmentation too. OSTEP: requests "may fail because there is no single contiguous space that can satisfy the request, even though the total amount of free space exceeds the size of the request." C can't compact the heap, because the program holds pointers to its blocks.</li>
+        <li><b>Garbage-collected languages</b> (like Java): OSTEP notes that compaction becomes possible there, because the runtime can find all references.</li>
+        <li><b>Modern OSes</b> use paging (Lessons 27–29) instead of one contiguous block per process. Contiguous allocation is the base idea, used in simple systems, and asked in tests.</li>
+        <li><b>Disks:</b> contiguous <b>file</b> allocation also suffers from external fragmentation (Lesson 32).</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Comparison tables <span class="pill must">🔴 Must learn</span></h2>
+      <h3>Fixed vs variable partitioning</h3>
+      <table>
+        <tr><th>Point</th><th>Fixed (static)</th><th>Variable (dynamic)</th></tr>
+        <tr><td>Partitions made</td><td>Once, at boot</td><td>At run time, per process</td></tr>
+        <tr><td>Size</td><td>Decided in advance (equal or unequal)</td><td>Exactly what the process needs</td></tr>
+        <tr><td>Fragmentation</td><td>Internal (mainly)</td><td>External</td></tr>
+        <tr><td>Process size limit</td><td>Biggest partition</td><td>Free memory</td></tr>
+        <tr><td>Number of processes</td><td>≤ number of partitions</td><td>Flexible</td></tr>
+        <tr><td>Complexity</td><td>Very simple</td><td>OS tracks holes; may need compaction</td></tr>
+      </table>
+      <h3>First fit vs best fit vs worst fit</h3>
+      <table>
+        <tr><th>Point</th><th>First fit</th><th>Best fit</th><th>Worst fit</th></tr>
+        <tr><td>Picks</td><td>First hole big enough</td><td>Smallest hole big enough</td><td>Largest hole</td></tr>
+        <tr><td>Search</td><td>Until the first fit (fastest)</td><td>Whole list</td><td>Whole list</td></tr>
+        <tr><td>Leftover</td><td>Any</td><td>Smallest (often too tiny)</td><td>Largest</td></tr>
+        <tr><td>Textbook verdict</td><td>Good, fastest</td><td>Good, about equal to first fit</td><td>Worse than both</td></tr>
+      </table>
+      <h3>Contiguous vs non-contiguous</h3>
+      <table>
+        <tr><th>Contiguous</th><th>Non-contiguous (paging, segmentation)</th></tr>
+        <tr><td>One continuous block per process</td><td>Spread over many separate blocks</td></tr>
+        <tr><td>One base + limit; simple, fast</td><td>Needs page / segment tables (Lessons 27, 28)</td></tr>
+        <tr><td>Internal (fixed) or external (variable) fragmentation</td><td>Paging: no external fragmentation (some internal)</td></tr>
+      </table>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Contiguous memory allocation gives each process one single continuous block of physical memory, using either fixed partitions created in advance or variable partitions cut to the exact size from a free hole. Fragmentation is free memory that cannot be used. Internal fragmentation is unused space inside an allocated block, because the block is bigger than the process needs. External fragmentation is when the total free memory is enough but it is split into small non-contiguous holes, so a large request still fails."</p>
+      <h3>🗣️ 30-second answer (internal vs external fragmentation)</h3>
+      <p class="say">"Both are wasted memory, but in different places. Internal fragmentation is waste inside an allocated block. For example, with fixed partitions, a 1 MB process in a 4 MB partition wastes 3 MB that nobody else can use. It happens with fixed-size blocks, like fixed partitioning and paging. External fragmentation is waste between blocks. With variable partitions, processes come and go and leave holes, so we may have 150 KB free in total but in pieces of 100 and 50, and a 120 KB process can't load. It is reduced by compaction, which moves processes together to make one big hole, or avoided by paging, which doesn't need contiguous memory. The placement rules first fit, best fit and worst fit decide which hole a process gets; first fit and best fit are generally better than worst fit."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is fragmentation in memory? (Unstop Basic Q10; GeeksforGeeks Q24)</summary>Free memory that is wasted because it can't be used. Internal: inside an allocated block. External: free memory scattered in small non-contiguous holes.</details>
+      <details class="qa"><summary>Q2. Internal vs external fragmentation? (placementpreparation.io Q27; GeeksforGeeks Q82)</summary>Internal: block bigger than needed, waste inside it; fixed partitions, paging. External: enough total free memory but not contiguous; variable partitions, segmentation; fixed by compaction or paging.</details>
+      <details class="qa"><summary>Q3. What is compaction? (GeeksforGeeks Q84)</summary>Moving processes together so all free memory forms one contiguous block. Removes external fragmentation; needs execution-time (dynamic) relocation; costs CPU time.</details>
+      <details class="qa"><summary>Q4. What are first fit, best fit and worst fit?</summary>First hole big enough; smallest hole big enough; largest hole. First fit is the fastest; first and best are better than worst in speed and storage use.</details>
+      <details class="qa"><summary>Q5. Fixed vs variable partitioning?</summary>Fixed: made at boot, one process each, internal fragmentation, size and count limits. Variable: exact-size blocks at run time, no internal fragmentation, but external fragmentation.</details>
+      <details class="qa"><summary>Q6. What is contiguous memory allocation?</summary>Each process gets one continuous block of physical memory, described by one base and one limit.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Is best fit always the best?</summary>No. It leaves tiny useless holes and searches the whole list. In some job sequences first fit places more jobs (ISRO 2018 / GATE 1995).</details>
+      <details class="qa"><summary>Does compaction remove internal fragmentation?</summary>No, only external fragmentation.</details>
+      <details class="qa"><summary>Can we always compact?</summary>Only when relocation is done at execution time (dynamic relocation). Otherwise the moved process's addresses would be wrong.</details>
+      <details class="qa"><summary>Does paging remove all fragmentation?</summary>It removes external fragmentation. Internal fragmentation remains in the last page of a process.</details>
+      <details class="qa"><summary>What is a hole?</summary>A block of free memory between allocated blocks. Adjacent holes merge into one.</details>
+      <details class="qa"><summary>What is the 50-percent rule?</summary>With first fit, for N allocated blocks about 0.5 N more are lost to fragmentation, so up to one third of memory may be unusable.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Swapping the two: scattered free holes are <b>external</b>, not internal.</li>
+          <li>"Best fit never fragments memory." False (GATE 1991): it creates tiny holes.</li>
+          <li>"Compaction fixes internal fragmentation." It fixes <b>external</b>.</li>
+          <li>"Paging has no fragmentation." It still has <b>internal</b> fragmentation.</li>
+          <li>In numericals: putting two processes into one <b>fixed</b> partition, or forgetting that in <b>variable</b> mode the leftover is a new hole.</li>
+          <li>Placing processes out of order. Always use the <b>given order</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CSE 2015 (Set 2):</b> partitions 200, 400, 600, 500, 300, 250 KB; processes 357, 210, 468, 491 KB; best fit → <b>200 KB and 300 KB</b> are not allotted (357 → 400, 210 → 250, 468 → 500, 491 → 600).</li>
+        <li><b>GATE CSE 2026 (Set 2):</b> variable holes 20, 4, 25, 18, 7, 9, 15, 12 KB; best fit for 16 KB and 9 KB → holes under 8 KB = <b>3</b>.</li>
+        <li><b>GATE CSE 2020:</b> no hole fits exactly → "The hole created by best fit is <b>never larger</b> than the hole created by first fit" is TRUE. ("Worst fit always larger than first fit" is false: they can be equal.)</li>
+        <li><b>GATE CSE 1996:</b> 1000 KB, variable partitions, no compaction, partitions 200 and 260 KB → free 540 KB in at most 3 holes → 180 each in the worst case → smallest request that <b>could</b> be denied = <b>181</b>. Method: n partitions → n + 1 holes; (free ÷ (n + 1), rounded up) + 1.</li>
+        <li><b>GATE CSE 1994:</b> free blocks 150 and 350 between used ones; requests 300, 25, 125, 50 → <b>first fit but not best fit</b>.</li>
+        <li><b>ISRO CS 2018</b> (= GATE CSE 1995, subjective): 1000 K; jobs 200, 350, 300; job 1 finishes; jobs 120, 150, 80 → <b>first fit</b> performs better (best fit is left with 50 K and 30 K holes for the 80 K job).</li>
+        <li><b>GATE CSE 1991:</b> "best fit ensures memory is never fragmented" → <b>False</b>.</li>
+        <li><b>IBPS SO IT Officer Mains 2025</b> (memory-based paper, Adda247): external fragmentation is commonly associated with → <b>contiguous memory allocation</b>.</li>
+        <li><b>NIC Scientist B 2020:</b> variable-size partitions suffer from → <b>external fragmentation</b> (Testbook notes the question was later dropped).</li>
+        <li><b>50-percent rule:</b> N allocated → 0.5 N lost → <b>1/3</b> may be unusable.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=FrTttJLN7Kw" target="_blank" rel="noopener">Gate Smashers: L-5.2 Memory management Techniques, Contiguous and non-Contiguous (YouTube)</a></td><td>Board lecture: contiguous vs non-contiguous techniques. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=bK-VhQA512c" target="_blank" rel="noopener">Gate Smashers: L-5.3 Internal Fragmentation, Fixed size Partitioning (YouTube)</a></td><td>Fixed partitions and internal fragmentation. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=N3rG_1CEQkQ" target="_blank" rel="noopener">Gate Smashers: L-5.5 First Fit, Next Fit, Best Fit, Worst fit Memory Allocation (YouTube)</a></td><td>The four placement rules with an example. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=variable+partitioning+external+fragmentation+compaction+operating+system" target="_blank" rel="noopener">YouTube search: variable partitioning, external fragmentation, compaction</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/partition-allocation-methods-in-memory-management/" target="_blank" rel="noopener">GeeksforGeeks: Partition Allocation Methods</a></td><td>First, best, worst and next fit with an example.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/difference-between-internal-and-external-fragmentation/" target="_blank" rel="noopener">GeeksforGeeks: Internal vs External Fragmentation</a></td><td>Text + comparison table.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf" target="_blank" rel="noopener">OSTEP: Free-Space Management (PDF)</a></td><td>Free textbook chapter: best, worst, first and next fit on a free list (the 10, 30, 20 example). Optional.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Contiguous allocation</b> = one continuous block per process (one base + one limit).</li>
+        <li><b>Fixed partitioning</b> → one process per partition → <b>internal</b> fragmentation, size and count limits. <b>Variable partitioning</b> → exact size → <b>external</b> fragmentation (scattered holes).</li>
+        <li><b>First fit</b> = first hole big enough (fastest); <b>best fit</b> = smallest big-enough hole (tiny leftovers); <b>worst fit</b> = largest hole; <b>next fit</b> = first fit from the last position. First and best beat worst.</li>
+        <li><b>Numericals:</b> fixed or variable? Place processes <b>in order</b>; no big-enough hole → the process <b>waits</b>.</li>
+        <li><b>Compaction</b> fixes external fragmentation, needs execution-time relocation, is costly. <b>50-percent rule:</b> 1/3 may be unusable. <b>Paging</b> (Lesson 27) avoids external fragmentation.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 63 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is contiguous memory allocation? Explain fixed partitioning and variable partitioning, using the words <i>partition</i> and <i>hole</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Contiguous allocation means every process gets <b>one continuous block</b> of RAM, so one base register and one limit register describe it. In <b>fixed partitioning</b>, memory is cut into a fixed number of <b>partitions</b> once, at boot; each partition holds one process, and the unused part inside it is wasted. In <b>variable partitioning</b>, nothing is cut in advance: when a process arrives, the OS cuts a block of exactly its size from a <b>hole</b> (a block of free memory); when processes leave, their blocks become holes again.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Difference)</b> What is the difference between internal and external fragmentation? Give one small example with numbers for each, and say which kind of partitioning mainly causes which.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Internal</b>: waste <b>inside</b> an allocated block, because the block is bigger than needed. Example: a 1 MB process in a 4 MB partition wastes 3 MB. Mainly caused by <b>fixed</b> partitioning (also paging). <b>External</b>: enough free memory in total, but split into holes <b>between</b> blocks, none big enough. Example: holes of 100 KB and 50 KB (150 KB free), but a 120 KB process can't load. Mainly caused by <b>variable</b> partitioning (also segmentation). External fragmentation is fixed by compaction or avoided by paging.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> Free holes, in address order: 300, 400, 100, 150 KB. Processes in order: 140, 80, 260, 340 KB. A leftover stays a smaller hole (variable partitioning). Place every process with (a) first fit, (b) best fit, (c) worst fit. Which processes must wait?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">
+          <table>
+            <tr><th>Process</th><th>(a) First fit</th><th>(b) Best fit</th><th>(c) Worst fit</th></tr>
+            <tr><td>140</td><td>300 → left 160</td><td>150 → left 10</td><td>400 → left 260</td></tr>
+            <tr><td>80</td><td>160 (rest of 300) → left 80</td><td>100 → left 20</td><td>300 → left 220</td></tr>
+            <tr><td>260</td><td>400 → left 140</td><td>300 → left 40</td><td>260 (rest of 400) → left 0</td></tr>
+            <tr><td>340</td><td><b>waits</b> (holes 80, 140, 100, 150)</td><td>400 → left 60 ✔</td><td><b>waits</b> (holes 220, 100, 150)</td></tr>
+          </table>
+          Best fit places all four; with first fit and worst fit, the 340 KB process waits.
+        </div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> A system has 150 KB free, in two holes of 100 KB and 50 KB, but a 120 KB process cannot be loaded. Name the problem. Give two ways to solve it, and for one of them say what condition it needs and what it costs.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>External fragmentation</b>: 150 KB is free in total, but no single hole is 120 KB. Fix 1: <b>compaction</b>: move the processes together so the holes join into one 150 KB hole. It needs <b>execution-time (dynamic) relocation</b> (the OS only changes each moved process's base register), and it <b>costs CPU time</b> while the moved processes pause. Fix 2: <b>non-contiguous allocation</b> such as paging (Lesson 27), so the process does not need one continuous block.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Numerical, GATE style)</b> A 1200 KB memory is managed using variable partitions but no compaction. It currently has three partitions of 100 KB, 200 KB and 300 KB. What is the smallest allocation request (in KB) that could be denied?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>151 KB.</b> Free = 1200 − (100 + 200 + 300) = 600 KB. Three partitions can split it into at most 4 holes. In the worst arrangement the holes are equal: 600 ÷ 4 = 150 KB each, so a 151 KB request fits nowhere. Any request up to 150 KB always fits, because four holes adding up to 600 KB cannot all be smaller than 150. (Same method as GATE 1996, where the answer is 181.)</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Internal fragmentation mainly occurs in:
+        <div class="opts"><button data-k="a">(a) Variable (dynamic) partitioning</button><button data-k="b">(b) Fixed (static) partitioning</button><button data-k="c">(c) Compaction</button><button data-k="d">(d) Segmentation</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. A process rarely fills its fixed partition exactly, so space inside it is wasted. Variable partitioning and segmentation mainly cause external fragmentation; compaction is a fix.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which statement is TRUE?
+        <div class="opts"><button data-k="a">(a) Best fit ensures that memory is never fragmented</button><button data-k="b">(b) Worst fit leaves the smallest leftover hole</button><button data-k="c">(c) First fit and best fit are generally better than worst fit in speed and storage use</button><button data-k="d">(d) Compaction removes internal fragmentation</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>, the standard textbook result. (a) is false (GATE 1991), (b) worst fit leaves the <b>largest</b> leftover, (d) compaction removes <b>external</b> fragmentation.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Free holes (in address order) are 10 KB, 30 KB and 20 KB. A request for 15 KB arrives. Using <b>best fit</b>, which hole is used?
+        <div class="opts"><button data-k="a">(a) 10 KB</button><button data-k="b">(b) 30 KB</button><button data-k="c">(c) 20 KB</button><button data-k="d">(d) The request cannot be placed</button></div>
+        <div class="feedback explain">Answer: <b>(c) 20 KB</b>: the smallest hole that is big enough, leaving 5 KB. First fit and worst fit would both use the 30 KB hole.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../25-memory-basics/">← Lesson 25: Logical vs Physical Address, MMU, Memory Hierarchy</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../27-paging-page-table-tlb/">Lesson 27: Paging, Page Table, TLB →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

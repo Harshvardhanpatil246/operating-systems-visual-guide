@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 33: Disk Scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK) | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 33</h4>
+    <a href="#why">1. Recall + why we need it</a>
+    <a href="#structure">2. Inside a hard disk</a>
+    <a href="#access-time">3. Disk access time</a>
+    <a href="#fcfs">4. FCFS (+ how to solve)</a>
+    <a href="#sstf">5. SSTF</a>
+    <a href="#scan-look">6. SCAN (elevator) and LOOK</a>
+    <a href="#cscan-clook">7. C-SCAN and C-LOOK</a>
+    <a href="#numericals">8. More numericals + exam rules</a>
+    <a href="#differences">9. Comparison table</a>
+    <a href="#relevance">10. Real world &amp; SSDs</a>
+    <a href="#interview">11. Interview preparation</a>
+    <a href="#gate">12. GATE / Govt corner</a>
+    <a href="#watch">13. Watch more</a>
+    <a href="#revision">14. Quick revision</a>
+    <a href="#practice">15. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill gate">🎯 Numericals</span><span class="pill">Module 7 · Storage &amp; Files</span><span class="pill">~45 min</span></div>
+      <h1>Lesson 33: Disk Scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK)</h1>
+      <p class="oneliner">In one line: many disk requests wait in a queue, and the OS picks the <b>order</b> in which to serve them so that the disk's read/write head moves <b>as little as possible</b>. Less head movement means less <b>seek time</b> and a faster disk.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + why do we need it? <span class="pill imp">🟡 Important</span></h2>
+      <div class="explain">
+        <p><b>Quick recall:</b> <b>Lesson 6</b>: the disk is an <b>I/O device</b>, much slower than the CPU; when it finishes a read it raises an <b>interrupt</b>. <b>Lesson 8</b>: a process that waits for the disk is in the <b>Waiting</b> state. <b>Lesson 14</b>: <b>FCFS</b> serves in arrival order (fair, no starvation); <b>SJF</b> runs the shortest job first (fast on average, but long jobs can <b>starve</b>). <b>Lesson 32</b>: a file's blocks sit on the disk (contiguous, linked or indexed allocation).</p>
+        <p><b>Today's question:</b> many processes ask the disk for data at the same time. In which order should the disk serve them?</p>
+        <ul>
+          <li>Pending requests wait in a <b>disk queue</b>. Each request names a <b>cylinder</b> (a track position, section 2).</li>
+          <li>Before reading, the head must physically <b>move</b> to that cylinder. This movement, the <b>seek</b>, is slow and mechanical. GeeksforGeeks (interview Q97) calls seek time "usually the largest component of disk access time".</li>
+          <li>So the OS <b>reorders</b> the queue to cut the total head movement. That is <b>disk scheduling</b> (Wikipedia: I/O scheduling is "sometimes called disk scheduling").</li>
+          <li>The same idea as CPU scheduling, but the "cost" of a job here is the <b>distance the head moves</b>. OSTEP (a free OS textbook): the disk scheduler "will try to follow the principle of SJF (shortest job first)".</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="structure">
+      <h2>2. Inside a hard disk: the words you need <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Platter → surface → track → sector. Same track on every surface = cylinder.</p>
+      <div data-scene="disk-structure"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Platter</b></td><td>A round, flat, spinning plate that stores data. All platters spin together on one <b>spindle</b> (the central axle). It spins very fast: OSTEP gives typical values of 7,200 to 15,000 <b>RPM</b> (rotations per minute).</td></tr>
+          <tr><td><b>Surface</b></td><td>One side of a platter. Each platter has 2 surfaces (OSTEP).</td></tr>
+          <tr><td><b>Track</b></td><td>One ring on a surface. UIC course notes: surfaces are "divided into a number of concentric rings called tracks".</td></tr>
+          <tr><td><b>Sector</b></td><td>A piece of a track: the smallest unit the disk reads or writes, "traditionally containing 512 bytes" (UIC).</td></tr>
+          <tr><td><b>Read/write head</b></td><td>Reads and writes the data. One head per surface (OSTEP).</td></tr>
+          <tr><td><b>Arm</b></td><td>Holds a head. All arms are joined in one arm assembly, so <b>all heads move together</b> (UIC).</td></tr>
+          <tr><td><b>Cylinder</b></td><td>"The collection of all tracks that are the same distance from the edge of the platter" (UIC). Track 40 of every surface = cylinder 40. Number of cylinders = tracks per surface.</td></tr>
+        </table>
+        <p><b>Capacity</b> = surfaces × tracks per surface × sectors per track × bytes per sector. 🎯 GATE 2007: 16 surfaces, 128 tracks, 256 sectors, 512 bytes → 2<sup>4</sup>·2<sup>7</sup>·2<sup>8</sup>·2<sup>9</sup> = 2<sup>28</sup> bytes = <b>256 MB</b>; sectors = 2<sup>19</sup> → <b>19 bits</b> to name one sector.</p>
+        <p>In scheduling numericals, the words <b>cylinder</b> and <b>track</b> are used the same way: "head movement = number of cylinders (or tracks) crossed".</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="access-time">
+      <h2>3. Disk access time = seek + rotational latency + transfer <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Three steps for every request. The first two are mechanical, so they are slow.</p>
+      <div data-scene="access-time"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Part</th><th>What it is</th><th>How to find it</th></tr>
+          <tr><td><b>Seek time</b></td><td>Time to move the head to the right track/cylinder. UIC: "the time required to move the heads from one cylinder to another".</td><td>Usually <b>given</b> (average seek time), or cylinders moved × time per cylinder.</td></tr>
+          <tr><td><b>Rotational latency</b></td><td>Waiting for the wanted sector to spin under the head. UIC: "the amount of time required for the desired sector to rotate around and come under the read-write head".</td><td><b>Average = half a rotation</b>. Worst case = one full rotation.</td></tr>
+          <tr><td><b>Transfer time</b></td><td>Time to actually read/write the data as it passes the head.</td><td>Data size ÷ transfer rate, or (sectors read ÷ sectors per track) × one rotation.</td></tr>
+        </table>
+<pre>One rotation (ms)          = 60,000 ÷ RPM            (60 seconds × 1000 ms)
+Average rotational latency = ½ × one rotation
+Disk access time           = seek time + rotational latency + transfer time   (+ controller time, if given)</pre>
+        <p style="color:var(--muted)"><b>Controller time</b> = extra time added by the disk's controller electronics. Add it only when a question gives it.</p>
+        <table>
+          <tr><th>RPM</th><th>One rotation</th><th>Average rotational latency</th></tr>
+          <tr><td>6,000</td><td>10 ms</td><td>5 ms</td></tr>
+          <tr><td>7,200</td><td>8.33 ms</td><td>4.17 ms</td></tr>
+          <tr><td>10,000</td><td>6 ms</td><td>3 ms</td></tr>
+          <tr><td>15,000</td><td>4 ms</td><td>2 ms</td></tr>
+        </table>
+        <p><b>Solved example:</b> average seek 4 ms, 6000 RPM, read 4 KB at 40 MB/s (take 1 MB = 1000 KB here).</p>
+<pre>Step 1: seek                        = 4 ms (given)
+Step 2: one rotation = 60,000 ÷ 6000 = 10 ms → average latency = 10 ÷ 2 = 5 ms
+Step 3: transfer = 4 KB ÷ 40,000 KB/s = 0.0001 s = 0.1 ms
+Step 4: access time = 4 + 5 + 0.1    = 9.1 ms</pre>
+        <p><b>Real disk (OSTEP):</b> a 15,000 RPM drive with 4 ms average seek: 4 ms seek + 2 ms rotation + about 30 microseconds transfer ≈ <b>6 ms</b> for a random 4 KB read. The transfer is tiny; seek and rotation dominate. That is why the OS tries to cut seeks.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="fcfs">
+      <h2>4. FCFS (First Come First Served) + how to solve any numerical <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">One request queue for every algorithm: cylinders 0–199, head at 53, requests 98, 183, 37, 122, 14, 124, 65, 67 (arrival order).</p>
+      <div data-scene="fcfs-chart"></div>
+      <div class="explain">
+        <h3>How to solve any disk-scheduling numerical (5 steps)</h3>
+        <ol>
+          <li>Write down: head position, the queue in arrival order, the disk range (0 to last cylinder) and, for the SCAN family, the <b>direction</b>.</li>
+          <li>Find the <b>service order</b> using the algorithm's rule. For the SCAN family, sort the requests and split them into "above the head" and "below the head".</li>
+          <li>Add any end cylinder the head touches (0 or the last cylinder) to the path.</li>
+          <li><b>Head movement</b> = sum of |next − current| for every move.</li>
+          <li>If asked for time: total time = cylinders moved × time per cylinder.</li>
+        </ol>
+        <p><b>FCFS rule:</b> serve requests in arrival order (a FIFO queue, like FCFS CPU scheduling in Lesson 14).</p>
+        <table>
+          <tr><th>Move</th><th>From → To</th><th>Cylinders</th></tr>
+          <tr><td>1</td><td>53 → 98</td><td>45</td></tr>
+          <tr><td>2</td><td>98 → 183</td><td>85</td></tr>
+          <tr><td>3</td><td>183 → 37</td><td>146</td></tr>
+          <tr><td>4</td><td>37 → 122</td><td>85</td></tr>
+          <tr><td>5</td><td>122 → 14</td><td>108</td></tr>
+          <tr><td>6</td><td>14 → 124</td><td>110</td></tr>
+          <tr><td>7</td><td>124 → 65</td><td>59</td></tr>
+          <tr><td>8</td><td>65 → 67</td><td>2</td></tr>
+          <tr><td colspan="2"><b>Total</b></td><td><b>640</b></td></tr>
+        </table>
+        <p>640 is the well-known textbook answer (UIC notes: SSTF brings it "down from 640"; Gordon College notes show the same sum). UIC points at "the wild swing from cylinder 122 to 14 and then back to 124".</p>
+        <ul>
+          <li>✅ Simple, fair (arrival order), <b>no starvation</b>.</li>
+          <li>❌ Ignores where the head is → wild swings → large total movement.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="sstf">
+      <h2>5. SSTF (Shortest Seek Time First) <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Always go to the nearest pending request, in either direction.</p>
+      <div data-scene="sstf-chart"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Head at</th><th>Nearest pending request (distance)</th><th>Cylinders moved</th></tr>
+          <tr><td>53</td><td>65 (12) · 37 is 16 away</td><td>12</td></tr>
+          <tr><td>65</td><td>67 (2)</td><td>2</td></tr>
+          <tr><td>67</td><td>37 (30) · 98 is 31 away</td><td>30</td></tr>
+          <tr><td>37</td><td>14 (23)</td><td>23</td></tr>
+          <tr><td>14</td><td>98 (84): nothing left below</td><td>84</td></tr>
+          <tr><td>98</td><td>122 (24)</td><td>24</td></tr>
+          <tr><td>122</td><td>124 (2)</td><td>2</td></tr>
+          <tr><td>124</td><td>183 (59)</td><td>59</td></tr>
+          <tr><td colspan="2"><b>Total</b> (order 65, 67, 37, 14, 98, 122, 124, 183)</td><td><b>236</b></td></tr>
+        </table>
+        <ul>
+          <li><b>Much better than FCFS</b> (236 vs 640). UIC: SSTF "reduces the total head movement to 236 cylinders, down from 640". GATE 1999: "nearest cylinder next" gives the <b>best throughput</b> (requests served per second).</li>
+          <li>❌ <b>Starvation:</b> UIC: SSTF "may lead to starvation if a constant stream of requests arrives for the same general area of the disk". Same problem as SJF (Lesson 14).</li>
+          <li>❌ <b>Not optimal:</b> UIC: the movement "could be reduced still further to 208 by starting with 37 and then 14 first". SSTF is greedy.</li>
+          <li>Tie (two requests equally near)? Follow the question. If it gives no rule, this course <b>keeps the current direction</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="scan-look">
+      <h2>6. SCAN (elevator) and LOOK <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Sweep in one direction, serving everything on the way; then reverse. Here the head moves towards 199.</p>
+      <div data-scene="scan-look-chart"></div>
+      <div class="explain">
+        <table>
+          <tr><th></th><th>SCAN (elevator)</th><th>LOOK</th></tr>
+          <tr><td>Rule</td><td>Go in the current direction to the <b>end of the disk</b> (199), then reverse</td><td>Go only as far as the <b>last request</b> (183), then reverse</td></tr>
+          <tr><td>Path</td><td>53 → 65 → 67 → 98 → 122 → 124 → 183 → <b>199</b> → 37 → 14</td><td>53 → 65 → 67 → 98 → 122 → 124 → 183 → 37 → 14</td></tr>
+          <tr><td>Movement</td><td>(199 − 53) + (199 − 14) = 146 + 185 = <b>331</b></td><td>(183 − 53) + (183 − 14) = 130 + 169 = <b>299</b></td></tr>
+          <tr><td>If moving towards 0 first</td><td>53 + 183 = <b>236</b> (the Silberschatz-style figure; Gordon College notes)</td><td><b>208</b> (Gordon College notes)</td></tr>
+        </table>
+        <ul>
+          <li><b>Shortcut</b> (one change of direction): total = |turning point − start| + |turning point − last cylinder served|.</li>
+          <li><b>Elevator analogy</b> (OSTEP): a lift going down from floor 10 to 1 does not go up to 4 just because floor 4 is "closer". It keeps its direction. "In disks, it just prevents starvation."</li>
+          <li>UIC: LOOK improves SCAN by "looking ahead at the queue of pending requests, and not moving the heads any farther towards the end of the disk than is necessary".</li>
+          <li>For the same direction, LOOK never moves more than SCAN (checked on 2,000 random queues with our simulator).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="cscan-clook">
+      <h2>7. C-SCAN and C-LOOK (circular: serve in one direction only) <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Serve while moving up; then jump back without serving anything; then serve upwards again.</p>
+      <div data-scene="cscan-clook-chart"></div>
+      <div class="explain">
+        <table>
+          <tr><th></th><th>C-SCAN</th><th>C-LOOK</th></tr>
+          <tr><td>Rule</td><td>Up to the <b>end</b> (199), jump to the <b>start</b> (0), continue up</td><td>Up to the <b>last request</b> (183), jump to the <b>lowest request</b> (14), continue up</td></tr>
+          <tr><td>Path</td><td>53 → … → 183 → 199 ⇢ 0 → 14 → 37</td><td>53 → … → 183 ⇢ 14 → 37</td></tr>
+          <tr><td>Return jump <b>counted</b></td><td>146 + 199 + 37 = <b>382</b></td><td>130 + 169 + 23 = <b>322</b></td></tr>
+          <tr><td>Return jump not counted</td><td>146 + 37 = 183</td><td>130 + 23 = 153</td></tr>
+        </table>
+        <p>🔴 <b>Return-jump convention (questions differ):</b> GATE 2016's accepted answer (346, C-LOOK) counts the jump; GeeksforGeeks' worked examples and Testbook's C-SCAN solution (193) also count it. ✅ <b>This course:</b> count the return jump unless the question says otherwise, and write your convention in one line in descriptive answers.</p>
+        <ul>
+          <li><b>Why circular?</b> OSTEP: C-SCAN "is a bit more fair to inner and outer tracks, as pure back-and-forth SCAN favors the middle tracks". UIC: C-SCAN treats "all requests in a circular queue fashion".</li>
+          <li>Testbook: C-SCAN is "also known as the 'Circular Elevator Algorithm'".</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="numericals">
+      <h2>8. More solved numericals + the exam rules <span class="pill must">🔴 GATE + placement MCQs</span></h2>
+      <div class="explain">
+        <p><b>Solved 1 (time from movement, GATE 2009):</b> 100 cylinders, head at 50, requests 4, 34, 10, 7, 19, 73, 2, 15, 6, 20, SSTF, 1 ms per cylinder.</p>
+<pre>SSTF order: 50 → 34 → 20 → 19 → 15 → 10 → 7 → 6 → 4 → 2 → 73
+Moves:         16 + 14 + 1 + 4 + 5 + 3 + 1 + 2 + 2 + 71 = 119 cylinders
+Time = 119 × 1 ms = 119 ms        (options were 95, 119, 233, 276)</pre>
+        <p><b>Solved 2 (FCFS vs SSTF, GATE 1995):</b> tracks 0–99, head at 55, queue 10, 70, 75, 23, 65.</p>
+        <table>
+          <tr><th>Algorithm</th><th>Path</th><th>Moves</th><th>Total</th></tr>
+          <tr><td>FCFS</td><td>55 → 10 → 70 → 75 → 23 → 65</td><td>45 + 60 + 5 + 52 + 42</td><td><b>204</b></td></tr>
+          <tr><td>SSTF</td><td>55 → 65 → 70 → 75 → 23 → 10</td><td>10 + 5 + 5 + 52 + 13</td><td><b>85</b></td></tr>
+        </table>
+        <p><b>Solved 3 (access time for a whole file, GATE 2015 Set 1):</b> seek 4 ms, 10,000 RPM, 600 sectors per track, file of 2000 sectors, every sector needs a seek, average latency = half a rotation.</p>
+<pre>One rotation = 60,000 ÷ 10,000 = 6 ms → average latency = 3 ms
+Transfer of one sector = 6 ms ÷ 600 = 0.01 ms
+Per sector = 4 + 3 + 0.01 = 7.01 ms  →  2000 × 7.01 = 14,020 ms</pre>
+        <h3>🔴 Read the question: the conventions that change the answer</h3>
+        <table>
+          <tr><th>Check</th><th>What to do</th></tr>
+          <tr><td>Direction</td><td>Use the given direction. If only the previous request is given, the head is moving <b>from it towards the current cylinder</b> (GATE IT 2004: previous 90, now 120 → moving up; Testbook: "just finished 125, now at 143" → moving up).</td></tr>
+          <tr><td>SCAN vs LOOK</td><td>SCAN goes to the disk end (GATE 2001's elevator answer, 33.6 ms, goes to track 99). LOOK turns at the last request. ⚠ GATE 2015 Set 1's wording is disputed (GATE corner).</td></tr>
+          <tr><td>Return jump</td><td>C-SCAN / C-LOOK: count it unless told otherwise (GATE 2016: 346).</td></tr>
+          <tr><td>Last cylinder</td><td>"cylinders 0 to 199" or "200 cylinders" → end = 199. "201 cylinders, 0 to 200" → end = 200.</td></tr>
+          <tr><td>Request at the head's cylinder</td><td>Served first with 0 movement. It still counts as a serviced request (GATE 2014: 100 is served first).</td></tr>
+          <tr><td>SSTF tie</td><td>Follow the question; if no rule is given, keep the current direction (this course).</td></tr>
+        </table>
+        <p style="color:var(--muted)">Every number on this page and in the animations was checked with a small disk-scheduling simulator (all six algorithms, both directions, return jump on/off) and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. All six compared <span class="pill must">🔴 Most asked</span></h2>
+      <div data-scene="compare-all"></div>
+      <table>
+        <tr><th>Algorithm</th><th>Rule</th><th>Classic queue (head 53, moving up)</th><th>Starvation?</th><th>Notes / when used</th></tr>
+        <tr><td><b>FCFS</b></td><td>Arrival order</td><td>640</td><td>No</td><td>Fair and simple; wild swings. Fine for very light load.</td></tr>
+        <tr><td><b>SSTF</b></td><td>Nearest request next</td><td>236</td><td><b>Yes</b> (far requests)</td><td>Least movement here, best throughput; not always optimal (208 possible).</td></tr>
+        <tr><td><b>SCAN</b> (elevator)</td><td>Sweep to the disk end, reverse</td><td>331</td><td>No</td><td>Middle cylinders served more often than the edges.</td></tr>
+        <tr><td><b>C-SCAN</b></td><td>Sweep one way to the end, jump to the start</td><td>382 (183 without the jump)</td><td>No</td><td>More uniform waiting time.</td></tr>
+        <tr><td><b>LOOK</b></td><td>Like SCAN, turn at the last request</td><td>299</td><td>No</td><td>Saves the empty trip to the end.</td></tr>
+        <tr><td><b>C-LOOK</b></td><td>Like C-SCAN, turn at the last request, jump to the lowest request</td><td>322 (153 without the jump)</td><td>No</td><td>Uniform waiting, less movement than C-SCAN.</td></tr>
+      </table>
+      <p><b>Which to choose?</b> UIC notes: "With very low loads all algorithms are equal, since there will normally only be one request to process at a time"; "For slightly larger loads, SSTF offers better performance than FCFS, but may lead to starvation when loads become heavy enough"; "For busier systems, SCAN and LOOK algorithms eliminate starvation problems."</p>
+      <h3>FCFS / SSTF here vs FCFS / SJF in CPU scheduling (Lesson 14)</h3>
+      <table>
+        <tr><th></th><th>CPU scheduling (Lesson 14)</th><th>Disk scheduling (this lesson)</th></tr>
+        <tr><td>What waits</td><td>Processes in the ready queue</td><td>I/O requests in the disk queue</td></tr>
+        <tr><td>"Cost" of a job</td><td>Burst time</td><td>Distance the head must move (seek)</td></tr>
+        <tr><td>Arrival order</td><td>FCFS: no starvation, convoy effect</td><td>FCFS: no starvation, wild swings</td></tr>
+        <tr><td>Shortest first</td><td>SJF: lowest average waiting time, long jobs can starve</td><td>SSTF: low movement, far requests can starve</td></tr>
+        <tr><td>What we measure</td><td>Waiting / turnaround time</td><td>Total head movement (cylinders), or seek time</td></tr>
+      </table>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="relevance">
+      <h2>10. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>A lift in an office building</b> = SCAN. People press floors in random order (requests). The lift goes up stopping at every requested floor, then comes down. If it always went to the nearest call (SSTF), someone on the top floor could wait forever.</li>
+        <li><b>SSDs</b> <span class="pill aware">🟢 Awareness</span>: an SSD (solid state drive) has no moving head. Wikipedia: "solid state memory devices have a constant seek time independent of location". UIC notes: with SSDs, "certain problems such as the scheduling of disk accesses simply do not apply". So these algorithms matter mainly for spinning hard disks (HDD).</li>
+        <li><b>Who schedules today?</b> <span class="pill aware">🟢</span> OSTEP: modern disks have "sophisticated internal schedulers themselves"; the OS usually picks "what it thinks the best few requests are (say 16)" and the disk orders them. Linux offers I/O schedulers named <code>mq-deadline</code>, <code>bfq</code>, <code>kyber</code> and <code>none</code> (Wikipedia: I/O scheduling).</li>
+        <li><b>For a software engineer:</b> random small reads on a hard disk are slow because each one pays a seek and a rotation. OSTEP's tip: "When at all possible, transfer data to and from disks in a sequential manner." This is why databases and log files prefer sequential writes, and why contiguous allocation (Lesson 32) reads fast.</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="interview">
+      <h2>11. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Disk scheduling is how the operating system decides the order in which pending disk I/O requests are served. The goal is to reduce the total movement of the disk head, which reduces seek time and increases throughput. Common algorithms are FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"On a hard disk, every request pays a seek, which is moving the arm to the right cylinder, then rotational latency, waiting for the sector to spin under the head, and then the transfer. Seek is usually the biggest part, so when many requests are waiting, the OS reorders them to cut head movement. FCFS serves them in arrival order: fair, but the head swings a lot. SSTF always picks the nearest request: very little movement, but far requests can starve. SCAN, the elevator algorithm, sweeps from one end to the other and back, so nobody starves. C-SCAN serves in one direction only and jumps back, which gives more uniform waiting. LOOK and C-LOOK are the same but turn at the last request instead of the disk end. On SSDs there is no moving head, so these algorithms matter much less."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. Explain the concept of disk scheduling. Why is it important? (Unstop Advanced Q13; placementpreparation.io Q33)</summary>The OS decides the order in which pending disk requests are served, to reduce head movement (seek time) and so improve throughput and response time. Without it, the head would swing back and forth in arrival order.</details>
+      <details class="qa"><summary>Q2. What are common disk scheduling algorithms, and how do they work? (placementpreparation.io Q34)</summary>FCFS: arrival order. SSTF: nearest request next. SCAN: sweep to the end and reverse (elevator). C-SCAN: sweep one way, jump back to the start. LOOK / C-LOOK: like SCAN / C-SCAN but turn at the last request.</details>
+      <details class="qa"><summary>Q3. What is seek time? (GeeksforGeeks Q97)</summary>The time for the arm to move the read/write head to the track (cylinder) that holds the data. Usually the largest part of disk access time; disk scheduling tries to reduce it.</details>
+      <details class="qa"><summary>Q4. What is rotational latency? (GeeksforGeeks Q96)</summary>After the seek, the time waiting for the wanted sector to rotate under the head. Average = half a rotation = 30,000 ÷ RPM ms (e.g. 7200 RPM → 4.17 ms).</details>
+      <details class="qa"><summary>Q5. What is disk access time?</summary>Seek time + rotational latency + transfer time (+ controller overhead if given). Testbook MCQ: access time consists of seek time and latency time (not booting time).</details>
+      <details class="qa"><summary>Q6. Which algorithm can cause starvation, and why?</summary>SSTF: if new requests keep arriving near the head, a far request keeps getting skipped. FCFS, SCAN, C-SCAN, LOOK, C-LOOK do not starve requests.</details>
+      <details class="qa"><summary>Q7. Why is SCAN called the elevator algorithm?</summary>Like a lift, it keeps moving in one direction serving every request on the way, and reverses only at the end. It does not turn back just because a request behind it is closer.</details>
+      <details class="qa"><summary>Q8. SCAN vs C-SCAN vs LOOK?</summary>SCAN serves in both directions and goes to the disk end. C-SCAN serves in one direction only and jumps back to the start (more uniform waiting). LOOK turns at the last request instead of the disk end (less movement).</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Does SSTF always give the minimum head movement?</summary>No. It is greedy. In the classic example SSTF gives 236, but serving 37 and 14 first gives 208 (UIC notes).</details>
+      <details class="qa"><summary>Which strategy gives the best throughput? (GATE 1999)</summary>Nearest cylinder next (SSTF), at the cost of possible starvation.</details>
+      <details class="qa"><summary>If the OS runs only one process at a time and it waits for each I/O, does switching FCFS to SSTF help? (GATE 2004)</summary>No: 0% improvement. The queue never has more than one request, so every algorithm serves the same request.</details>
+      <details class="qa"><summary>Do disk scheduling algorithms help an SSD?</summary>Much less. An SSD has no moving head; seek time is the same for every location.</details>
+      <details class="qa"><summary>How do you find average rotational latency from RPM?</summary>One rotation = 60,000 ÷ RPM ms; average latency = half of that. 6000 RPM → 10 ms → 5 ms.</details>
+      <details class="qa"><summary>In C-SCAN, is the return trip counted in head movement?</summary>Questions differ. GATE 2016 and GeeksforGeeks count it. Say your convention: "I count the return jump unless the question says otherwise."</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Using a <b>full</b> rotation instead of <b>half</b> for average rotational latency.</li>
+          <li>SCAN: forgetting the trip to the end (199); LOOK: adding it by mistake.</li>
+          <li>C-SCAN / C-LOOK: counting or ignoring the return jump without reading the question.</li>
+          <li>Starting SCAN in the wrong direction (read "moving towards…" or the previous request).</li>
+          <li>Saying "SSTF is optimal" or "SSTF has no starvation". Both are wrong.</li>
+          <li>Saying "FCFS can starve requests". It cannot.</li>
+          <li>Forgetting ×1000: 60 ÷ RPM gives seconds, 60,000 ÷ RPM gives milliseconds.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="gate">
+      <h2>12. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 2016 (Set 1):</b> C-LOOK, head 63 moving up, requests 47, 38, 121, 191, 87, 11, 92, 10 → 128 + 181 + 37 = <b>346</b> (jump counted).</li>
+        <li><b>GATE CS 2014 (Set 1):</b> SSTF, arm at 100, requests 30, 85, 90, 100, 105, 110, 135, 145 → 90 is served after <b>3</b> requests (100, 105, 110).</li>
+        <li><b>GATE CS 2020:</b> SSTF from 100 on (P,155), (Q,85), (R,110), (S,30), (T,115) → order R, T, Q, S, P. FALSE statement: "Q is serviced after S, but before T".</li>
+        <li><b>GATE CS 2015 (Set 1):</b> 100 tracks, head 50, requests 45, 20, 90, 10, 50, 60, 80, 25, 70. SSTF = 130. Accepted answer <b>10</b>. ⚠ Disputed wording: examside reverses SCAN at 90 (120 → SSTF moves 10 <i>more</i>); GATE Overflow's best answer takes SCAN to track 100 (140 → SSTF moves 10 <i>less</i>). Both give 10.</li>
+        <li><b>GATE CS 2009:</b> SSTF from 50, 1 ms per cylinder → <b>119 ms</b>. <b>GATE CS 1995:</b> FCFS 204 vs SSTF 85. <b>GATE CS 1989:</b> 6 ms per cylinder: FCFS 876 ms, closest-cylinder-next 360 ms.</li>
+        <li><b>GATE CS 2001:</b> elevator from track 25 moving up, requests 32, 7, 45, 5, 10, 0.2 ms per track → 168 tracks (to track 99 and back to 5) = <b>33.6 ms</b>.</li>
+        <li><b>GATE IT 2004:</b> previous request 90, now 120; SSTF and FCFS change direction <b>3 and 4</b> times. <b>GATE CS 2018:</b> SSTF with power per 100 cylinders and per reversal → <b>85 mW</b> (200 cylinders, 3 reversals).</li>
+        <li><b>Access time:</b> GATE 2011 → <b>1.5 s</b>; GATE 2015 Set 1 → <b>14,020 ms</b>; GATE 2015 Set 2 (seek = 2 × latency, controller = 10 × transfer) → <b>6.11 ms</b>; GATE 2024 Set 2 (3000 random sectors, 6000 RPM, 5 ms seek, 500 sectors/track) → <b>30.06 s</b>; GATE 2026 Set 1 (15,000 RPM, 1 ms per track, 10 random sectors on tracks 5, 12, 7) → <b>77.3 ms</b>.</li>
+        <li><b>Concepts:</b> GATE 2004: one sequential process → FCFS to SSTF gives <b>0%</b> gain. GATE 1999: best throughput → <b>nearest cylinder next</b>. GATE 1997: disk scheduling ↔ <b>SCAN</b>. GATE 2008: seek time is not linear in distance because of <b>arm starting and stopping inertia</b>.</li>
+        <li><b>Govt exams (IBPS SO IT, RBI, NABARD, SEBI):</b> I checked one IBPS SO IT Officer Mains memory-based paper (2023 cycle, held 28 January 2024, Adda247 PDF): it had <b>no</b> disk-scheduling question. Expect, at most, one-liners: "elevator algorithm = SCAN", "access time = seek + latency + transfer", "which algorithm can starve = SSTF".</li>
+      </ul>
+    </section>
+
+    <!-- 13 -->
+    <section class="block links-list" id="watch">
+      <h2>13. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=9uoa_p8q47Y" target="_blank" rel="noopener">Gate Smashers: L-6.3 Disk Scheduling Algorithm (YouTube)</a></td><td>Intro to the algorithms. The channel teaches in Hindi mixed with English. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=udZi6uiR8bM" target="_blank" rel="noopener">Gate Smashers: L-6.2 Disk Access Time with Example (YouTube)</a></td><td>Seek time, rotational time and transfer time with a worked example. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=xnDXeSEeac4" target="_blank" rel="noopener">Sudhakar Atchala: Disk Scheduling Algorithms One-Shot (YouTube)</a></td><td>FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK with examples in one video. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=disk+scheduling+algorithms+fcfs+sstf+scan+cscan+look" target="_blank" rel="noopener">YouTube search: disk scheduling algorithms</a></td><td>This is a <b>search link</b>, not a checked video.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/disk-scheduling-algorithms/" target="_blank" rel="noopener">GeeksforGeeks: Disk Scheduling Algorithms</a></td><td>All six with worked examples (head 50; they count the return jump).</td></tr>
+        <tr><td><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/10_MassStorage.html" target="_blank" rel="noopener">UIC course notes: Mass-Storage Structure (based on Silberschatz)</a></td><td>Disk structure, the classic 53 / 98, 183… example, selection of an algorithm.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf" target="_blank" rel="noopener">OSTEP: Hard Disk Drives (PDF)</a></td><td>Free textbook chapter: I/O time maths, SSTF, elevator, C-SCAN. Optional.</td></tr>
+      </table>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="revision">
+      <h2>14. Quick revision</h2>
+      <ol>
+        <li><b>Disk parts:</b> platter (2 surfaces) → tracks (rings) → sectors (often 512 bytes). Same track on all surfaces = <b>cylinder</b>. One head per surface; all heads move together.</li>
+        <li><b>Access time = seek + rotational latency + transfer.</b> One rotation = 60,000 ÷ RPM ms; <b>average latency = half</b> of that.</li>
+        <li><b>Disk scheduling</b> = order the pending requests to cut total head movement (seek).</li>
+        <li>Classic queue (head 53): <b>FCFS 640 · SSTF 236 · SCAN 331 · C-SCAN 382 · LOOK 299 · C-LOOK 322</b> (moving up, return jumps counted).</li>
+        <li><b>SSTF starves</b> far requests; <b>SCAN = elevator</b>; C-versions = one direction, more uniform wait; LOOK-versions turn at the last request. Read the direction and the return-jump rule.</li>
+      </ol>
+    </section>
+
+    <!-- 15 -->
+    <section class="block" id="practice">
+      <h2>15. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is disk scheduling and why does the OS need it? Use the words <i>seek time</i> and <i>head movement</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Disk scheduling is the OS deciding the <b>order</b> in which the pending disk requests are served. Before reading, the head must move to the request's cylinder; that movement costs <b>seek time</b>, the slow mechanical part of disk access. If many requests wait, serving them in a smart order cuts the total <b>head movement</b>, so seek time falls and the disk serves more requests per second (higher throughput).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Difference)</b> Explain the difference between SCAN, C-SCAN and LOOK. Which one is called the elevator algorithm?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>SCAN</b> (the <b>elevator algorithm</b>) moves in one direction serving every request on the way, goes to the <b>end of the disk</b>, then reverses and serves on the way back. <b>C-SCAN</b> serves in <b>one direction only</b>: at the end it jumps back to the start without serving, then continues in the same direction, giving more uniform waiting times. <b>LOOK</b> is like SCAN but turns around at the <b>last request</b> instead of the disk end, so it moves less.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> Cylinders 0–99. The head is at 40, moving towards 99. Requests in arrival order: 72, 12, 88, 30, 57, 95, 4. Find the total head movement for FCFS, SSTF, SCAN, C-SCAN, LOOK and C-LOOK (count the return jumps). Which one moves the least here?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>FCFS:</b> 32 + 60 + 76 + 58 + 27 + 38 + 91 = <b>382</b>. <b>SSTF:</b> 40 → 30 → 12 → 4 → 57 → 72 → 88 → 95: 10 + 18 + 8 + 53 + 15 + 16 + 7 = <b>127</b>. <b>SCAN:</b> 40 → 57 → 72 → 88 → 95 → 99 → 30 → 12 → 4: (99 − 40) + (99 − 4) = <b>154</b>. <b>C-SCAN:</b> 40 → … → 95 → 99 ⇢ 0 → 4 → 12 → 30: 59 + 99 + 30 = <b>188</b> (89 without the jump). <b>LOOK:</b> (95 − 40) + (95 − 4) = <b>146</b>. <b>C-LOOK:</b> 40 → … → 95 ⇢ 4 → 12 → 30: 55 + 91 + 26 = <b>172</b> (81 without the jump). <b>Least: SSTF (127)</b>; FCFS is the worst (382).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Numerical: access time)</b> A disk spins at 10,000 RPM, has an average seek time of 5 ms and 400 sectors per track. (a) What is the average time to read one sector? (b) A file has 100 sectors scattered randomly, each needing its own seek. How long does reading the file take?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">One rotation = 60,000 ÷ 10,000 = 6 ms, so average latency = <b>3 ms</b>. Transfer of one sector = 6 ÷ 400 = <b>0.015 ms</b>. (a) 5 + 3 + 0.015 = <b>8.015 ms</b>. (b) 100 × 8.015 = <b>801.5 ms</b> (about 0.8 s). The seek and the latency are almost all of it.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> A bank's report server keeps its data on a busy hard disk and uses SSTF. Users say a few reports "take forever" while most are fast. Explain why, suggest a better algorithm, and say whether changing the algorithm would matter on an SSD.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">With SSTF, the head always goes to the nearest request. On a busy disk, new requests keep arriving near the head, so requests for far cylinders keep getting skipped: <b>starvation</b>. Use <b>SCAN / LOOK</b> (or C-SCAN / C-LOOK for more uniform waiting): the head sweeps across the disk, so every request is reached within one sweep. On an <b>SSD</b> there is no moving head and seek time is the same everywhere, so the choice of these algorithms matters much less.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which disk scheduling algorithm is also known as the elevator algorithm?
+        <div class="opts"><button data-k="a">(a) FCFS</button><button data-k="b">(b) SCAN</button><button data-k="c">(c) SSTF</button><button data-k="d">(d) C-LOOK</button></div>
+        <div class="feedback explain">Answer: <b>(b) SCAN</b>. It moves like a lift: one direction to the end, serving every request, then back.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> A disk rotates at 7200 RPM. Its average rotational latency is about:
+        <div class="opts"><button data-k="a">(a) 8.33 ms</button><button data-k="b">(b) 4.17 ms</button><button data-k="c">(c) 7.2 ms</button><button data-k="d">(d) 16.67 ms</button></div>
+        <div class="feedback explain">Answer: <b>(b) 4.17 ms</b>. One rotation = 60,000 ÷ 7200 = 8.33 ms; average latency = half = 4.17 ms. (8.33 ms is the full rotation, a common trap.)</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Which of these disk scheduling algorithms can cause starvation?
+        <div class="opts"><button data-k="a">(a) FCFS</button><button data-k="b">(b) SSTF</button><button data-k="c">(c) SCAN</button><button data-k="d">(d) C-SCAN</button></div>
+        <div class="feedback explain">Answer: <b>(b) SSTF</b>. Requests far from the head can be skipped again and again if new requests keep arriving near the head.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../32-file-systems-allocation/">← Lesson 32: File Systems &amp; Allocation Methods</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../34-raid/">Lesson 34: RAID Levels →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

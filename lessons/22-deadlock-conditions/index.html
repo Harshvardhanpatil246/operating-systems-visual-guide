@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 22: Deadlock and its 4 Necessary Conditions | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 22</h4>
+    <a href="#why">1. Recall + why it matters</a>
+    <a href="#what">2. What is a deadlock?</a>
+    <a href="#conditions">3. The 4 necessary conditions</a>
+    <a href="#rag">4. Resource allocation graph</a>
+    <a href="#cycle">5. Cycle: deadlock or not?</a>
+    <a href="#code">6. Deadlock in code</a>
+    <a href="#numerical">7. The n(k − 1) + 1 numerical</a>
+    <a href="#differences">8. Deadlock vs starvation vs livelock</a>
+    <a href="#relevance">9. Real world &amp; code</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 5 · Deadlock</span><span class="pill">~40 min</span></div>
+      <h1>Lesson 22: Deadlock and its 4 Necessary Conditions</h1>
+      <p class="oneliner">In one line: a <b>deadlock</b> happens when a group of processes are <b>all stuck forever</b>, because <b>each one waits for a resource that another one in the group is holding</b>. It can happen <b>only if all four</b> conditions hold together: <b>Mutual exclusion, Hold and wait, No preemption, Circular wait</b>.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + why it matters <span class="pill imp">🟡 Important</span></h2>
+      <div class="explain">
+        <p><b>Quick recall (Lessons 19–21):</b> a <b>mutex</b> is a lock (<code>lock()</code> / <code>unlock()</code>) and a <b>semaphore</b> is a counter changed by <b>wait(S)</b> and <b>signal(S)</b>. You already met "everybody stuck" three times: P0 doing wait(S); wait(Q) while P1 does wait(Q); wait(S) (<a href="../19-mutex-semaphore/">Lesson 19</a>), the <b>swapped waits</b> in producer–consumer and the <b>dining philosophers</b> who all picked up the left chopstick (<a href="../20-classic-synchronization-problems/">Lesson 20</a>), and the "flags only" attempt in <a href="../21-peterson-solution-monitors/">Lesson 21</a>.</p>
+        <p><b>Quick recall (<a href="../15-priority-scheduling-starvation-aging/">Lesson 15</a>):</b> <b>starvation</b> = one process waits a very long time (maybe forever) while <b>other processes keep running</b>.</p>
+        <p><b>Today's question:</b> what exactly is a deadlock, and <b>when</b> can it happen? (How to stop it is Lesson 23.)</p>
+        <ul>
+          <li><b>A deadlock never fixes itself.</b> The stuck processes keep their resources, the program <b>hangs</b>, and anything else that needs those resources gets stuck too.</li>
+          <li><b>It is a real bug.</b> OSTEP (a free OS textbook) reports a study by Lu et al. of MySQL, Apache, Mozilla and OpenOffice: <b>31 of 105</b> concurrency bugs were deadlocks. Databases such as PostgreSQL and MySQL detect deadlocks and cancel one transaction.</li>
+          <li><b>It is asked everywhere:</b> Unstop's basic list ("What is meant by deadlock?", "What are the conditions for deadlock?"), TCS NQT (FacePrep lists "deadlocks"), Capgemini, Deloitte and Cognizant GenC pages, and examside lists 30 GATE CS deadlock questions (1992–2026).</li>
+          <li><b>The 4 conditions are the key to every fix:</b> Lesson 23 prevents deadlock by breaking one of them.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="what">
+      <h2>2. What is a deadlock? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">One pen, one notebook, two people: each holds one and waits for the other.</p>
+      <div data-scene="what"></div>
+      <div class="explain">
+        <p><b>Deadlock</b> = a set of processes in which <b>every process is waiting for a resource held by another process in the same set</b>. Nobody can continue, so nobody ever releases anything.</p>
+        <ul>
+          <li>UIC course notes (based on the Silberschatz textbook): "A set of processes is deadlocked when every process in the set is waiting for a resource" held by another process in the set.</li>
+          <li>Java documentation: "Deadlock describes a situation where two or more threads are blocked forever, waiting for each other."</li>
+          <li>Unstop: "Deadlock occurs when two or more processes are waiting for resources that are held by one another. So, none of them can proceed."</li>
+        </ul>
+<pre>        holds                     holds
+ Riya ───────► 🖊️ pen       Aman ───────► 📓 notebook
+   ▲                                          │
+   │  waits for notebook      waits for pen   │
+   └──────────────────────────────────────────┘
+ In OS words: P1 holds R1 and waits for R2; P2 holds R2 and waits for R1.</pre>
+        <h3>The classic example, step by step</h3>
+        <table>
+          <tr><th>Time</th><th>P1</th><th>P2</th><th>R1</th><th>R2</th></tr>
+          <tr><td>1</td><td>requests R1 → <b>gets it</b></td><td>–</td><td>held by P1</td><td>free</td></tr>
+          <tr><td>2</td><td>–</td><td>requests R2 → <b>gets it</b></td><td>held by P1</td><td>held by P2</td></tr>
+          <tr><td>3</td><td>requests R2 → <b>waits</b></td><td>–</td><td>held by P1</td><td>held by P2</td></tr>
+          <tr><td>4</td><td>waiting</td><td>requests R1 → <b>waits</b></td><td>held by P1</td><td>held by P2</td></tr>
+          <tr><td>5</td><td>waiting <b>forever</b></td><td>waiting <b>forever</b></td><td></td><td></td></tr>
+        </table>
+        <p>If P1 had taken both resources before P2 started, there would be no deadlock. A deadlock <b>depends on timing</b>: it may happen on one run and not on the next.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="conditions">
+      <h2>3. The 4 necessary (Coffman) conditions <span class="pill must">🔴 Most asked</span></h2>
+      <p class="sub">Named after Edward G. Coffman Jr., who described them in a 1971 paper (Wikipedia; OSTEP cites the same paper).</p>
+      <div data-scene="conditions"></div>
+      <div class="explain">
+        <table>
+          <tr><th>#</th><th>Condition</th><th>Simple meaning</th><th>In the pen–notebook story</th></tr>
+          <tr><td>1</td><td><b>Mutual exclusion</b></td><td>At least one resource can be used by <b>only one process at a time</b> (non-sharable).</td><td>Only one person can write with the pen.</td></tr>
+          <tr><td>2</td><td><b>Hold and wait</b></td><td>A process <b>holds</b> at least one resource <b>and waits</b> for another one held by someone else.</td><td>Riya holds the pen and waits for the notebook.</td></tr>
+          <tr><td>3</td><td><b>No preemption</b></td><td>A resource <b>cannot be taken away by force</b>; only the holder releases it. (<b>Preemption</b> = taking something away from its holder; you met it for the CPU in Lesson 13.)</td><td>Nobody can snatch the pen from Riya.</td></tr>
+          <tr><td>4</td><td><b>Circular wait</b></td><td>A <b>circle</b> of waiting: P1 waits for P2, P2 for P3, …, Pn for P1.</td><td>Riya waits for Aman, Aman waits for Riya.</td></tr>
+        </table>
+        <p><b>Short forms:</b> <i>only one at a time</i> · <i>hold one, want another</i> · <i>can't snatch</i> · <i>a circle of waiting</i>.</p>
+        <ul>
+          <li><b>"Necessary" means all four must be true at the same time.</b> If even one is false, a deadlock cannot happen. OSTEP: "If any of these four conditions are not met, deadlock cannot occur." GeeksforGeeks (Q70): deadlock can occur "only if all four Coffman conditions are satisfied simultaneously."</li>
+          <li>That is exactly how <b>deadlock prevention</b> works (Lesson 23): make sure one condition can never hold. Example: if every thread takes locks in the <b>same order</b>, a circle can never form.</li>
+          <li>🎯 <b>Circular wait already includes hold and wait</b> (everyone in the circle holds something and waits). The UIC notes say this; the four are still listed separately.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="rag">
+      <h2>4. Resources, instances and the Resource Allocation Graph (RAG) <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Request → use → release, drawn as arrows. A cycle with single instances = deadlock.</p>
+      <div data-scene="rag"></div>
+      <div class="explain">
+        <h3>Resource and instance <span class="pill imp">🟡</span></h3>
+        <ul>
+          <li>A <b>resource</b> is anything a process must <b>ask for</b> before using: a printer, a file, a mutex lock, a semaphore, a database row, memory, the CPU.</li>
+          <li>Resources come in <b>types</b>; each type has one or more identical copies called <b>instances</b>. 3 identical printers = <b>1 type, 3 instances</b> (UIC notes: "all the resources within a category are equivalent"). A mutex lock = <b>1 instance</b>.</li>
+        </ul>
+        <table>
+          <tr><th>Step</th><th>What happens</th><th>In code</th></tr>
+          <tr><td>1. <b>Request</b></td><td>Ask for it. If it is not free, the process <b>waits</b> (Waiting state, Lesson 8).</td><td><code>lock(m)</code>, <code>wait(S)</code>, <code>open(file)</code></td></tr>
+          <tr><td>2. <b>Use</b></td><td>Work with it.</td><td>the critical section</td></tr>
+          <tr><td>3. <b>Release</b></td><td>Give it back.</td><td><code>unlock(m)</code>, <code>signal(S)</code>, <code>close(file)</code></td></tr>
+        </table>
+        <h3>How to draw a RAG</h3>
+        <p>A <b>graph</b> here is just dots (nodes) joined by arrows (edges).</p>
+        <table>
+          <tr><th>Drawing</th><th>Meaning</th></tr>
+          <tr><td>◯ circle</td><td>a <b>process</b></td></tr>
+          <tr><td>▭ rectangle</td><td>a <b>resource type</b></td></tr>
+          <tr><td>• dot inside the rectangle</td><td>one <b>instance</b></td></tr>
+          <tr><td><b>Request edge</b>: arrow <b>P → R</b> (to the box)</td><td>P has asked for R and is <b>waiting</b></td></tr>
+          <tr><td><b>Assignment edge</b>: arrow <b>R → P</b> (from one dot)</td><td>one instance of R is <b>held by</b> P</td></tr>
+        </table>
+        <ul>
+          <li>When a request is granted, the request edge <b>turns into</b> an assignment edge; when the resource is released, the edge is <b>removed</b> (UIC notes).</li>
+          <li>⚠️ <b>GATE CS 2026</b>: "An assignment edge … is marked from a process to a resource" is <b>FALSE</b>. Assignment = <b>resource → process</b>.</li>
+          <li>A <b>cycle</b> = a path of arrows that comes back to where it started. In the example: P1 → R2 → P2 → R1 → P1.</li>
+        </ul>
+<pre>              ┌──────┐
+              │R1  • │
+              └──────┘
+       assigned ╱      ▲ requests
+               ↙        ╲
+           (P1)          (P2)
+       requests ╲      ↗ assigned
+                 ↘    ╱
+              ┌──────┐
+              │R2  • │
+              └──────┘
+   Follow the arrows: P1 → R2 → P2 → R1 → P1 = a CYCLE (single instances → DEADLOCK)</pre>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="cycle">
+      <h2>5. A cycle with several instances: deadlock or not? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Same cycle, two different endings: first everyone finishes, then everyone is stuck.</p>
+      <div data-scene="cycle"></div>
+      <div class="explain">
+        <table>
+          <tr><th>What you see</th><th>Deadlock?</th></tr>
+          <tr><td><b>No cycle</b></td><td><b>No deadlock.</b> Some process is not waiting, so it can finish and free its resources.</td></tr>
+          <tr><td><b>Cycle, every resource in it has 1 instance</b></td><td><b>Deadlock</b>, for sure.</td></tr>
+          <tr><td><b>Cycle, some resource has several instances</b></td><td><b>Maybe.</b> A cycle is needed but not enough. Check.</td></tr>
+        </table>
+        <p>(UIC notes; GeeksforGeeks RAG page: with single instances a cycle is "sufficient"; with several instances it is "necessary … but not sufficient". GATE CS 2022 asked this.)</p>
+        <h3>How to check (simple method)</h3>
+        <ol>
+          <li>Find a process that is <b>not waiting</b>, or whose request can be met from the <b>free</b> instances.</li>
+          <li>Let it <b>finish</b> and <b>release everything</b> it holds.</li>
+          <li>Repeat. If every process finishes → <b>no deadlock</b>. If some are left stuck → <b>those are deadlocked</b>.</li>
+        </ol>
+        <p><b>Example B (cycle, no deadlock):</b> R1 has 1 instance, R2 has 2. R1 is held by P1; R2's instances are held by P2 and P3. P1 requests R2; P2 requests R1; P3 requests nothing. Cycle P1 → R2 → P2 → R1 → P1, but P3 finishes and frees an R2 instance → P1 gets it, finishes, frees R1 → P2 finishes. <b>Finish order P3, P1, P2.</b></p>
+        <p><b>Example C (deadlock):</b> the same, but P3 also requests R1. Now P1 waits for R2, P2 and P3 wait for R1, nothing is free → <b>deadlock</b>.</p>
+        <p style="color:var(--muted)">Every graph in this lesson was checked with a small program that finds cycles and runs the "let someone finish" check.</p>
+        <p>🎯 <b>Wait-for graph (one line):</b> with single-instance resources, remove the resource boxes and draw Pi → Pj when Pi waits for Pj. A cycle in this <b>wait-for graph</b> = deadlock. Used for deadlock detection (Lesson 23).</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="code">
+      <h2>6. Deadlock in code: two threads, two locks <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="code"></div>
+      <div class="explain">
+<pre>Thread 1:              Thread 2:        (OSTEP's example)
+lock(L1);              lock(L2);
+lock(L2);              lock(L1);     ← opposite order!
+... use both ...       ... use both ...
+unlock(L2);            unlock(L1);
+unlock(L1);            unlock(L2);</pre>
+        <ul>
+          <li>If Thread 1 gets L1, a <b>context switch</b> happens (Lesson 9) and Thread 2 gets L2, each then blocks on the lock the other holds: <b>deadlock</b>.</li>
+          <li>OSTEP: "if this code runs, deadlock does not necessarily occur; rather, it may occur". So these bugs often pass testing.</li>
+          <li><b>Fix (preview of Lesson 23):</b> every thread takes the locks in the <b>same order</b> (L1 before L2). The PostgreSQL and MySQL docs give the same advice for database rows.</li>
+          <li><b>Self-deadlock:</b> a thread that locks the same <b>non-reentrant</b> mutex twice waits for itself forever (Lesson 19; GeeksforGeeks Q99). GATE CS 2017: the minimum that can deadlock is <b>1 thread, 1 lock</b>.</li>
+          <li><b>Links back:</b> Lesson 19 (wait(S); wait(Q) vs wait(Q); wait(S)), Lesson 20 (swapped waits; dining philosophers = a circular wait of 5), Lesson 21 ("flags only" attempt).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="numerical">
+      <h2>7. The classic numerical: minimum instances = n(k − 1) + 1 <span class="pill must">🔴 Placement MCQs + GATE</span></h2>
+      <p class="sub">n processes, each needs at most k instances, requested one at a time. Think of the worst case: everyone holds k − 1 and waits.</p>
+      <div data-scene="numerical"></div>
+      <div class="explain">
+        <ul>
+          <li>A process that has all k instances finishes and releases them. So in a deadlock every process holds <b>at most k − 1</b> and <b>nothing is free</b>.</li>
+          <li>Worst case held = <b>n(k − 1)</b> → deadlock possible. Add <b>one</b> more instance → someone always reaches k, finishes, releases k → the rest finish.</li>
+        </ul>
+        <table>
+          <tr><th>Question asks</th><th>Formula</th></tr>
+          <tr><td>Minimum instances for no deadlock</td><td><b>n(k − 1) + 1</b></td></tr>
+          <tr><td>Different needs k₁ … kₙ</td><td><b>(k₁ − 1) + (k₂ − 1) + … + (kₙ − 1) + 1</b></td></tr>
+          <tr><td>Largest R that can still deadlock</td><td><b>n(k − 1)</b> (any R ≤ n(k − 1) "could" deadlock)</td></tr>
+          <tr><td>Maximum processes always safe (R instances)</td><td><b>n ≤ (R − 1) / (k − 1)</b>, round <b>down</b></td></tr>
+          <tr><td>Largest k always safe (n processes, R instances)</td><td><b>k ≤ (R − 1) / n + 1</b>, round <b>down</b></td></tr>
+        </table>
+        <p>(Same formula as the GeeksforGeeks pages "Program for Deadlock free condition" and "Relation between number of processes and number of resources".)</p>
+        <p><b>Solved example 1 (GATE CS 2014 Set 3):</b> three programs, each requires three tape units. Minimum units so that deadlocks never arise?</p>
+        <table>
+          <tr><th>Program</th><th>Needs</th><th>Holds (worst case)</th><th>Waiting for</th></tr>
+          <tr><td>P1</td><td>3</td><td>2</td><td>1 more</td></tr>
+          <tr><td>P2</td><td>3</td><td>2</td><td>1 more</td></tr>
+          <tr><td>P3</td><td>3</td><td>2</td><td>1 more</td></tr>
+          <tr><td><b>Total</b></td><td></td><td><b>6 held, 0 free</b></td><td>→ deadlock possible with 6</td></tr>
+        </table>
+<pre>Step 1: worst case held = n(k − 1) = 3 × (3 − 1) = 6
+Step 2: add one         = 6 + 1 = 7            → Answer: 7
+Check:  with 7, one unit is free → P1 gets its 3rd → finishes → frees 3 → P2, P3 finish ✔</pre>
+        <p><b>Example 2 (GATE CS 1997):</b> 3 processes × 2 units → 3 × 1 + 1 = <b>4</b> (options 3, 5, 4, 6).</p>
+        <p><b>Example 3 (GATE CS 1992), maximum processes:</b> 6 tape drives, each may need 3.</p>
+<pre>n(3 − 1) + 1 ≤ 6  →  2n ≤ 5  →  n ≤ 2.5  →  n = 2
+Check: n = 3 → each holds 2 → all 6 used, all wait → deadlock ✖     n = 2 → safe ✔</pre>
+        <p><b>Example 4 (GATE CS 1998):</b> 6 drives, each may need 2 → n(2 − 1) + 1 ≤ 6 → <b>n = 5</b>.</p>
+        <p><b>Example 5 (GATE CS 2018), largest K:</b> 3 processes share 4 instances → 3(K − 1) + 1 ≤ 4 → <b>K = 2</b>. Check: K = 3 → two processes hold 2 each (all 4 used) and the third waits too → deadlock.</p>
+        <p><b>Example 6 (GATE CS 1993), different needs:</b> peak demands 3, 4, 6 → worst case 2 + 3 + 5 = 10 held → minimum safe m = 11 → among options 7, 9, 10, 13 the answer is <b>13</b>. ⚠️ 10 is the trap.</p>
+        <p><b>Example 7 (GATE CS 2026 Set 1):</b> 5 processes, each needs at most 2 → <b>6</b>.</p>
+        <h3>Watch the wording</h3>
+        <ul>
+          <li>"<b>guaranteed</b> deadlock free / deadlocks <b>never</b> arise" → n(k − 1) + 1 or more.</li>
+          <li>"<b>could</b> lead to a deadlock" → any R ≤ n(k − 1). GATE CS 2015 Set 2 (6 resources, at most 2 each): deadlock needs <b>N ≥ 6</b>. Its printed options were disputed (examside: official key (D) N = 4, not supported by the working; Testbook changed that option to 6). Learn the method.</li>
+          <li>🎯 GATE CS 2005: Σ Sᵢ &lt; m + n is a <b>sufficient</b> condition for no deadlock (same idea: Σ(Sᵢ − 1) + 1 ≤ m).</li>
+        </ul>
+        <p style="color:var(--muted)">Every answer here was checked by a small program that tries every possible order of one-at-a-time requests and looks for a stuck state, and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="differences">
+      <h2>8. Deadlock vs starvation vs livelock <span class="pill must">🔴 Common follow-up</span></h2>
+      <div data-scene="vs-starvation"></div>
+      <table>
+        <tr><th>Point</th><th>Deadlock</th><th>Starvation (Lesson 15)</th></tr>
+        <tr><td>What happens</td><td>A <b>group</b> all wait <b>for each other</b></td><td><b>One</b> (or a few) waits very long; <b>others keep running</b></td></tr>
+        <tr><td>System progress?</td><td>Not for the stuck group</td><td><b>Yes</b>, others progress</td></tr>
+        <tr><td>Cause</td><td>All 4 Coffman conditions together (a circle of waiting)</td><td>An <b>unfair policy</b>: priority scheduling, SJF, readers' preference (Lesson 20)</td></tr>
+        <tr><td>Ends by itself?</td><td><b>Never</b> without outside action</td><td><b>Possibly</b>, if the competing work stops</td></tr>
+        <tr><td>Fix</td><td>Prevention, avoidance, detection + recovery (Lessons 23–24)</td><td><b>Aging</b>, fair (FIFO) queues</td></tr>
+        <tr><td>Example</td><td>Two threads, two locks in opposite order</td><td>A low-priority job that never gets the CPU</td></tr>
+      </table>
+      <ul>
+        <li>Colorado State University OS slides: "Deadlock is a form of starvation, BUT with a stronger condition"; "Deadlock implies starvation"; "Starvation DOES NOT imply deadlock".</li>
+        <li>⚠️ One GeeksforGeeks comparison table calls starvation "lived lock". Don't repeat that: livelock is a different thing.</li>
+        <li><span class="pill gate">🎯</span> <b>Livelock</b> = processes are <b>not blocked</b>; they keep <b>reacting to each other</b> and changing state, but nobody makes progress. Java docs: like two people in a corridor who keep stepping aside the same way. OSTEP: two threads that keep trying two locks, failing and retrying; fix with a small random delay.</li>
+        <li><span class="pill aware">🟢</span> <b>"Mutual exclusion"</b> in Lesson 18 is a <b>requirement we want</b> for the critical section; here it is one of the <b>conditions that make deadlock possible</b>.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="relevance">
+      <h2>9. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>Traffic gridlock</b> at a crossroads: each road space holds one car (mutual exclusion); each car holds its space and waits for the next (hold and wait); you cannot lift a car away (no preemption); the waiting goes round the crossroads (circular wait).</li>
+        <li><b>Two bank transfers</b> (PostgreSQL docs): transfer 1 locks account 11111 then wants 22222; transfer 2 locks 22222 then wants 11111. PostgreSQL "automatically detects deadlock situations and resolves them by aborting one of the transactions involved". Its advice: acquire locks "in a consistent order".</li>
+        <li><b>MySQL InnoDB:</b> "detects the condition and rolls back one of the transactions (the victim)"; advice: "use the same order of operations" in each transaction.</li>
+        <li><b>Java:</b> the official tutorial's "Alphonse and Gaston" example: two threads call <code>synchronized</code> methods on each other's objects and "each thread is waiting for the other". A thread dump shows such threads in the BLOCKED state.</li>
+        <li><b>Inside the OS:</b> OSTEP's example: virtual memory may need the file system, and the file system may need memory, so lock design must avoid circular dependencies.</li>
+        <li><b>Symptom:</b> the app hangs. With normal (blocking) locks the stuck threads sleep and use no CPU; in a livelock they keep running. (Deadlocked spinlocks, Lesson 19, burn CPU.)</li>
+        <li><b>Rules of thumb:</b> take multiple locks in one fixed order; don't wait for something slow while holding a lock; release in <code>finally</code>; with try-lock-and-retry, add a random delay to avoid livelock.</li>
+        <li>🎯 <b>Do OSes prevent all deadlocks?</b> No. The UIC notes say UNIX and Windows mostly ignore the problem (rebooting is cheaper than constant checking); Wikipedia calls this the <b>ostrich algorithm</b>. Lesson 23.</li>
+      </ul>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A deadlock is a situation where a set of processes are blocked forever, because each process is holding a resource and waiting for another resource held by some other process in the same set. It can occur only if four conditions hold at the same time: mutual exclusion, hold and wait, no preemption and circular wait."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"A deadlock is when two or more processes wait for each other forever. For example, process P1 holds resource R1 and wants R2, while P2 holds R2 and wants R1, so neither can continue. Four conditions, the Coffman conditions, must all hold together: mutual exclusion, meaning a resource is used by only one process at a time; hold and wait, meaning a process holds one resource while waiting for another; no preemption, meaning a resource can't be taken away by force; and circular wait, meaning there is a circle of processes each waiting for the next. If any one of them is broken, deadlock cannot happen, which is the idea behind deadlock prevention. We can model it with a resource allocation graph: with one instance per resource, a cycle means deadlock; with several instances, a cycle only means a deadlock is possible."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is meant by deadlock? (Unstop Basic Q6; GeeksforGeeks Q74)</summary>A set of processes each waiting for a resource held by another process in the set, so none can proceed.</details>
+      <details class="qa"><summary>Q2. What are the conditions for deadlock? (Unstop Basic Q7; GeeksforGeeks Q70; placementpreparation.io Q13; Deloitte page "Coffman's conditions")</summary>Mutual exclusion, hold and wait, no preemption, circular wait. All four must hold at the same time.</details>
+      <details class="qa"><summary>Q3. Explain the concept of deadlock with an example. (Deloitte page)</summary>P1 holds the printer and wants the scanner; P2 holds the scanner and wants the printer. Or two threads locking two locks in opposite order.</details>
+      <details class="qa"><summary>Q4. Explain the Resource Allocation Graph. (GeeksforGeeks Q73)</summary>Processes = circles, resource types = rectangles with one dot per instance. Request edge P → R, assignment edge R → P. No cycle → no deadlock; cycle with single instances → deadlock; cycle with multiple instances → maybe.</details>
+      <details class="qa"><summary>Q5. What is a deadlock, and how can it be prevented? (Capgemini page)</summary>Definition as above. Prevention = make sure one of the four conditions can never hold, e.g. take all locks in a fixed order (no circular wait) or request everything at once (no hold and wait). Also: avoidance (Banker's algorithm), detection and recovery, or ignoring it. Lessons 23–24.</details>
+      <details class="qa"><summary>Q6. Deadlock vs starvation?</summary>Deadlock: a group waits for each other, nobody moves, never ends by itself. Starvation: one waits very long while others run; fixed by aging.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Does a cycle in a RAG always mean deadlock?</summary>Only if every resource in the cycle has one instance. With several instances, it may not be.</details>
+      <details class="qa"><summary>Can one thread deadlock by itself? (GATE 2017; GeeksforGeeks Q99)</summary>Yes, by locking the same non-reentrant mutex twice: it waits for itself forever. Minimum: 1 thread, 1 lock.</details>
+      <details class="qa"><summary>Can deadlock happen with a single resource? (ISRO 2016)</summary>No: the holder is not waiting for anything else, so it finishes and releases it.</details>
+      <details class="qa"><summary>Why are they called "necessary" conditions?</summary>All four must hold; break any one and deadlock is impossible.</details>
+      <details class="qa"><summary>How do you spot a deadlock in a running Java program?</summary>The app hangs; a thread dump shows threads in the BLOCKED state, each waiting for a lock another one holds. (Detection algorithms: Lesson 23.)</details>
+      <details class="qa"><summary>What is livelock?</summary>Processes keep changing state in response to each other but make no progress; they are not blocked.</details>
+      <details class="qa"><summary>Minimum instances so that n processes needing at most k each never deadlock?</summary>n(k − 1) + 1.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"Any one of the four conditions causes deadlock." <b>All four</b> together are needed.</li>
+          <li>Drawing the assignment edge P → R. Request = <b>P → R</b>, assignment = <b>R → P</b> (GATE 2026 trap).</li>
+          <li>"A cycle always means deadlock." Only with single-instance resources.</li>
+          <li>Writing "preemption" as a condition. The condition is <b>no</b> preemption.</li>
+          <li>Using n × k instead of <b>n(k − 1) + 1</b>. n × k is enough, but not the minimum.</li>
+          <li>Rounding up in "maximum processes" questions (2.5 → 3). Round <b>down</b>.</li>
+          <li>Mixing up deadlock (nobody moves) and starvation (others move, one waits).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 2014 Set 3:</b> three programs, each requires three tape units; minimum so deadlocks never arise → <b>7</b>.</li>
+        <li><b>GATE CS 1997:</b> 3 processes each requiring 2 units → <b>4</b>. <b>GATE CS 2026 Set 1:</b> 5 processes, at most 2 each → <b>6</b>.</li>
+        <li><b>GATE CS 1992:</b> 6 tape drives, each may need 3; maximum n guaranteed deadlock free → <b>2</b>. <b>GATE CS 1998:</b> 6 drives, each needs 2 → <b>5</b>.</li>
+        <li><b>GATE CS 2018:</b> 3 processes share 4 instances; largest K that always avoids deadlock → <b>2</b>.</li>
+        <li><b>GATE CS 1993:</b> peak demands 3, 4, 6; options 7, 9, 10, 13 → <b>13</b> (minimum is 11).</li>
+        <li><b>GATE CS 2005:</b> sufficient condition for no deadlock → <b>Σ Sᵢ &lt; (m + n)</b>.</li>
+        <li><b>GATE CS 2022:</b> TRUE → "Circular wait is a necessary condition" and "if every edge is an assignment edge, the system is not in deadlock". FALSE → "with multi-instance resources a cycle in the wait-for graph indicates deadlock" and "an unsafe state means deadlock will necessarily occur".</li>
+        <li><b>GATE CS 2026 Set 1:</b> FALSE → "Banker's algorithm is used to prevent deadlocks" (it <b>avoids</b> them, Lesson 24) and "An assignment edge … is marked from a process to a resource".</li>
+        <li><b>GATE CS 2017 Set 1:</b> non-reentrant locks; minimum threads and locks that can deadlock → <b>x = 1, y = 1</b>.</li>
+        <li><b>GATE CS 2010:</b> even Pᵢ request Rᵢ then Rᵢ₊₂, odd Pᵢ request Rₙ₋ᵢ then Rₙ₋ᵢ₋₂ → deadlock possible for <b>n = 21, k = 12</b> (e.g. P8 and P11 wait for each other over R8 and R10).</li>
+        <li><b>GATE CS 2021 Set 2:</b> a scheme that kills the owner and takes its resource (forced preemption) → <b>no deadlock</b>, but <b>starvation and livelock are possible</b>; mutual exclusion is not violated.</li>
+        <li><b>Govt-exam style (Testbook):</b> "Which is NOT a necessary condition? … <b>Mutual conclusion</b>" (NVS JSA 2017). "With single resource, deadlock occurs … → <b>None of these</b>" (ISRO Scientist CS 2016). "What is a deadlock?" (UPSSSC JE 2021). "Processes blocked, waiting for resources held by each other is called → <b>Deadlock</b>" (CUET PG 2025).</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=rWFH6PLOIEI" target="_blank" rel="noopener">Gate Smashers: L-4.1 DEADLOCK concept | Example | Necessary condition (YouTube)</a></td><td>Lecture on the definition, an example and the four necessary conditions. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=onkWXaXAgbY" target="_blank" rel="noopener">GeeksforGeeks: Deadlock in Operating System (YouTube)</a></td><td>Short explainer of deadlock. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=resource+allocation+graph+deadlock+operating+system" target="_blank" rel="noopener">YouTube search: resource allocation graph deadlock</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/resource-allocation-graph-rag-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Resource Allocation Graph</a></td><td>Single- and multi-instance examples, with and without deadlock.</td></tr>
+        <tr><td><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html" target="_blank" rel="noopener">UIC course notes: Deadlocks (Silberschatz-based)</a></td><td>System model, the four conditions, RAG rules. Sections 7.1–7.2 are this lesson; the rest is Lessons 23–24.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf" target="_blank" rel="noopener">OSTEP: Common Concurrency Problems (PDF)</a></td><td>Free textbook chapter: the two-lock deadlock, the four conditions, livelock. Optional.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Deadlock</b> = a set of processes, each waiting for a resource held by another in the set → nobody ever continues.</li>
+        <li>A resource type has one or more <b>instances</b>; a process does <b>request → use → release</b>.</li>
+        <li><b>4 necessary (Coffman) conditions, all together:</b> Mutual exclusion · Hold and wait · No preemption · Circular wait. Break any one → no deadlock (Lesson 23).</li>
+        <li><b>RAG:</b> process = circle, resource = rectangle with dots; <b>request P → R</b>, <b>assignment R → P</b>. No cycle → no deadlock; cycle + single instances → deadlock; cycle + multiple instances → maybe.</li>
+        <li><b>Numerical:</b> minimum instances = <b>n(k − 1) + 1</b>; max processes = ⌊(R − 1)/(k − 1)⌋. <b>Deadlock ≠ starvation</b> (others keep running; fixed by aging). Livelock = busy but no progress.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is a deadlock? Use the words <i>resource</i>, <i>holds</i> and <i>waiting</i>, and give one everyday example that is not the pen-and-notebook story.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A deadlock is when a set of processes are stuck forever because each one <b>holds</b> a <b>resource</b> and is <b>waiting</b> for another resource that some other process in the same set holds. Nobody can continue, so nobody releases anything. Example: traffic gridlock at a crossroads, where each line of cars blocks the road the next line needs; or two bank transfers that lock two accounts in opposite order.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Conditions / scenario)</b> Thread T1 runs <code>lock(A); lock(B);</code> and thread T2 runs <code>lock(B); lock(A);</code>. Show how a deadlock can happen, point to each of the 4 necessary conditions, and say which one you would break and how.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">T1 locks A, a context switch happens, T2 locks B. Now T1 waits for B (held by T2) and T2 waits for A (held by T1), forever. <b>Mutual exclusion:</b> each lock has one owner. <b>Hold and wait:</b> each holds one lock and waits for the other. <b>No preemption:</b> a lock cannot be taken away. <b>Circular wait:</b> T1 waits for T2 and T2 waits for T1. Fix: make both threads take <b>A before B</b> (one fixed order), which breaks circular wait.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Resource allocation graph)</b> R1 has 2 instances and R2 has 1. R1's instances are held by P1 and P2; R2 is held by P3. P1 requests R2; P3 requests R1. Is there a cycle? A deadlock? Now P2 also requests R2: deadlock now?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Edges: R1 → P1, R1 → P2, R2 → P3, P1 → R2, P3 → R1. <b>Cycle:</b> P1 → R2 → P3 → R1 → P1. <b>No deadlock:</b> P2 is not waiting, so it finishes and frees one R1 instance → P3 gets R1, finishes, frees R2 and R1 → P1 gets R2 and finishes (order P2, P3, P1). If P2 <b>also</b> requests R2, every process is waiting (P1 and P2 for R2, P3 for R1) and nothing is free → <b>deadlock</b>. (Both checked with a small program.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Numerical)</b> (a) 4 processes each need at most 3 instances. Minimum instances so that deadlock can never happen? (b) Show that one fewer can deadlock. (c) A system has 10 instances and each process needs at most 4: maximum processes that is always deadlock free?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) 4 × (3 − 1) + 1 = <b>9</b>. (b) With 8: each process holds 2 (total 8), each waits for its 3rd, 0 free → all wait forever. (c) n(4 − 1) + 1 ≤ 10 → 3n ≤ 9 → <b>n = 3</b>. With 4 processes, holdings 3, 3, 3, 1 use all 10 and everyone still waits → deadlock possible.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Explain deadlock vs starvation with one example each. Then say in one line how a livelock is different from both.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Deadlock:</b> a group of processes wait for each other in a circle; none can move and it never ends by itself (two threads holding one lock each and wanting the other's). <b>Starvation:</b> one process waits a very long time while others keep running, because of an unfair policy (a low-priority job under priority scheduling); fixed by aging. <b>Livelock:</b> the processes are not blocked; they keep reacting to each other and changing state, but make no progress (two people stepping aside the same way in a corridor).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> (GATE CS 1997) An operating system contains 3 user processes each requiring 2 units of resource R. The minimum number of units of R such that no deadlocks will ever arise is
+        <div class="opts"><button data-k="a">(a) 3</button><button data-k="b">(b) 5</button><button data-k="c">(c) 4</button><button data-k="d">(d) 6</button></div>
+        <div class="feedback explain">Answer: <b>(c) 4</b>. 3 × (2 − 1) + 1 = 4. With 3 units, each process can hold 1 and wait for its 2nd → deadlock.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> A resource allocation graph has a cycle, and one of the resources in the cycle has 2 instances. Which statement is TRUE?
+        <div class="opts"><button data-k="a">(a) The system is definitely deadlocked</button><button data-k="b">(b) The system is definitely not deadlocked</button><button data-k="c">(c) The system may or may not be deadlocked</button><button data-k="d">(d) A cycle is impossible when a resource has 2 instances</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. With multi-instance resources a cycle is necessary for deadlock but not sufficient.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Which of the following is NOT one of the four necessary conditions for deadlock?
+        <div class="opts"><button data-k="a">(a) Mutual exclusion</button><button data-k="b">(b) Hold and wait</button><button data-k="c">(c) Preemption</button><button data-k="d">(d) Circular wait</button></div>
+        <div class="feedback explain">Answer: <b>(c) Preemption</b>. The condition is <b>no</b> preemption; allowing preemption breaks a deadlock condition.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../21-peterson-solution-monitors/">← Lesson 21: Peterson's Solution, Monitors</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../23-deadlock-handling/"><b>Lesson 23: Deadlock Prevention, Avoidance, Detection, Recovery →</b></a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

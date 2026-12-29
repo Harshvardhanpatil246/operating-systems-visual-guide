@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 31 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 31 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 31 (animations)</a>
+  <h1>Lesson 31 Question Bank: Thrashing</h1>
+  <p class="sub">Every interview, numerical, MCQ and GATE question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> the working set at time t = the distinct pages used in the last Δ references (t−Δ+1 … t). In working-set policy questions, a reference is a <b>page fault</b> if its page is <b>not</b> in the working set just before it. Total demand <b>D = Σ WSS</b>; if <b>D &gt; m</b> (frames in RAM), at least one process thrashes.</li>
+      <li><b>MCQ / True-False:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / ISRO / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on thrashing</th></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Advanced Q3: "What is thrashing, and what causes it to occur?" Intermediate Q8 "Explain swapping in memory management." (its answer: too much swapping can cause thrashing). Advanced Q1 (demand paging) also points to thrashing.</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q6 "What is a Thrashing?"; Q80 and Q88 on locality of reference. No working-set or PFF question.</td></tr>
+      <tr><td>placementpreparation.io: OS interview questions for freshers</td><td>Q28 "What is thrashing, and how does it affect system performance?" (also Q23 virtual memory, Q26 page fault).</td></tr>
+      <tr><td>IndiaBix: OS technical interview questions</td><td>Q4 "What is thrashing?"</td></tr>
+      <tr><td>igmguru: OS interview questions</td><td>Intermediate Q1 "What is thrashing and how can it be minimized?" (answer lists fewer processes, more RAM, better replacement, working set, PFF). Scenario Q1: an e-commerce application slows down at peak traffic with very high page fault rates.</td></tr>
+      <tr><td>placementpreparation.io: Cognizant GenC and Capgemini pages</td><td>Cognizant: virtual memory and page table questions; Capgemini: paging and segmentation. Neither page mentions thrashing, so no question here carries a company name.</td></tr>
+      <tr><td>Testbook: Thrashing MCQ quiz</td><td>Working set of 1, 2, 3, 1, 4, 2, 3, 5 with a window of 4; working set model ↔ principle of locality; WSM and PFF both keep the system thrashing-free; "Thrashing … None of these"; "Thrashing can be avoided if the working set is in main memory"; a confusing "Working Set (t, k)" definition question (left out). No exam labels on the page.</td></tr>
+      <tr><td>Adda247: IBPS SO IT Officer Mains 2023 memory-based paper (PDF) and Adda247 question page</td><td>Q44: the condition where the system spends more time swapping data between RAM and the hard drive than executing tasks → Thrashing (options include deadlock, starvation, fragmentation, bottleneck).</td></tr>
+      <tr><td>questions.examside.com and GATE Overflow: GATE / ISRO papers</td><td>GATE 1997 "Thrashing" → implies excessive page I/O; GATE 1997 locality of reference; GATE 1995 principle of locality → cache memory; GATE 1991 T/F "LRU may cause thrashing" → True; GATE 1992 working-set numerical (5 marks); GATE 1990 match (working set ↔ principle of locality); GATE 2005 more RAM → fewer page faults; ISRO 2013 causes of thrashing; ISRO SDSC 2024 high page-fault process → blocked state.</td></tr>
+      <tr><td>UIC course notes (Silberschatz-based), GeeksforGeeks "Techniques to handle thrashing", OSTEP ch. 22.11, Tutorialspoint, Wikipedia, man7.org vmstat(8)</td><td>Used to check facts: definition, early schedulers adding processes, local vs global, locality model, working set and D vs m, PFF bounds, the shape of the graph, admission control, the Linux out-of-memory killer, vmstat columns.</td></tr>
+    </table>
+    <h3>📊 Question analysis: what is asked most</h3>
+    <ol>
+      <li><b>"What is thrashing?"</b>: the definition, on almost every fresher list (GeeksforGeeks Q6, IndiaBix Q4, Unstop, placementpreparation.io, igmguru) and as a govt MCQ (IBPS SO 2023) and GATE 1997.</li>
+      <li><b>What causes it / how does it affect performance</b> (Unstop Advanced, placementpreparation.io Q28): the vicious cycle and the CPU utilization graph.</li>
+      <li><b>How to prevent or minimize it</b> (igmguru; Testbook MCQs): reduce the degree of multiprogramming, working set, PFF, local replacement, more RAM.</li>
+      <li><b>Working set and locality</b>: MCQs (Testbook; GATE 1997, 1995, 1990) and the classic numerical (Testbook working set; GATE 1992).</li>
+      <li><b>Scenario follow-ups</b>: high page fault rates in production (igmguru), process state of a thrashing process (ISRO 2024), "LRU can thrash" (GATE 1991), "more RAM → fewer page faults" (GATE 2005).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) Naukri, InterviewBit and Sanfoundry block automated reading, so they were not used. No company page I opened lists thrashing, so no question carries a company name; the topic comes from general fresher lists. (2) GATE 1992: GATE Overflow's best answer (80 votes) gives 5 page faults and 3.2 frames; examside shows "4" and "4" with no working. Our step-by-step table, a simulator and a hand check all give 5 and 3.2, so the bank uses those. (3) ISRO 2013: the answer accepted on GATE Overflow is "Page size was very small"; some commenters argued for "too many users". The bank shows the accepted answer and says so. (4) The IBPS SO question is from a memory-based paper (Adda247), not an official key; it has five options, and the bank shows four (the left-out option is "Bottleneck"). (5) Testbook repeats some questions with a fifth "None of the above/More than one of the above" option; the bank shows the four-option version. (6) igmguru's scenario question is quoted up to "very high page fault rates"; the ending is condensed. (7) The CPU utilization graph in the lesson is the textbook shape, not measured data. (8) Every numerical was checked with a script and by hand. 22 questions are tagged ✅.</p>
+  </div>
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+  <div id="bank"></div>
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a> · <a href="https://www.geeksforgeeks.org/operating-systems/techniques-to-handle-thrashing/" target="_blank" rel="noopener">Techniques to handle Thrashing</a></li>
+      <li><a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">placementpreparation.io: OS interview questions for freshers</a> · <a href="https://www.placementpreparation.io/cognizant-genc/interview-questions/" target="_blank" rel="noopener">Cognizant GenC</a> · <a href="https://www.placementpreparation.io/capgemini/interview-questions/" target="_blank" rel="noopener">Capgemini</a></li>
+      <li><a href="https://www.indiabix.com/technical/operating-systems/" target="_blank" rel="noopener">IndiaBix: Operating Systems technical interview questions</a></li>
+      <li><a href="https://www.igmguru.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">igmguru: Operating System interview questions</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-thrashing--5eea6a1539140f30f369f33f" target="_blank" rel="noopener">Testbook: Thrashing MCQ quiz</a></li>
+      <li><a href="https://www.adda247.com/jobs/wp-content/uploads/2026/05/27151550/IBPS-SO-IT-Officer-Mains-Memory-Based-2023-Held-on-28-January-2024.pdf" target="_blank" rel="noopener">Adda247: IBPS SO IT Officer Mains 2023 memory-based paper (PDF), Q44</a> · <a href="https://www.adda247.com/question-answer/which-of-the-following-is-a-condition-that-occurs-in-computer-systems-when-the-system-spends-more-time-in-swapping-data-between-ram-and-the-hard-drive/q.v1.180ed083-d5a8-4748-b3d3-d4321e698355-en" target="_blank" rel="noopener">Adda247 question page</a></li>
+      <li>examside: <a href="https://questions.examside.com/past-years/gate/question/thrashing-gate-cse-1997-marks-1-ycosu9vag9oab5gt.htm" target="_blank" rel="noopener">GATE 1997 Thrashing</a> · <a href="https://questions.examside.com/past-years/gate/question/locality-of-reference-implies-that-the-page-reference-being-gate-cse-1997-marks-1-x0viu2y9h6tikuxb.htm" target="_blank" rel="noopener">GATE 1997 locality</a> · <a href="https://questions.examside.com/past-years/gate/question/the-principle-of-locality-justifies-the-use-of-gate-cse-1995-marks-1-po9nsuqgvcfpqrp4.htm" target="_blank" rel="noopener">GATE 1995</a> · <a href="https://questions.examside.com/past-years/gate/question/state-whether-the-following-statement-true-or-falsethe-lru-p-gate-cse-1991-marks-2-pt3zpmqjiywqgcvb.htm" target="_blank" rel="noopener">GATE 1991</a> · <a href="https://questions.examside.com/past-years/gate/question/match-the-pairs-in-the-following-questioneqalign-listrm-i-cr-gate-cse-1990-marks-2-bibpv8itk8bevbor.htm" target="_blank" rel="noopener">GATE 1990</a> · <a href="https://questions.examside.com/past-years/gate/question/increasing-the-ram-of-a-computer-typically-improves-performa-gate-cse-2005-marks-1-6ii3tgqudvhsck8z.htm" target="_blank" rel="noopener">GATE 2005</a></li>
+      <li>GATE Overflow: <a href="https://gateoverflow.in/43582/gate-cse-1992-question-12-b" target="_blank" rel="noopener">GATE 1992 Q12-b (working set)</a> · <a href="https://gateoverflow.in/1358/gate-cse-2005-question-22-isro2015-36" target="_blank" rel="noopener">GATE 2005 Q22</a> · <a href="https://gateoverflow.in/44400/isro-2013-54" target="_blank" rel="noopener">ISRO 2013 Q54</a> · <a href="https://gateoverflow.in/553196/isro-sdsc-2024-scientific-assistant-cs-question-18" target="_blank" rel="noopener">ISRO SDSC 2024 Q18</a> · <a href="https://gateoverflow.in/tag/thrashing" target="_blank" rel="noopener">thrashing tag</a></li>
+      <li><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/9_VirtualMemory.html" target="_blank" rel="noopener">UIC course notes: Virtual Memory (based on Silberschatz)</a></li>
+      <li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf" target="_blank" rel="noopener">OSTEP: Beyond Physical Memory: Policies (PDF), 22.11 Thrashing</a></li>
+      <li><a href="https://www.tutorialspoint.com/operating_system/operating_systems_thrashing.htm" target="_blank" rel="noopener">Tutorialspoint: Thrashing</a> · <a href="https://en.wikipedia.org/wiki/Thrashing_(computer_science)" target="_blank" rel="noopener">Wikipedia: Thrashing (computer science)</a> · <a href="https://man7.org/linux/man-pages/man8/vmstat.8.html" target="_blank" rel="noopener">man7.org: vmstat(8)</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 31 animations</a></p>
+</main>
+<footer>OS Visual Guide · Question bank for Lesson 31</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l31-bank');</script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 25: Logical vs Physical Address, MMU, Memory Hierarchy | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 25</h4>
+    <a href="#why">1. Recall + why memory management</a>
+    <a href="#hierarchy">2. Memory hierarchy</a>
+    <a href="#locality">3. Locality of reference</a>
+    <a href="#logical">4. Logical vs physical address</a>
+    <a href="#mmu">5. MMU: base + limit registers</a>
+    <a href="#numerical">6. Worked numericals</a>
+    <a href="#binding">7. Address binding, loading, linking</a>
+    <a href="#preview">8. What comes next</a>
+    <a href="#differences">9. Important differences</a>
+    <a href="#relevance">10. Real world &amp; practical</a>
+    <a href="#interview">11. Interview preparation</a>
+    <a href="#gate">12. GATE / Govt corner</a>
+    <a href="#watch">13. Watch more</a>
+    <a href="#revision">14. Quick revision</a>
+    <a href="#practice">15. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Memory Management</span><span class="pill">~40 min</span></div>
+      <h1>Lesson 25: Logical vs Physical Address, MMU, Memory Hierarchy</h1>
+      <p class="oneliner">In one line: the CPU works with <b>logical (virtual) addresses</b>, the RAM works with <b>physical addresses</b>, and a piece of hardware called the <b>MMU</b> translates one into the other on every access, while <b>checking</b> that each process stays inside its own memory. Memory itself is a <b>hierarchy</b>: registers → cache → RAM → disk, fast and small at the top, big and slow at the bottom.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + why do we need memory management? <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Module 6 starts here. Many processes share one RAM: where does each go, and who protects them?</p>
+      <div data-scene="many-in-ram"></div>
+      <div class="explain">
+        <p><b>Quick recall:</b> <b>Lesson 1:</b> memory management is one of the 6 OS functions (give RAM, take it back, keep programs apart). <b>Lesson 7:</b> a program must be in RAM to run, and every process has its own <b>address space</b> (text, data, heap, stack). <b>Lesson 9:</b> the medium-term scheduler can <b>swap</b> a process out to disk; the <b>dispatcher</b> does the context switch.</p>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Memory address</b></td><td>A number that names one location in memory, like a house number on a street</td></tr>
+          <tr><td><b>Volatile</b></td><td>Loses its data when the power goes off (RAM is volatile; an SSD is not)</td></tr>
+          <tr><td><b>Trap</b> (Lessons 3, 6)</td><td>The CPU stops the program and jumps into the OS, because something illegal or special happened</td></tr>
+        </table>
+        <table>
+          <tr><th>Problem when many processes share RAM</th><th>Why it matters</th></tr>
+          <tr><td><b>1. Where</b> does each process go?</td><td>It was compiled without knowing where it will be loaded; the place can change on every run</td></tr>
+          <tr><td><b>2. Protection</b></td><td>Cambridge OS slides: "Need to protect memory accesses to prevent malicious or just buggy user programs corrupting other programs, including the kernel"</td></tr>
+          <tr><td><b>3. Processes move</b></td><td>Swapped out and back in (Lesson 9), maybe to a different place</td></tr>
+          <tr><td><b>4. Speed</b></td><td>RAM is much slower than the CPU's registers, so caches are needed</td></tr>
+        </table>
+        <p><b>The answer:</b> every process uses its own <b>logical addresses starting from 0</b>, and the <b>MMU</b> (hardware) translates and checks every access. A <b>memory hierarchy</b> keeps the most-used data in small, fast memory.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="hierarchy">
+      <h2>2. The memory hierarchy <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Registers → cache → main memory (RAM) → secondary storage (SSD/HDD).</p>
+      <div data-scene="pyramid"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Level</th><th>Where</th><th>Speed</th><th>Size</th><th>Cost per bit</th><th>Volatile?</th></tr>
+          <tr><td><b>Registers</b></td><td>Inside the CPU</td><td>Fastest</td><td>Smallest</td><td>Highest</td><td>Yes</td></tr>
+          <tr><td><b>Cache</b> (L1, L2, L3)</td><td>Very close to the CPU</td><td>Very fast</td><td>Small</td><td>High</td><td>Yes</td></tr>
+          <tr><td><b>Main memory (RAM)</b></td><td>Motherboard</td><td>Slower than cache</td><td>Large</td><td>Lower</td><td>Yes</td></tr>
+          <tr><td><b>Secondary storage</b> (SSD, HDD)</td><td>Drive</td><td>Slowest of the four (SSD faster than HDD)</td><td>Largest</td><td>Lowest</td><td><b>No</b></td></tr>
+        </table>
+        <ul>
+          <li><b>Rule</b> (GeeksforGeeks memory hierarchy page): going down, capacity and access time increase; going up, cost per bit increases.</li>
+          <li><b>Volatile:</b> registers, cache, RAM. <b>Non-volatile:</b> SSD, HDD. GeeksforGeeks: "RAM (Random Access Memory) and Cache Memory are some common examples of volatile memory."</li>
+          <li>🔴 <b>The CPU can directly access only its registers and main memory</b>; data on the disk must first be brought into RAM (UIC notes, based on Silberschatz).</li>
+          <li>Cambridge slides: "Register access in a single cycle, but memory access takes many cycles"; "Multiple levels of cache attempt to hide main memory latency (L1, L2, L3)". No exact speeds here on purpose: they differ between machines.</li>
+          <li><b>Exam order, fastest → slowest:</b> registers → cache → RAM → hard disk (a Testbook MCQ).</li>
+          <li><b>Why a hierarchy?</b> Fast memory is costly per bit, so we keep only the most-used data in the small fast levels. It works because of locality (next).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="locality">
+      <h2>3. Locality of reference <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Programs reuse the same places and nearby places. That is why a small cache works.</p>
+      <div data-scene="locality-loop"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Type</th><th>Meaning</th><th>Example</th></tr>
+          <tr><td><b>Temporal</b> (time)</td><td>A location used now is likely to be used <b>again soon</b></td><td><code>sum</code>, <code>i</code> and the loop's own instructions</td></tr>
+          <tr><td><b>Spatial</b> (space)</td><td><b>Nearby</b> locations are likely to be used soon</td><td><code>a[0]</code>, then <code>a[1]</code>, <code>a[2]</code> …</td></tr>
+        </table>
+<pre>for (i = 0; i &lt; 8; i++)
+    sum = sum + a[i];     // i, sum: temporal · a[0], a[1], a[2]...: spatial</pre>
+        <ul>
+          <li>The cache keeps recently used data and data near it; data comes in <b>one block (cache line)</b> at a time, so neighbours come along (Wikipedia, "Locality of reference").</li>
+          <li><b>Cache hit</b> = found in the cache (fast). <b>Cache miss</b> = not there, fetch from RAM (slower).</li>
+          <li>GeeksforGeeks Q80: "caches, TLBs, and virtual memory systems are designed assuming locality" (TLB: Lesson 27; virtual memory: Lesson 29).</li>
+          <li>🎯 GATE CS 1995: the principle of locality justifies the use of <b>cache memory</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="logical">
+      <h2>4. Logical address vs physical address <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">What the CPU says (logical) vs where the data really is (physical).</p>
+      <div data-scene="cpu-mmu-ram"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Logical address</b> = the address <b>generated by the CPU</b> while the program runs; also called a <b>virtual address</b>. Each program is compiled as if it starts at address 0 (OSTEP).</li>
+          <li><b>Physical address</b> = the <b>real location in RAM</b>, the address <b>seen by the memory unit</b>. UIC notes: "The address generated by the CPU is a logical address", while "the address actually seen by the memory hardware is a physical address."</li>
+          <li><b>MMU</b> = "Hardware that maps logical to physical addresses at run time" (Cambridge slides).</li>
+          <li><b>Logical address space</b> = all logical addresses a program can generate (P1: 0 to 2999). <b>Physical address space</b> = the physical addresses they map to (P1: 14000 to 16999).</li>
+          <li><b>Same logical, different physical:</b> P1 and P2 both use 346 → 14346 and 20346. "User programs never see physical addresses and work entirely in logical address space" (Brooklyn College notes, derived from the UIC notes).</li>
+        </ul>
+<pre>CPU ── logical 346 ──► MMU (+ base 14000) ── physical 14346 ──► RAM</pre>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="mmu">
+      <h2>5. Inside the MMU: base (relocation) register + limit register <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Check first, then add. Out of range → trap.</p>
+      <div data-scene="base-limit"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Base register</b> (= <b>relocation register</b>): the smallest physical address of the process, i.e. where it starts in RAM.</li>
+          <li><b>Limit register</b>: the <b>size</b> of its range. Legal logical addresses: <b>0 to limit − 1</b>.</li>
+        </ul>
+<pre>CPU gives logical address L
+      │
+  Is L &lt; limit ? ── no ──► TRAP: addressing error → OS (usually ends the process)
+      │ yes
+  physical address = base + L ──► RAM</pre>
+        <ul>
+          <li>This is Silberschatz's figure "Hardware support for relocation and limit registers" (as reproduced in the Cambridge slides).</li>
+          <li>🔴 Only the <b>kernel</b> can change these registers, with <b>privileged instructions</b> (Lesson 3). UIC notes: "changing the contents of the base and limit registers is a privileged activity, allowed only to the OS kernel."</li>
+          <li>🔴 <b>Context switch (Lesson 9):</b> "the dispatcher loads the relocation and limit registers with the correct values as part of the context switch" (Cambridge slides, quoting Silberschatz).</li>
+          <li><b>Segmentation fault (Lesson 7)</b> is the same idea: the hardware catches an illegal address, traps, and the OS stops the program. (Modern OSes do the check with page tables, Lesson 27.)</li>
+          <li>⚠️ <b>Two ways to use the limit</b> (OSTEP: "Both methods are logically equivalent"): (1) check the <b>logical</b> address, <code>L &lt; limit</code>, then add the base (this course); (2) check the <b>physical</b> address, <code>base ≤ address &lt; base + limit</code>. If a question defines the limit differently, follow the question.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="numerical">
+      <h2>6. Worked numericals <span class="pill must">🔴 Placement MCQs</span></h2>
+      <p class="sub">If L &lt; limit → physical = base + L; otherwise → trap.</p>
+      <div data-scene="translate-table"></div>
+      <div class="explain">
+        <p><b>Solved example 1:</b> P1 has <b>base = 14000</b>, <b>limit = 3000</b>. (14000 and 346 → 14346 are Silberschatz's relocation-register figure numbers, as shown in the Cambridge slides; the limit 3000 is ours, added to show the check.)</p>
+        <table>
+          <tr><th>Logical L</th><th>Step 1: L &lt; 3000?</th><th>Step 2: 14000 + L</th><th>Result</th></tr>
+          <tr><td>0</td><td>yes</td><td>14000 + 0</td><td><b>14000</b> (first address)</td></tr>
+          <tr><td>346</td><td>yes</td><td>14000 + 346</td><td><b>14346</b></td></tr>
+          <tr><td>2999</td><td>yes</td><td>14000 + 2999</td><td><b>16999</b> (last legal)</td></tr>
+          <tr><td>3000</td><td><b>no</b> (not less than 3000)</td><td>not done</td><td><b>TRAP</b></td></tr>
+          <tr><td>4500</td><td><b>no</b></td><td>not done</td><td><b>TRAP</b></td></tr>
+        </table>
+        <p>P1's physical range: <b>14000 to 16999</b> (base to base + limit − 1).</p>
+        <p><b>Solved example 2 (textbook numbers, physical-check way):</b> base 300040, limit 120900.</p>
+<pre>Step 1: first legal address = base = 300040
+Step 2: last legal address  = 300040 + 120900 − 1 = 420939
+Step 3: 350000 → legal    420940 → TRAP    300039 → TRAP</pre>
+        <p><b>Solved example 3 (reverse):</b> base 14000, physical 14346 → logical = 14346 − 14000 = <b>346</b>. If logical 2500 lands at physical 47500 → base = 47500 − 2500 = <b>45000</b>.</p>
+        <p><b>Solved example 4 (context switch):</b> P2 has base 20000, limit 5000. Logical 4000 → in P1: 4000 is not less than 3000 → <b>TRAP</b>; in P2: 4000 &lt; 5000 → 20000 + 4000 = <b>24000</b>.</p>
+        <p style="color:var(--muted)">Every number on this page was checked with a small script and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="binding">
+      <h2>7. Address binding, dynamic loading, dynamic linking, swapping <span class="pill imp">🟡 Important</span> <span class="pill gate">🎯 Govt MCQs</span></h2>
+      <p class="sub">When does an address become final? And three related terms.</p>
+      <div data-scene="binding-times"></div>
+      <div class="explain">
+        <p><b>Address binding</b> = "the process of mapping a program's logical addresses to physical memory addresses" (GeeksforGeeks Q78). The compiler first turns names (symbolic addresses) into <b>relocatable</b> addresses.</p>
+        <table>
+          <tr><th>Binding time</th><th>When decided</th><th>Code</th><th>If the start address changes</th><th>Logical = physical?</th></tr>
+          <tr><td><b>Compile time</b></td><td>The compiler already knows where the program will sit</td><td>Absolute code</td><td>Recompile</td><td>Same</td></tr>
+          <tr><td><b>Load time</b></td><td>When the loader puts it in RAM</td><td>Relocatable code</td><td>Reload (no recompile)</td><td>Same</td></tr>
+          <tr><td><b>Execution time</b></td><td>On every access; the process can move</td><td>Relocatable + MMU</td><td>Nothing: change the base</td><td><b>Different</b></td></tr>
+        </table>
+        <ul>
+          <li>UIC notes: execution-time binding "requires special hardware, and is the method implemented by most modern OSes."</li>
+          <li>Cambridge slides: logical and physical addresses are "Identical in compile-time and load-time address-binding schemes" and "Differ in execution-time address-binding schemes".</li>
+        </ul>
+        <table>
+          <tr><th>Term</th><th>One line</th></tr>
+          <tr><td><b>Dynamic loading</b></td><td>A routine is loaded only when it is first called; unused routines are never loaded (UIC). Unstop's example: a photo editor loads a filter only when you pick it.</td></tr>
+          <tr><td><b>Static linking</b></td><td>Library code is copied into every executable.</td></tr>
+          <tr><td><b>Dynamic linking</b></td><td>Linking is postponed to run time; the program holds a small <b>stub</b> (a tiny piece of code that finds the library) and uses a <b>shared library</b>: Windows <b>DLL</b> = dynamic link library (Microsoft Learn), Linux <b>.so</b> = shared object (man7.org). Smaller executables, one shared copy in RAM, updates without relinking.</td></tr>
+          <tr><td><b>Swapping</b></td><td>The medium-term scheduler (Lesson 9) moves a whole process to <b>swap space on the disk</b> (backing store) and back. With execution-time binding it can come back to a different place.</td></tr>
+          <tr><td><b>Overlays</b> <span class="pill aware">🟢</span></td><td>Old technique: keep only the needed part of a big program in memory at a time (GeeksforGeeks Q23).</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="preview">
+      <h2>8. What comes next (preview only) <span class="pill aware">🟢 Awareness</span></h2>
+      <table>
+        <tr><th>Lesson</th><th>Idea</th><th>Link to today</th></tr>
+        <tr><td><a href="../26-contiguous-allocation-fragmentation/">26: Contiguous allocation &amp; fragmentation</a></td><td>Each process gets one continuous block of RAM</td><td>Exactly what base + limit gives; gaps between blocks = fragmentation</td></tr>
+        <tr><td><a href="../27-paging-page-table-tlb/">27: Paging, page table, TLB</a></td><td>Fixed-size pages and frames</td><td>The MMU uses a page table instead of one base register; the TLB caches translations (locality)</td></tr>
+        <tr><td><a href="../28-segmentation/">28: Segmentation</a></td><td>Segments: code, data, stack</td><td>A base and limit pair for each segment, in a segment table</td></tr>
+        <tr><td><a href="../29-virtual-memory-demand-paging/">29: Virtual memory</a></td><td>Run programs bigger than RAM</td><td>Pages are loaded from disk only when needed</td></tr>
+      </table>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Important differences <span class="pill must">🔴 Most asked</span></h2>
+      <h3>Logical address vs physical address</h3>
+      <table>
+        <tr><th>Point</th><th>Logical address</th><th>Physical address</th></tr>
+        <tr><td>Generated by</td><td>The <b>CPU</b>, while the program runs</td><td>Computed by the <b>MMU</b> from the logical address</td></tr>
+        <tr><td>Seen by</td><td>The program / user</td><td>The memory unit (RAM hardware)</td></tr>
+        <tr><td>Can the user see it?</td><td><b>Yes</b> (e.g. printing a pointer in C)</td><td><b>No</b>, never directly</td></tr>
+        <tr><td>Other name</td><td>Virtual address</td><td>Real address</td></tr>
+        <tr><td>Set of all of them</td><td>Logical address space</td><td>Physical address space</td></tr>
+        <tr><td>Same as the other?</td><td colspan="2">Same with compile-time or load-time binding; <b>different with execution-time binding</b></td></tr>
+      </table>
+      <p style="color:var(--muted)">The rows "generated by", "user can view" and "virtual vs real address" match GeeksforGeeks' comparison table.</p>
+      <h3>Static vs dynamic linking</h3>
+      <table>
+        <tr><th>Static linking</th><th>Dynamic linking</th></tr>
+        <tr><td>Library code copied into each executable</td><td>A small stub; library linked at run time</td></tr>
+        <tr><td>Bigger executables</td><td>Smaller executables</td></tr>
+        <tr><td>A copy in RAM for each program</td><td>One shared copy in RAM (DLL / .so)</td></tr>
+        <tr><td>Library update → relink every program</td><td>Library update → no relinking needed</td></tr>
+        <tr><td>No library lookup at startup</td><td>Library found at startup → <b>not</b> faster startup (GATE 2003)</td></tr>
+      </table>
+      <h3>Dynamic loading vs dynamic linking</h3>
+      <table>
+        <tr><th>Dynamic loading</th><th>Dynamic linking</th></tr>
+        <tr><td>When a routine comes into <b>memory</b>: only when first called</td><td>When a library is <b>linked</b>: at run time, not at build time</td></tr>
+        <tr><td>Saves memory (unused routines never loaded)</td><td>Saves disk and memory (one shared library), easy updates</td></tr>
+      </table>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="relevance">
+      <h2>10. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>Flat number analogy:</b> "Flat 346" only makes sense inside your building (logical). The building starts at street number 14000 (base). The delivery app combines them into 14346 (physical), like the MMU. The guard knows there are only 3000 flats (limit): "Flat 4500" is refused (trap).</li>
+        <li><b>Same program twice</b> (Lesson 7: <code>python3 bot.py</code> in two terminals): both copies can use the same logical addresses, but they are placed in different physical memory. One crash does not hurt the other.</li>
+        <li><b>Pointers are logical addresses:</b> in C, <code>printf("%p", &amp;x)</code> prints a logical (virtual) address, never the physical one.</li>
+        <li><b>Segmentation fault / access violation</b> = the hardware check failed and the OS stopped the program.</li>
+        <li><b>Cache-friendly code:</b> visit array elements in order (spatial locality); random jumps cause more cache misses.</li>
+        <li><b>"DLL is missing" / "cannot open shared object file":</b> the program needs a shared library that cannot be found at run time. Microsoft Learn calls broken DLL dependencies "DLL conflicts".</li>
+        <li><b>Your laptop:</b> Windows Task Manager → Performance → Memory shows RAM, and the CPU page lists the L1, L2, L3 cache sizes. Low RAM → heavy disk use → slow laptop (swapping; thrashing in Lesson 31).</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="interview">
+      <h2>11. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A logical address is the address generated by the CPU while a program runs; it is also called a virtual address. A physical address is the actual location in main memory, the address seen by the memory unit. The Memory Management Unit, or MMU, is the hardware that translates logical addresses into physical addresses at run time."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"Many processes share one RAM, so the OS gives each process its own logical addresses starting from zero. The CPU generates these logical addresses, and a hardware unit called the MMU translates every one of them into a physical address in RAM. In the simplest scheme the MMU has a base, or relocation, register and a limit register. It first checks that the logical address is less than the limit; if not, it traps to the OS. If it is, it adds the base to get the physical address. For example, with base 14000, logical address 346 becomes 14346. Only the kernel can load these registers, and the dispatcher reloads them on every context switch. This gives both relocation and protection. Separately, memory is a hierarchy: registers, cache, RAM and disk, from fastest and smallest to slowest and biggest, and caches work because of locality of reference."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is the difference between logical and physical addresses? (Unstop; GeeksforGeeks Q21)</summary>Logical: generated by the CPU, seen by the program, also called virtual. Physical: the real location in RAM, seen by the memory unit, computed by the MMU. The user never sees physical addresses.</details>
+      <details class="qa"><summary>Q2. What is the MMU?</summary>Hardware on the processor that maps logical (virtual) addresses to physical addresses at run time and checks each access (base + limit; later, page tables).</details>
+      <details class="qa"><summary>Q3. What is the memory hierarchy, and why do we have it?</summary>Registers → cache → RAM → secondary storage. Down = bigger, slower, cheaper per bit. Fast memory is costly, so only the most-used data sits in the small fast levels; locality makes this work.</details>
+      <details class="qa"><summary>Q4. How does caching improve system performance? (Unstop; GeeksforGeeks Q31)</summary>A cache is a small, fast memory close to the CPU that keeps copies of frequently used data. A hit avoids the slower trip to RAM, and because of locality most accesses are hits.</details>
+      <details class="qa"><summary>Q5. What is locality of reference? (GeeksforGeeks Q80, Q88)</summary>Programs reuse the same locations (temporal) and nearby locations (spatial). Caches, TLBs and virtual memory are built on it.</details>
+      <details class="qa"><summary>Q6. Explain address binding and its types. (GeeksforGeeks Q78, Q79)</summary>Mapping a program's addresses to physical addresses. Compile time (absolute code, recompile), load time (relocatable code, reload), execution time (MMU, the process can move, used by most modern OSes).</details>
+      <details class="qa"><summary>Q7. What is dynamic loading, and why is it used? (Unstop; GeeksforGeeks Q22)</summary>A routine is loaded only when it is called, so unused routines never take memory.</details>
+      <details class="qa"><summary>Q8. Explain swapping. (Unstop; GeeksforGeeks Q26)</summary>Temporarily moving a whole process from RAM to swap space on the disk and back, so more processes can share the machine. Done by the medium-term scheduler (Lesson 9).</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Who loads the base and limit registers?</summary>Only the OS kernel, with privileged instructions. The dispatcher reloads them at every context switch.</details>
+      <details class="qa"><summary>What happens if a process uses an address ≥ limit?</summary>The MMU raises a trap (addressing error); the OS usually ends the process. Memory is not touched.</details>
+      <details class="qa"><summary>Can two processes use the same logical address?</summary>Yes. Different base values send them to different physical addresses.</details>
+      <details class="qa"><summary>Is the MMU hardware or software?</summary>Hardware (on the processor). The OS only sets it up (loads its registers or page tables).</details>
+      <details class="qa"><summary>Why do modern OSes use execution-time binding?</summary>The process can be moved (e.g. after swapping) without recompiling or reloading; only the base changes.</details>
+      <details class="qa"><summary>What are overlays? (GeeksforGeeks Q23; Unstop)</summary>Keeping only the needed part of a large program in memory at a time; an old technique used before virtual memory.</details>
+      <details class="qa"><summary>Which memories are volatile?</summary>Registers, cache and RAM. SSD and HDD are non-volatile.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"The MMU is OS software." It is <b>hardware</b>; the OS only loads its registers.</li>
+          <li>"Logical address = physical address." Only with compile-time or load-time binding.</li>
+          <li>Using L ≤ limit. Legal addresses are <b>0 to limit − 1</b>, so L = limit already traps.</li>
+          <li>Adding the base before the check in the logical-check method. The MMU <b>checks first</b>.</li>
+          <li>"The CPU reads files directly from the disk." Data must first be brought into RAM.</li>
+          <li>Mixing up temporal (same place again) and spatial (nearby place).</li>
+          <li>"Dynamic linking makes programs start faster." GATE 2003: that is exactly what it does <b>not</b> give.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="gate">
+      <h2>12. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>UPPCL AE CS 2019</b> (Testbook): an address generated by the CPU is a <b>logical</b> address; an address seen by the memory unit is a <b>physical</b> address.</li>
+        <li><b>GATE CS 2001:</b> swap space resides on the <b>disk</b>. <b>GATE CS 2005:</b> swap space on the disk is used for <b>saving process data</b>.</li>
+        <li><b>GATE CS 2001:</b> assigning load addresses to parts of a program and adjusting its code and data = <b>relocation</b>.</li>
+        <li><b>GATE CS 2003:</b> NOT an advantage of shared, dynamically linked libraries → <b>faster program startup</b>.</li>
+        <li><b>GATE CS 2002:</b> dynamic linking can cause security concerns because <b>the path for searching dynamic libraries is not known till runtime</b>.</li>
+        <li><b>GATE CS 2002:</b> not a form of memory → <b>instruction opcode</b> (instruction cache, instruction register, TLB are memories).</li>
+        <li><b>GATE CS 1995:</b> locality justifies <b>cache memory</b>. <b>GATE CS 1997:</b> locality of reference implies the next page reference "is likely to be to one of the pages used in the last few page references".</li>
+        <li><b>GATE CS 2024 (Set 2):</b> MMU duties (paging): translate virtual → physical with the page table; trap when the address is not in the page table; trap on a write to a read-only page. Allocating a new page table is the <b>OS's</b> job.</li>
+        <li><b>Address space size:</b> an m-bit logical address → <b>2^m</b> addresses (16 bits → 65,536; 4096 addresses → 12 bits). Used a lot in Lesson 27.</li>
+        <li><b>Goals of memory management</b> (GeeksforGeeks Q75): relocation, protection, sharing, logical organization, physical organization.</li>
+      </ul>
+    </section>
+
+    <!-- 13 -->
+    <section class="block links-list" id="watch">
+      <h2>13. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=zwovvWfkuSg" target="_blank" rel="noopener">Gate Smashers: L-3.1 Memory Hierarchy in Computer Architecture (YouTube)</a></td><td>About 7.5 minutes: registers, cache, RAM, hard disk compared by access time, speed, cost and size. Title, channel and length checked on YouTube; language not checked (English captions are listed).</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=eESIFJz7mJw" target="_blank" rel="noopener">Gate Smashers: L-5.1 Memory Management and Degree of Multiprogramming (YouTube)</a></td><td>About 24 minutes: why memory management is needed when many processes share RAM. Title, channel and length checked; language not checked (English captions are listed).</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=logical+vs+physical+address+MMU+relocation+register" target="_blank" rel="noopener">YouTube search: logical vs physical address, MMU, relocation register</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/logical-and-physical-address-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Logical and Physical Address in OS</a></td><td>Comparison table: logical vs physical, MMU.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-mechanism.pdf" target="_blank" rel="noopener">OSTEP: Address Translation chapter (PDF)</a></td><td>Free textbook chapter: base and bounds (limit) registers with worked translations. Optional.</td></tr>
+        <tr><td><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/8_MainMemory.html" target="_blank" rel="noopener">UIC course notes: Main Memory (Silberschatz-based)</a></td><td>Base/limit registers, address binding, logical vs physical, dynamic loading and linking, swapping.</td></tr>
+      </table>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="revision">
+      <h2>14. Quick revision</h2>
+      <ol>
+        <li><b>Logical (virtual) address</b> = made by the <b>CPU</b>, seen by the program. <b>Physical address</b> = real place in RAM, seen by the memory unit. The user never sees physical addresses.</li>
+        <li><b>MMU</b> = hardware that translates logical → physical at run time: <b>if L &lt; limit → physical = base + L, else TRAP</b>.</li>
+        <li>Only the <b>kernel</b> loads base and limit (privileged); the <b>dispatcher</b> reloads them at each context switch → <b>relocation + protection</b>.</li>
+        <li><b>Hierarchy:</b> registers → cache → RAM → SSD/HDD. Down = bigger, slower, cheaper per bit. Registers, cache, RAM are <b>volatile</b>. Caches work because of <b>temporal + spatial locality</b>.</li>
+        <li><b>Binding:</b> compile (absolute, recompile) · load (relocatable, reload) · execution (MMU, can move; logical ≠ physical). <b>Dynamic loading</b> = load a routine when called; <b>dynamic linking</b> = shared library (DLL / .so) at run time; <b>swapping</b> = whole process to disk and back.</li>
+      </ol>
+    </section>
+
+    <!-- 15 -->
+    <section class="block" id="practice">
+      <h2>15. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is a logical address and what is a physical address? Use the words <i>CPU</i>, <i>MMU</i> and <i>memory unit</i>, and say which one a user program can see.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A <b>logical address</b> is the address the <b>CPU</b> generates while a program runs (also called a virtual address); the program is written as if it starts at 0. A <b>physical address</b> is the real location in RAM, the address seen by the <b>memory unit</b>. The <b>MMU</b> (hardware) translates logical to physical on every access. A user program sees only <b>logical</b> addresses, never physical ones.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> (a) Why is memory built as a hierarchy (registers → cache → RAM → SSD/HDD) instead of one big fast memory? (b) Why does a small cache still help so much? Use <i>temporal</i> and <i>spatial locality</i> with the loop <code>for (i = 0; i &lt; 8; i++) sum = sum + a[i];</code>
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Fast memory costs a lot per bit, so we can afford only a little; slow memory is cheap and big. Keeping the most-used data in the small fast levels gives speed close to the fast level at a cost close to the slow level. (b) <b>Temporal:</b> <code>sum</code>, <code>i</code> and the loop's instructions are used on every round, so after the first use they stay in the cache and later uses are hits. <b>Spatial:</b> <code>a[0]</code>, <code>a[1]</code>, <code>a[2]</code> sit next to each other; when <code>a[0]</code> is fetched, the cache brings a whole block (for example <code>a[0]</code> to <code>a[3]</code>), so the next few accesses are hits.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> A process has base = 25000 and limit = 4000. (a) Translate the logical addresses 0, 1500, 3999, 4000 and 5200 (show the check and the addition). (b) Which physical addresses can this process reach?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) 0 &lt; 4000 → 25000 + 0 = <b>25000</b>. 1500 &lt; 4000 → <b>26500</b>. 3999 &lt; 4000 → <b>28999</b> (last legal). 4000 is not less than 4000 → <b>TRAP</b>. 5200 is not less than 4000 → <b>TRAP</b>. (b) <b>25000 to 28999</b> (base to base + limit − 1).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> P1 runs with base = 14000, limit = 3000. The scheduler now picks P2 (base = 20000, limit = 5000). (a) What happens to the base and limit registers during the context switch, and who may do it? (b) Both use logical address 4000: what happens in each? (c) While P1 runs, the MMU sends out physical address 14346. Which logical address did P1 use?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) The dispatcher, part of the kernel, loads P2's values (base 20000, limit 5000) into the registers as part of the context switch; the OS keeps each process's memory information in its PCB (Lesson 8). Only the kernel may do this, because loading these registers is a privileged instruction. (b) P1: 4000 is not less than 3000 → <b>TRAP</b>. P2: 4000 &lt; 5000 → 20000 + 4000 = <b>24000</b>. (c) 14346 − 14000 = <b>346</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Compare compile-time, load-time and execution-time binding: what happens if the start address changes, and are logical and physical addresses the same? Which one lets a swapped-out process come back to a different place?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Compile time:</b> the compiler writes final (absolute) addresses; if the start changes you must recompile; logical = physical. <b>Load time:</b> the compiler makes relocatable code and the loader fixes the addresses; if the start changes you reload (no recompile); logical = physical. <b>Execution time:</b> the program keeps logical addresses and the MMU adds the base on every access; if the start changes the OS just changes the base; logical ≠ physical. <b>Execution-time binding</b> lets a swapped-out process come back to a different place. It needs the MMU and is used by most modern OSes.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> The address generated by the CPU is called:
+        <div class="opts"><button data-k="a">(a) Physical address</button><button data-k="b">(b) Logical address</button><button data-k="c">(c) Absolute address</button><button data-k="d">(d) Disk address</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. The CPU generates logical (virtual) addresses; the MMU turns them into physical addresses.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which of these is both the <b>fastest</b> and <b>volatile</b>?
+        <div class="opts"><button data-k="a">(a) Hard disk</button><button data-k="b">(b) SSD</button><button data-k="c">(c) CPU registers</button><button data-k="d">(d) Magnetic tape</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Registers sit inside the CPU (fastest) and lose their data when the power goes off. Hard disk, SSD and tape are non-volatile and much slower.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> A process has base = 9000 and limit = 800. The CPU generates logical address 800. The result is:
+        <div class="opts"><button data-k="a">(a) Physical address 9800</button><button data-k="b">(b) Physical address 9799</button><button data-k="c">(c) A trap (addressing error)</button><button data-k="d">(d) Physical address 800</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Legal logical addresses are 0 to 799. 800 is not less than 800, so the MMU traps. (a) 9800 is what you get if you forget the check.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../24-bankers-algorithm/">← Lesson 24: Banker's Algorithm</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../26-contiguous-allocation-fragmentation/">Lesson 26: Contiguous Allocation &amp; Fragmentation →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

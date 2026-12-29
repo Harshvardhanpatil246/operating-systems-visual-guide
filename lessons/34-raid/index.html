@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 34: RAID Levels | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 34</h4>
+    <a href="#why">1. Recall + why we need it</a>
+    <a href="#what">2. What is RAID?</a>
+    <a href="#blocks">3. Striping and mirroring</a>
+    <a href="#parity">4. Parity with XOR</a>
+    <a href="#levels">5. RAID 4, 5, 6, 10</a>
+    <a href="#oldlevels">6. RAID 2, 3, 4 (one line each)</a>
+    <a href="#compare">7. Comparison table</a>
+    <a href="#numerical">8. Capacity numericals</a>
+    <a href="#backup">9. Not a backup · HW vs SW RAID</a>
+    <a href="#relevance">10. Real world &amp; practice</a>
+    <a href="#interview">11. Interview preparation</a>
+    <a href="#gate">12. GATE / Govt corner</a>
+    <a href="#watch">13. Watch more</a>
+    <a href="#revision">14. Quick revision</a>
+    <a href="#practice">15. Practice</a>
+    <a href="questions.html">📋 Question bank (54)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill aware">🟢 AWARENESS (common in govt IT MCQs)</span><span class="pill">Module 7 · Storage &amp; Files</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 34: RAID Levels</h1>
+      <p class="oneliner">In one line: <b>RAID</b> (Redundant Array of Independent Disks) combines <b>several physical disks into one logical disk</b>, using <b>striping</b> (speed), <b>mirroring</b> or <b>parity</b> (safety), or a mix. Each mix is a <b>RAID level</b>; the five to know are <b>0, 1, 5, 6 and 10</b>.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 54 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + why do we need it? <span class="pill imp">🟡 Important</span></h2>
+      <div class="explain">
+        <p><b>Quick recall:</b> a file is stored on the disk as fixed-size <b>blocks</b>, and the file system (FAT, inode) remembers which blocks belong to which file (Lesson 32). A hard disk has platters, tracks and sectors, and every request pays <b>seek time + rotational latency</b>, which is why the OS orders requests with disk scheduling (Lesson 33). A disk can be split into <b>partitions</b> such as C: and D: (Lesson 5).</p>
+        <p><b>Today's question:</b> what if that one disk <b>dies</b>, is <b>too slow</b>, or is <b>too small</b>?</p>
+        <table>
+          <tr><th>Problem with one disk</th><th>How RAID helps</th></tr>
+          <tr><td>It fails → <b>all</b> data gone. It is a <b>single point of failure</b> (one part whose failure stops everything)</td><td><b>Mirroring</b> or <b>parity</b> lets the system survive a disk failure</td></tr>
+          <tr><td>Requests are served one by one, each paying seek time + rotational latency → <b>slow</b></td><td><b>Striping</b> lets many disks work <b>in parallel</b></td></tr>
+          <tr><td>One disk can only hold so much</td><td>Many disks look like <b>one big disk</b></td></tr>
+        </table>
+        <p>These are RAID's three goals: <b>performance, reliability, capacity</b>. OSTEP (a free OS textbook) judges every RAID level on exactly these three axes.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="what">
+      <h2>2. What is RAID? <span class="pill must">🔴 Must learn (for this lesson)</span></h2>
+      <p class="sub">Many real disks, one logical disk for the operating system.</p>
+      <div data-scene="raid-idea"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Letter</th><th>Meaning</th></tr>
+          <tr><td><b>R</b>edundant</td><td>Stores <b>extra</b> information (copies or check data) so data survives a disk failure</td></tr>
+          <tr><td><b>A</b>rray</td><td>A group of disks working together</td></tr>
+          <tr><td><b>I</b>ndependent <b>D</b>isks</td><td>Today's meaning. In the original 1988 paper by Patterson, Gibson and Katz (UC Berkeley), "A Case for Redundant Arrays of <b>Inexpensive</b> Disks (RAID)", the I meant <b>Inexpensive</b>; the RAID Advisory Board later changed it to <b>Independent</b> (Wikipedia).</td></tr>
+        </table>
+        <ul>
+          <li>The OS and its file system see <b>one big logical disk</b>. OSTEP: "Externally, a RAID looks like a disk."</li>
+          <li>A <b>RAID controller</b> (a hardware card) or <b>software inside the OS</b> decides which real disk each block goes to.</li>
+          <li>Exam tip: "RAID stands for" → <b>Redundant Array of Independent Disks</b> (OSSC BSSO 2022 key).</li>
+        </ul>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Redundancy</b></td><td>Storing extra information (a copy, or check data) so lost data can be recovered</td></tr>
+          <tr><td><b>Fault tolerance</b></td><td>How many disks can fail <b>without losing data</b></td></tr>
+          <tr><td><b>Stripe</b></td><td>One "row" of blocks across all the disks (for example A1, A2, A3 and their parity)</td></tr>
+          <tr><td><b>Rebuild</b></td><td>After a failed disk is replaced, recreating its data on the new disk from copies or parity</td></tr>
+          <tr><td><b>Usable capacity</b></td><td>The space left for your data after copies or parity are taken out</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="blocks">
+      <h2>3. Striping (RAID 0) and mirroring (RAID 1) <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Striping spreads blocks across disks for speed. Mirroring writes the same block to every disk for safety.</p>
+      <div data-scene="stripe-mirror"></div>
+      <div class="explain">
+<pre>RAID 0 (striping)              RAID 1 (mirroring)
+  Disk 1   Disk 2                Disk 1   Disk 2
+  [ A1 ]   [ A2 ]                [ A1 ]   [ A1 ]
+  [ A3 ]   [ A4 ]                [ A2 ]   [ A2 ]   ← exact copy</pre>
+        <ul>
+          <li><b>RAID 0:</b> both disks work at once → <b>fastest</b>, <b>all</b> space usable. <b>No redundancy</b>: any one disk fails → all data lost. More disks = higher chance that one fails (Wikipedia). OSTEP: RAID 0 "is actually not a RAID level at all, in that there is no redundancy."</li>
+          <li><b>RAID 1:</b> every write goes to both disks. One disk fails → the other has everything. Reads can come from either copy; writes are <b>not</b> faster, because every copy must be written (Wikipedia, Corsair). Cost: half the space (2-disk mirror).</li>
+          <li><b>Mirroring is also called shadowing</b> (Testbook: redundancy "can be achieved by" parity or shadowing).</li>
+          <li>⚠️ Mirroring copies <b>mistakes</b> too: a deleted file, or a file encrypted by <b>ransomware</b> (malicious software that scrambles your files and demands money), is changed on both disks (section 9).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="parity">
+      <h2>4. Parity with XOR: lose one disk, rebuild it <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">One extra block of check data can recreate any ONE lost block of its stripe.</p>
+      <div data-scene="xor-parity"></div>
+      <div class="explain">
+        <p><b>XOR (exclusive OR) rule, bit by bit:</b> count the 1s in each position. <b>Even</b> number of 1s → <b>0</b>, <b>odd</b> → <b>1</b> (so equal bits → 0, different bits → 1). OSTEP and GeeksforGeeks use this rule.</p>
+        <table>
+          <tr><th>Position</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+          <tr><td>Disk 1</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+          <tr><td>Disk 2</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>Disk 3</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+          <tr><td>Number of 1s</td><td>2</td><td>2</td><td>2</td><td>1</td></tr>
+          <tr><td><b>Parity</b></td><td><b>0</b></td><td><b>0</b></td><td><b>0</b></td><td><b>1</b></td></tr>
+        </table>
+<pre>Disk 2 fails. Rebuild = XOR of everything that survived:
+Disk 2 = 1011 XOR 1100 XOR 0001
+       = 0111 XOR 0001          (1011 XOR 1100 = 0111)
+       = 0110  ✔ exactly the lost block</pre>
+        <ul>
+          <li><b>Good:</b> only <b>one</b> extra disk of check data, however many data disks you have.</li>
+          <li><b>Limit:</b> only <b>one</b> disk may fail. Two lost blocks in one stripe cannot be recovered with one parity.</li>
+          <li><b>Cost:</b> every write also updates the parity. A small write in RAID 4/5 needs <b>4 disk operations</b>: read old data, read old parity, write new data, write new parity (OSTEP; Western Digital calls it the "write penalty").</li>
+        </ul>
+        <p style="color:var(--muted)">Every bit here was checked with a small script and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="levels">
+      <h2>5. RAID 4, 5, 6 and 10: where the parity and copies go <span class="pill must">🔴 Must learn (5, 6, 10)</span></h2>
+      <div data-scene="raid-levels"></div>
+      <div class="explain">
+<pre>RAID 4 (dedicated parity)        RAID 5 (distributed parity)
+ Dk1  Dk2  Dk3  Dk4                Dk1  Dk2  Dk3  Dk4     (Dk = disk)
+ A1   A2   A3   Ap                 A1   A2   A3   Ap
+ B1   B2   B3   Bp                 B1   B2   Bp   B3
+ C1   C2   C3   Cp                 C1   Cp   C2   C3
+ D1   D2   D3   Dp ← bottleneck    Dp   D1   D2   D3 ← parity rotates</pre>
+        <ul>
+          <li><b>RAID 4:</b> block-level striping + <b>one dedicated parity disk</b>. Every write must update that disk → bottleneck (OSTEP: the "small-write problem").</li>
+          <li><b>RAID 5:</b> block-level striping + <b>distributed parity</b>. Minimum <b>3 disks</b>. Usable <b>(N − 1) disks</b>. Survives <b>1</b> failure. While one disk is down, the array keeps working more slowly; a <b>second</b> failure before the rebuild finishes loses the data. Western Digital: a four-drive RAID 5 of 10 TB disks "can take 12 to 48+ hours" to rebuild.</li>
+          <li><b>RAID 6:</b> two different parity blocks, <b>P</b> and <b>Q</b>, per stripe, both distributed. Minimum <b>4 disks</b>. Usable <b>(N − 2) disks</b>. Survives <b>any 2</b> failures. Writes are slower than RAID 5. Wikipedia: "The larger the drive capacities and the larger the array size, the more important it becomes to choose RAID 6 instead of RAID 5."</li>
+          <li><b>RAID 10 (RAID 1+0):</b> first <b>mirror in pairs</b>, then <b>stripe across the pairs</b> ("stripe of mirrors"). Minimum <b>4 disks</b>. Usable <b>half</b>. No parity → fast reads and writes. Survives 1 failure for sure, up to one per pair; both disks of one pair lost → data lost.</li>
+          <li><span class="pill imp">🟡</span> <b>RAID 01 (0+1)</b> = first stripe, then mirror the whole stripe set ("mirror of stripes"). Same space, but RAID 10 survives multiple failures better (UIC notes based on Silberschatz; Wikipedia).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="oldlevels">
+      <h2>6. RAID 2, 3, 4 in one line each (and the MCQ keywords) <span class="pill gate">🎯 Govt MCQs</span></h2>
+      <div class="explain">
+        <table>
+          <tr><th>Level</th><th>One line</th><th>Textbook name used in UGC NET MCQs (Silberschatz)</th></tr>
+          <tr><td><b>RAID 2</b></td><td>Bit-level striping + extra disks with <b>Hamming-code</b> error-correcting bits. Wikipedia: "the only original RAID level that is no longer used in practice"</td><td>Memory-style ECC (error-correcting code) organization</td></tr>
+          <tr><td><b>RAID 3</b></td><td>Very fine striping (<b>bytes</b> in Wikipedia/GfG, <b>bits</b> in Silberschatz) + <b>one dedicated parity disk</b>. Every disk joins every request: good for big sequential transfers, slow for many small ones. Rarely used</td><td>Bit-interleaved parity organization</td></tr>
+          <tr><td><b>RAID 4</b></td><td><b>Block-level</b> striping + <b>one dedicated parity disk</b> (write bottleneck; a single read can be served by one disk)</td><td>Block-interleaved parity organization</td></tr>
+          <tr><td>RAID 5</td><td>Block striping + distributed parity</td><td>Block-interleaved distributed parity</td></tr>
+          <tr><td>RAID 6</td><td>Two distributed parities</td><td>P + Q redundancy scheme</td></tr>
+        </table>
+        <p>⚠️ <b>Sources disagree on RAID 3:</b> Wikipedia and GeeksforGeeks say <b>byte-level</b> striping; the Silberschatz-based UIC notes and the UGC NET answer keys say <b>bit-interleaved</b>. Both mean "very small pieces + one dedicated parity disk". In an MCQ, match the words used in the options.</p>
+        <table>
+          <tr><th>If the question says…</th><th>Answer</th></tr>
+          <tr><td>striping, no redundancy / no fault tolerance</td><td>RAID 0</td></tr>
+          <tr><td>mirroring / shadowing / duplicate disk</td><td>RAID 1</td></tr>
+          <tr><td>Hamming code / memory-style ECC</td><td>RAID 2</td></tr>
+          <tr><td>bit-interleaved (or byte-level) + dedicated parity</td><td>RAID 3</td></tr>
+          <tr><td>block-interleaved + dedicated parity disk</td><td>RAID 4</td></tr>
+          <tr><td>block-interleaved <b>distributed</b> parity</td><td>RAID 5</td></tr>
+          <tr><td>double distributed parity / P + Q</td><td>RAID 6</td></tr>
+          <tr><td>stripe of mirrors / mirror then stripe</td><td>RAID 10</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="compare">
+      <h2>7. The comparison table <span class="pill must">🔴 Most asked in MCQs</span></h2>
+      <p class="sub">N = number of disks, B = size of one disk (all the same size).</p>
+      <table>
+        <tr><th>Level</th><th>How it works</th><th>Min disks</th><th>Usable space</th><th>Survives</th><th>Reads</th><th>Writes</th><th>Typical use</th></tr>
+        <tr><td><b>RAID 0</b></td><td>Striping only</td><td>2</td><td><b>N × B</b> (100%)</td><td><b>0</b></td><td>Fastest</td><td>Fastest</td><td>Speed only; data you can re-create</td></tr>
+        <tr><td><b>RAID 1</b></td><td>Mirroring (same copy on every disk)</td><td>2</td><td><b>B</b> (2-disk mirror = 50%)</td><td>N − 1 (1 for a pair)</td><td>Good (either copy)</td><td>About one disk</td><td>Reliability over space; simple 2-disk setups</td></tr>
+        <tr><td><b>RAID 5</b></td><td>Block striping + distributed parity</td><td>3</td><td><b>(N − 1) × B</b></td><td><b>1</b></td><td>Good</td><td>Slower (write penalty)</td><td>File servers, NAS (network-attached storage) boxes, read-heavy storage</td></tr>
+        <tr><td><b>RAID 6</b></td><td>Block striping + double distributed parity</td><td>4</td><td><b>(N − 2) × B</b></td><td><b>any 2</b></td><td>Good</td><td>Slower than RAID 5</td><td>Large arrays of big disks, archives</td></tr>
+        <tr><td><b>RAID 10</b></td><td>Mirror pairs, then striping</td><td>4</td><td><b>(N ÷ 2) × B</b> (50%)</td><td>1 for sure, up to 1 per pair</td><td>Fast</td><td>Fast (no parity)</td><td>Databases, virtual machines (VMs), write-heavy apps</td></tr>
+      </table>
+      <ul>
+        <li>"Reads/Writes" are <b>relative</b> only; real speed depends on the disks and the controller.</li>
+        <li>Disks of <b>different sizes</b>: each counts as the <b>smallest</b> one (Wikipedia: RAID 0 with 120 GB + 320 GB → 120 × 2 = <b>240 GB</b>; a RAID 1 array "can only be as big as the smallest member disk").</li>
+        <li>⚠️ <b>RAID 1 capacity, read carefully:</b> Wikipedia's RAID 1 keeps the <b>same copy on every disk</b> → usable = <b>one disk</b>, whatever N is. OSTEP writes RAID 1 capacity as (N × B) ÷ 2, meaning "two copies of each block spread over N disks", which is really the RAID 10 layout. MCQs saying "RAID 1 = 50% efficiency" mean the classic <b>2-disk</b> mirror.</li>
+        <li>Use cases: Western Digital recommends RAID 10 for databases, VM hosts (servers running virtual machines, Lesson 36) and email servers, and RAID 5 for read-heavy work such as media servers and file sharing; Corsair calls RAID 5 "particularly useful in NAS devices".</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="numerical">
+      <h2>8. Capacity numericals <span class="pill must">🔴 Asked in MCQ tests</span></h2>
+      <p class="sub">Worked example: 4 disks of 2 TB each, raw space 8 TB.</p>
+      <div data-scene="capacity"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Level</th><th>Formula</th><th>Working</th><th>Usable</th><th>% of 8 TB</th><th>Failures survived</th></tr>
+          <tr><td>RAID 0</td><td>N × B</td><td>4 × 2</td><td><b>8 TB</b></td><td>100%</td><td>0</td></tr>
+          <tr><td>RAID 1</td><td>B</td><td>every disk holds the same 2 TB copy</td><td><b>2 TB</b></td><td>25%</td><td>3</td></tr>
+          <tr><td>RAID 5</td><td>(N − 1) × B</td><td>(4 − 1) × 2</td><td><b>6 TB</b></td><td>75%</td><td>1</td></tr>
+          <tr><td>RAID 6</td><td>(N − 2) × B</td><td>(4 − 2) × 2</td><td><b>4 TB</b></td><td>50%</td><td>any 2</td></tr>
+          <tr><td>RAID 10</td><td>(N ÷ 2) × B</td><td>(4 ÷ 2) × 2</td><td><b>4 TB</b></td><td>50%</td><td>1 for sure (2 if in different pairs)</td></tr>
+        </table>
+        <ul>
+          <li>The classic 2-disk RAID 1 (2 × 2 TB) gives <b>2 TB of 4 TB = 50%</b>.</li>
+          <li>RAID 6 and RAID 10 give the same 4 TB here, but RAID 6 survives <b>any</b> two failures, while RAID 10 is faster for writes.</li>
+          <li><b>Efficiency formulas:</b> RAID 5 = 1 − 1/N, RAID 6 = 1 − 2/N (Wikipedia). With 5 disks: RAID 5 = <b>80%</b>, RAID 6 = <b>60%</b> (a Testbook statement question uses exactly these numbers). With 3 disks of 250 GB in RAID 3: 750 GB raw, 500 GB usable (Wikipedia's example).</li>
+          <li><b>Reverse question:</b> 12 TB usable with 4 TB disks → RAID 5: (N − 1) × 4 ≥ 12 → <b>N = 4</b>; RAID 6: (N − 2) × 4 ≥ 12 → <b>N = 5</b>; RAID 10: (N ÷ 2) × 4 ≥ 12 → <b>N = 6</b>.</li>
+        </ul>
+        <p style="color:var(--muted)">Every number here, in the animation and in the question bank was checked with a small script and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="backup">
+      <h2>9. RAID is NOT a backup · hardware vs software RAID</h2>
+      <h3>RAID vs backup <span class="pill must">🔴 Must learn</span></h3>
+      <table>
+        <tr><th>RAID</th><th>Backup</th></tr>
+        <tr><td>Protects against a <b>disk failing</b></td><td>Protects against losing data for <b>any</b> reason</td></tr>
+        <tr><td>All copies in the <b>same machine</b>, updated at the <b>same moment</b></td><td>A <b>separate</b> copy, ideally with <b>old versions</b>, somewhere else</td></tr>
+        <tr><td>A deleted file, a ransomware-encrypted file or a bad software write is <b>copied to every disk</b></td><td>You can restore yesterday's version</td></tr>
+        <tr><td>Fire or theft destroys all disks together</td><td>An off-site copy survives</td></tr>
+      </table>
+      <ul>
+        <li>Western Digital: "RAID is not a backup"; it does not protect against "ransomware, accidental deletion, or corruption."</li>
+        <li>Wikipedia: RAID gives no protection against "user error, software malfunction, or malware infection … it cannot replace a backup plan."</li>
+        <li>QNAP: RAID "cannot replace a recoverable backup stored at an independent destination." <b>3-2-1 rule:</b> at least <b>3</b> copies of the data, on <b>2</b> types of storage media, with <b>1</b> copy off-site.</li>
+      </ul>
+      <h3>Hardware RAID vs software RAID <span class="pill aware">🟢 Awareness</span></h3>
+      <table>
+        <tr><th>Hardware RAID</th><th>Software RAID</th></tr>
+        <tr><td>A dedicated <b>RAID controller card</b> does the work; set up in the card's BIOS before the OS boots</td><td>The <b>OS</b> does the work with the main CPU and RAM (Linux md / mdadm, Windows dynamic disks)</td></tr>
+        <tr><td>Faster, more features, costs more; tied to the card's vendor (Wikipedia: "vendor lock-in")</td><td>Cheap or free and flexible; uses some CPU</td></tr>
+      </table>
+      <p>🎯 In between is "firmware" or "fake RAID" on many motherboards (for example Intel Rapid Storage Technology): firmware starts the array at boot, then an OS driver takes over (Wikipedia, GeeksforGeeks).</p>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="relevance">
+      <h2>10. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>Bank database server:</b> many small writes, and a disk failure must not stop transactions → <b>RAID 10</b>. Western Digital: RAID 10 "is the default recommendation for SQL Server, MySQL, and PostgreSQL deployments."</li>
+        <li><b>Family photo box at home (a NAS, network-attached storage: a small box of disks on the home network) or a company file server:</b> mostly reads, space matters → <b>RAID 5</b> or <b>RAID 6</b>.</li>
+        <li><b>Temporary data you can re-create, where only speed matters</b> → <b>RAID 0</b> (Wikipedia: "typically implemented having speed as the intended goal").</li>
+        <li><b>Two disks, important data, simple setup</b> → <b>RAID 1</b>. And in every case, a separate <b>backup</b>.</li>
+        <li><b>At work:</b> "RAID systems are commonly used in servers and data centers to provide reliability and reduce system wide downtime" (Unstop). Operating systems include software RAID (Wikipedia): Linux's <b>md</b> driver (tool: <code>mdadm</code>) supports RAID 0, 1, 4, 5, 6 and nested levels; Windows supports RAID 0, 1 and 5 with dynamic disks and has the RAID-like <b>Storage Spaces</b> (since Windows 8 / Windows Server 2012); macOS supports RAID 0, 1 and 1+0.</li>
+        <li>As a developer: a <b>RAID 5/6 rebuild slows the whole array</b>, and RAID <b>never</b> replaces database backups.</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="interview">
+      <h2>11. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"RAID, Redundant Array of Independent Disks, is a storage technique that combines several physical disks into one logical disk that the operating system sees as a single drive. Depending on the RAID level, it uses striping for speed, mirroring or parity for fault tolerance, or both."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"RAID stands for Redundant Array of Independent Disks; originally the I meant Inexpensive. It combines several disks into one logical unit to improve performance, reliability or capacity. It uses three techniques: striping spreads blocks across disks so they work in parallel, mirroring keeps an exact copy, and parity stores XOR check data so a lost disk can be rebuilt. RAID 0 is striping only: fastest and all space usable, but one failure loses everything. RAID 1 is mirroring: it survives a disk failure but uses half the space. RAID 5 stripes with distributed parity, needs at least three disks, gives up one disk of space and survives one failure. RAID 6 has double parity, needs four disks and survives two. RAID 10 mirrors disks in pairs and stripes across them: fast and safe but half the space, so it is common for databases. And RAID is not a backup, because a deletion or ransomware is copied to every disk."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. How does a RAID system work in an OS? (Unstop, Advanced Q7)</summary>It groups several physical disks into one logical unit. A controller or the OS decides where each block goes: RAID 0 stripes for speed, RAID 1 mirrors for safety, RAID 5 and 6 add parity for safety with less wasted space. Servers and data centers use it for reliability and less downtime.</details>
+      <details class="qa"><summary>Q2. What is RAID, and what are its different levels? (placementpreparation.io Q35) / Enumerate the different RAID levels (GeeksforGeeks Q19)</summary>0 = striping, no fault tolerance; 1 = mirroring; 2 = bit-level striping + Hamming code; 3 = byte-level striping + dedicated parity disk; 4 = block-level striping + dedicated parity disk; 5 = block-level striping + distributed parity; 6 = like 5 with double distributed parity; plus the nested RAID 10.</details>
+      <details class="qa"><summary>Q3. RAID 0 vs RAID 1?</summary>RAID 0: striping, fastest, 100% space, survives no failure. RAID 1: mirroring, survives a disk failure, 50% space with 2 disks, reads can be faster, writes are not.</details>
+      <details class="qa"><summary>Q4. RAID 5 vs RAID 6?</summary>Both stripe blocks with distributed parity. RAID 5: one parity, min 3 disks, N − 1 usable, survives 1. RAID 6: two parities (P and Q), min 4 disks, N − 2 usable, survives 2, slower writes.</details>
+      <details class="qa"><summary>Q5. RAID 5 vs RAID 10: which for a database?</summary>RAID 10: no parity, so faster writes and faster, safer rebuilds, but only 50% space. RAID 5: more space (N − 1) but a write penalty. For a busy database, RAID 10 (Western Digital).</details>
+      <details class="qa"><summary>Q6. What is parity, and how does it rebuild data?</summary>Parity = XOR of the data blocks of a stripe. If one block is lost, XOR of all the remaining blocks plus the parity gives it back. One parity can rebuild only one lost block per stripe.</details>
+      <details class="qa"><summary>Q7. Is RAID a backup?</summary>No. RAID handles a disk failure. Deletion, ransomware, corruption or fire hit all the disks together. Keep separate backups (3-2-1 rule).</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Minimum number of disks for each level?</summary>RAID 0: 2 · RAID 1: 2 · RAID 5: 3 · RAID 6: 4 · RAID 10: 4.</details>
+      <details class="qa"><summary>Why is RAID 0 "not really RAID"?</summary>It has no redundancy (OSTEP: "not a RAID level at all, in that there is no redundancy"). One failure loses everything.</details>
+      <details class="qa"><summary>Why does RAID 5 spread the parity instead of using one parity disk?</summary>With one parity disk (RAID 4), every write must update that disk, so it becomes a bottleneck. Spreading it shares the load.</details>
+      <details class="qa"><summary>What happens when a RAID 5 disk fails?</summary>The array keeps working, more slowly, by computing missing blocks from parity. Replace the disk quickly and rebuild; a second failure before the rebuild finishes loses data.</details>
+      <details class="qa"><summary>RAID 10 vs RAID 01?</summary>10 = stripe of mirrors; 01 = mirror of stripes. Same space. RAID 10 survives multiple failures better (one loss in RAID 01 takes out a whole stripe set).</details>
+      <details class="qa"><summary>Hardware vs software RAID?</summary>A dedicated controller card vs the OS doing the work with the main CPU (Linux md/mdadm, Windows dynamic disks). Hardware is faster with more features but costs more; software is cheap and flexible.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"RAID 0 gives redundancy." It has none: one failure loses everything.</li>
+          <li>"RAID is a backup." Deletion and ransomware are copied to every disk.</li>
+          <li>Mixing up RAID 4 (<b>one dedicated</b> parity disk) and RAID 5 (<b>distributed</b> parity).</li>
+          <li>"RAID 5 survives two failures." Only one. RAID 6 survives two.</li>
+          <li>RAID 5 usable space as N × B. It is <b>(N − 1) × B</b>; RAID 6 is <b>(N − 2) × B</b>.</li>
+          <li>"RAID 10 survives any two failures." Not if both are in the same mirror pair.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="gate">
+      <h2>12. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 1999 (Q2.18) = ISRO 2008 (Q46):</b> "Raid configurations of the disks are used to provide" → <b>(A) &amp; (B)</b>: fault-tolerance and high speed (not high data density).</li>
+        <li><b>ISRO CS 2017:</b> characteristic of RAID 5 → <b>Distributed parity</b>.</li>
+        <li><b>ISRO CS 2007 (Q56):</b> "Which of the following RAID level provides the highest Data Transfer Rate (Read/Write)", options RAID 1, 3, 4, 5 → keyed <b>RAID 1</b> (no parity work on writes, reads from either copy; RAID 0 was not an option).</li>
+        <li><b>UGC NET CS 2023 and 2025 (match the following):</b> RAID 1 = disk mirroring · RAID 2 = memory-style ECC / error-correcting parity · RAID 3 = bit-interleaved parity · RAID 4 = block-interleaved parity · RAID 5 = block-interleaved distributed parity · RAID 6 = P + Q redundancy.</li>
+        <li><b>DFCCIL 2021:</b> large stripes, read records from any single drive, overlapped reads → <b>RAID 4</b>.</li>
+        <li><b>UPPCL AE 2016:</b> RAID combines <b>redundancy and data striping</b> (both).</li>
+        <li><b>OSSC BSSO 2022:</b> RAID stands for <b>Redundant Array of Independent Disks</b>.</li>
+        <li><b>Capacity facts:</b> 5 disks → RAID 5 keeps 80%, RAID 6 keeps 60%.</li>
+        <li>Only one GATE CS paper question on RAID was found (1999); RAID is mainly an ISRO / UGC NET / PSU / bank-IT MCQ topic.</li>
+      </ul>
+    </section>
+
+    <!-- 13 -->
+    <section class="block links-list" id="watch">
+      <h2>13. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=U-OCdTeZLac" target="_blank" rel="noopener">PowerCert Animated Videos: What is RAID 0, 1, 5, &amp; 10?</a></td><td>Short animated explainer of the four common levels. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=4J7iSumiJNk" target="_blank" rel="noopener">SpaceRex: RAID Levels Explained RAID 0,1,5,6,10</a></td><td>Practical comparison, including RAID 6 and which one to pick. Optional. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=RAID+levels+in+operating+system" target="_blank" rel="noopener">YouTube search: RAID levels in operating system</a></td><td>This is a <b>search link</b>, not a checked video (useful for Hindi explanations).</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/system-design/raid-redundant-arrays-of-independent-disks/" target="_blank" rel="noopener">GeeksforGeeks: RAID (Redundant Arrays of Independent Disks)</a></td><td>Every level with capacity formulas and the XOR parity idea.</td></tr>
+        <tr><td><a href="https://en.wikipedia.org/wiki/Standard_RAID_levels" target="_blank" rel="noopener">Wikipedia: Standard RAID levels</a></td><td>Layout diagrams for RAID 0–6 and the comparison table (minimum drives, space efficiency, fault tolerance).</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-raid.pdf" target="_blank" rel="noopener">OSTEP: RAID chapter (PDF)</a></td><td>Free textbook chapter: capacity, reliability and performance of RAID 0, 1, 4, 5; XOR parity and the small-write problem. Optional.</td></tr>
+      </table>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="revision">
+      <h2>14. Quick revision</h2>
+      <ol>
+        <li><b>RAID = Redundant Array of Independent (originally Inexpensive) Disks</b>: many disks, one logical disk for the OS.</li>
+        <li>Three tools: <b>striping</b> (speed), <b>mirroring</b> (copy), <b>parity</b> (XOR check data: rebuild any <b>one</b> lost block).</li>
+        <li><b>RAID 0</b> striping, 0 failures, N × B · <b>RAID 1</b> mirror, B · <b>RAID 5</b> distributed parity, min 3, (N − 1) × B, survives 1 · <b>RAID 6</b> double parity, min 4, (N − 2) × B, survives 2 · <b>RAID 10</b> mirror pairs + stripe, min 4, half, fast.</li>
+        <li>RAID 2 = Hamming code · RAID 3 = bit/byte striping + dedicated parity · RAID 4 = block striping + dedicated parity (bottleneck).</li>
+        <li><b>RAID is not a backup</b>: deletion and ransomware hit every disk. Keep 3-2-1 backups.</li>
+      </ol>
+    </section>
+
+    <!-- 15 -->
+    <section class="block" id="practice">
+      <h2>15. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 54 interview, numerical, MCQ and govt-exam questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What does RAID stand for (today, and in the original 1988 paper)? In 2–3 lines, say what the operating system "sees" when it uses a RAID array, and name the three techniques RAID uses.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Today: <b>Redundant Array of Independent Disks</b>. In the 1988 Berkeley paper (Patterson, Gibson, Katz): Redundant Array of <b>Inexpensive</b> Disks. The OS sees <b>one logical disk</b>; a RAID controller or OS software decides which real disk each block goes to. The three techniques are <b>striping</b> (spread blocks across disks for speed), <b>mirroring</b> (an exact copy) and <b>parity</b> (XOR check data to rebuild a lost disk).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Difference)</b> Compare RAID 0 and RAID 1 on: how the data is placed, usable space with 2 disks of 1 TB, what happens when one disk fails, and one place where each makes sense.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>RAID 0</b> stripes blocks across the disks (A1 on disk 1, A2 on disk 2…): usable <b>2 TB</b>, fastest, but one failure loses <b>all</b> data. Use: temporary data you can re-create, where only speed matters. <b>RAID 1</b> writes the same block to both disks: usable <b>1 TB</b>, one disk can fail and the other has everything; reads can be faster, writes are not. Use: important data on a simple 2-disk setup.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> A server has 6 disks of 4 TB each. (a) Usable space and guaranteed failures survived in RAID 0, 5, 6 and 10? (b) Another server needs 12 TB usable with 4 TB disks: smallest number of disks for RAID 5? For RAID 6?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) RAID 0: 6 × 4 = <b>24 TB</b>, survives 0. RAID 5: (6 − 1) × 4 = <b>20 TB</b>, survives 1. RAID 6: (6 − 2) × 4 = <b>16 TB</b>, survives 2. RAID 10: (6 ÷ 2) × 4 = <b>12 TB</b>, survives 1 for sure (up to 3, one per mirror pair). (b) RAID 5: (N − 1) × 4 ≥ 12 → N − 1 ≥ 3 → <b>N = 4</b>. RAID 6: (N − 2) × 4 ≥ 12 → N − 2 ≥ 3 → <b>N = 5</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Numerical: XOR parity)</b> Disk 1 = 0101, Disk 2 = 1110, Disk 3 = 0011. (a) Compute the parity block. (b) Disk 3 fails: rebuild it. (c) Why can this parity not help if Disk 2 and Disk 3 both fail?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Position by position: (0,1,0) → one 1 → 1; (1,1,0) → two → 0; (0,1,1) → two → 0; (1,0,1) → two → 0. Parity = <b>1000</b>. (b) Disk 3 = 0101 XOR 1110 XOR 1000 = 1011 XOR 1000 = <b>0011</b> ✔. (c) One parity gives one equation per position; with two unknown blocks there are two unknowns, so they cannot both be found. That needs a second, different parity (RAID 6).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> A bank runs its core database on 4 disks and wants fast writes plus surviving a disk failure. An intern says: "Let's use RAID 10. Then we don't need backups any more." Is RAID 10 a good choice? What is wrong with the second sentence?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Yes: RAID 10 has no parity, so writes are fast, rebuilds just copy from the mirror partner, and it survives a disk failure (usable 2 of 4 disks). The second sentence is wrong: <b>RAID is not a backup</b>. Accidental deletion, ransomware, software corruption or a fire hit all disks at once. Keep backups with the <b>3-2-1 rule</b>: 3 copies, on 2 types of media, 1 copy off-site.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> What is the minimum number of disks needed for RAID 5?
+        <div class="opts"><button data-k="a">(a) 2</button><button data-k="b">(b) 3</button><button data-k="c">(c) 4</button><button data-k="d">(d) 5</button></div>
+        <div class="feedback explain">Answer: <b>(b) 3</b> (Wikipedia: "RAID 5 requires at least three disks"). With only 2 disks, the parity of a single data block is just a copy of it, which is a mirror.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M2.</b> Which RAID level uses block-level striping with double distributed parity, so it survives any two disk failures?
+        <div class="opts"><button data-k="a">(a) RAID 1</button><button data-k="b">(b) RAID 4</button><button data-k="c">(c) RAID 5</button><button data-k="d">(d) RAID 6</button></div>
+        <div class="feedback explain">Answer: <b>(d) RAID 6</b> (two parity blocks, P and Q, per stripe; minimum 4 disks).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Four 1 TB disks are set up as RAID 5. The usable space is:
+        <div class="opts"><button data-k="a">(a) 1 TB</button><button data-k="b">(b) 2 TB</button><button data-k="c">(c) 3 TB</button><button data-k="d">(d) 4 TB</button></div>
+        <div class="feedback explain">Answer: <b>(c) 3 TB</b>. (N − 1) × B = (4 − 1) × 1 = 3 TB; one disk's worth goes to parity.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../33-disk-scheduling/">← Lesson 33: Disk Scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK)</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../35-linux-basics/">Lesson 35: Linux Basics for Interviews →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

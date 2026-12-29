@@ -39,7 +39,7 @@ try {
     if (only && scenes[s].id !== only) continue;
     for (let k = 0; k < scenes[s].n; k++) {
       // Jump to step k, let the animation and fades finish, then scroll the player to the top of the viewport
-      await ev(`(async () => { const p = ALL_PLAYERS[${s}]; p.pause(); p.speed = 50; await p.go(${k}); await new Promise(r => setTimeout(r, 900)); p.root.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 150)); })()`);
+      await ev(`(async () => { const p = ALL_PLAYERS[${s}]; p.pause(); p.speed = 50; await p.go(${k}); await new Promise(r => setTimeout(r, 900)); p.root.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise(r => setTimeout(r, 150)); })()`);
       const r = await ev(`(() => { const b = ALL_PLAYERS[${s}].root.getBoundingClientRect(); return { x: b.x + scrollX, y: b.y + scrollY, w: b.width, h: b.height }; })()`);
       const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { x: r.x, y: r.y, width: r.w, height: r.h, scale: 1 } });
       fs.writeFileSync(path.join(out, `${s + 1}-${scenes[s].id}-${k + 1}.png`), Buffer.from(shot.data, 'base64'));

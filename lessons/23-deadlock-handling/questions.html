@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 23 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 23 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 23 (animations)</a>
+  <h1>Lesson 23 Question Bank: Deadlock Prevention, Avoidance, Detection, Recovery</h1>
+  <p class="sub">Every interview, numerical, MCQ and GATE question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> Need = Max − Allocation. A state is <b>safe</b> if some order (a safe sequence) lets every process get its remaining Need and finish. The <b>detection</b> algorithm uses each process's current <b>Request</b> and starts with Work = Available. For one instance of each resource, look for a <b>cycle</b> in the wait-for graph.</li>
+      <li><b>MCQ:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on deadlock handling</th></tr>
+      <tr><td>placementpreparation.io: Capgemini interview questions</td><td>Operating Systems sample question: "What is a deadlock, and how can it be prevented?" (no answer given; labelled "Sample Questions").</td></tr>
+      <tr><td>placementpreparation.io: Deloitte interview questions</td><td>"Explain the concept of deadlock in operating systems", Coffman's conditions, and a line "Deadlock prevention techniques: Resource allocation graph, Banker's algorithm, deadlock detection and recovery". "Be ready to discuss deadlock examples and solutions in multi-threading and multi-tasking environments."</td></tr>
+      <tr><td>placementpreparation.io: Cognizant GenC interview questions</td><td>Advanced technical question: "How do you implement a deadlock detection algorithm in an operating system?" (no answer given).</td></tr>
+      <tr><td>placementpreparation.io: OS interview questions for freshers</td><td>Q13 deadlock + conditions; Q14 "How can deadlocks be prevented or avoided in an operating system?" (names Banker's algorithm for avoidance).</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q20 Banker's algorithm ("a deadlock avoidance algorithm"), Q51 safe state, Q70 conditions, Q73 RAG, Q74 deadlock ("Can be avoided, prevented, detected, or recovered"), Q102 recovery (termination, preemption, victim selection), Q103 factors for using detection.</td></tr>
+      <tr><td>Masai School: OS interview questions</td><td>Q22 "How are deadlocks prevented, avoided and handled?" (prevention by fixed lock order, Banker's for avoidance, detection + recovery, "the ostrich approach").</td></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Only "What is meant by deadlock?" and "What are the conditions for deadlock?" (Lesson 22). No avoidance/detection/recovery questions.</td></tr>
+      <tr><td>Testbook: Prevention, Avoidance, Detection, Deadlock Handling MCQ quizzes</td><td>"Not a valid prevention scheme" (= GATE 2000), prevention vs avoidance statement sets, "is it possible to finish from an unsafe state?", "guaranteed solution for avoidance" (Banker's), cycle ≠ deadlock with multiple instances, starvation of rollback victims, 12 tape drives safe sequence, Banker's grant requirements, plus many "how many processes / resources" numericals (those belong to Lessons 22 and 24).</td></tr>
+      <tr><td>AffairsCloud: "Gem Points for IBPS SO", Parts 14 and 15 (Deadlock)</td><td>Govt-exam one-liners: prevention ensures at least one condition cannot hold; all-resources-first → "Low resource utilization"; "linear ordering of resource types" for circular wait; wait-for graph "applicable when: all resources have a single instance"; detection on every failed request; abort all vs one at a time; victim factors; "the number of rollbacks must be included in the cost factor".</td></tr>
+      <tr><td>questions.examside.com, GATE Overflow, Testbook: GATE CSE papers</td><td>GATE 2026 Set 1 (FALSE: Banker's "prevents", assignment edge P → R), 2025 Set 2 (abort which process), 2022 (unsafe ≠ deadlock; multi-instance cycle), 2015 Set 3 (four prevention policies), 2010 (even/odd request orders), 2008 (prevention vs avoidance), 2007 (detection with alloc/request), 2000 (invalid prevention scheme). The same chapter also has many "minimum resources" and Banker's numericals, which are left for Lessons 22 and 24.</td></tr>
+      <tr><td>Silberschatz Chapter 8 slides (os-book.com), UIC course notes (Silberschatz-based), OSTEP "Common Concurrency Problems", Wikipedia (Ostrich algorithm, Deadlock), PostgreSQL and MySQL docs, Java ReentrantLock docs</td><td>Used to check facts: the four methods, prevention costs, "circular wait … most common", lock ordering "most practical", claim edges, safe/unsafe/deadlock, 12-tape-drive example, wait-for graph (n² cycle search), detection algorithm and its example, when to run detection (e.g. 40% CPU), recovery factors, rollback and starvation, ostrich approach (Windows and UNIX), database deadlock detection and rollback, tryLock.</td></tr>
+    </table>
+    <h3>📊 Question analysis: what is asked most</h3>
+    <ol>
+      <li><b>"How can deadlock be prevented / avoided / handled?"</b>: the main interview question (Capgemini page, placementpreparation.io freshers Q14, Masai Q22). Answer with the 4 methods and lock ordering.</li>
+      <li><b>Prevention vs avoidance</b> (and "Banker's is avoidance, not prevention"): the most common MCQ trap (GATE 2008, GATE 2026 Set 1, Testbook statement sets). Note: some prep pages say it loosely (Unstop: "prevented with measures including the Banker's Algorithm"; Deloitte lists Banker's and detection under "prevention techniques"); exams mark that wording FALSE.</li>
+      <li><b>Safe vs unsafe vs deadlock</b>: "unsafe ≠ deadlock" (GATE 2022, Testbook), safe sequence for 12 tape drives (Testbook), safe-state definition (GfG Q51).</li>
+      <li><b>Detection</b>: wait-for graph for single instances, the detection algorithm for several (Cognizant GenC; GATE 2007; AffairsCloud), and when to run it (GfG Q103).</li>
+      <li><b>Recovery</b>: terminate vs preempt, victim selection, rollback, starvation (GfG Q102; AffairsCloud; Testbook; GATE 2025 Set 2 "which abort works").</li>
+      <li><b>Which prevention schemes are valid</b> (GATE 2000, 2015 Set 3, 2010) and the ostrich approach (Masai Q22).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) The company pages are third-party prep sites, not official company material, and the Capgemini and Cognizant pages list the questions without answers. (2) The Deloitte page calls "Resource allocation graph, Banker's algorithm, deadlock detection and recovery" prevention techniques; textbooks (and GATE 2026) put Banker's under avoidance and detection/recovery as a separate method, so the lesson follows the textbook. (3) Sources differ on who uses the ostrich approach: UIC notes and Wikipedia's "Ostrich algorithm" page say Windows and UNIX; Wikipedia's "Deadlock" page says it "was initially used by MINIX and UNIX". The lesson says "most general-purpose OSes, such as Windows and UNIX". (4) GATE 2025 Set 2 calls the waiting edges "claim edges" but defines them as "is waiting for"; a Testbook copy keys only option C while its own solution also accepts D; examside's explanation gives C and D, and our script agrees. (5) GATE 2026 Set 1 and 2025 Set 2 answers were taken from examside's explanations (2026 also confirmed on GATE Overflow, "Answer: A;C"). (6) Testbook questions with statements were laid out slightly differently (numbered statements moved into the question); their text, options and answers match the page. Prevention Question 9's first statement is cut off on the page and is completed here. (7) AffairsCloud's IBPS SO points are fill-in-the-blank facts; some are turned into MCQs here. One of its points ("All unsafe states are: not deadlocks") is wrong as written and was not used. (8) "How many resources/processes so that deadlock never happens" numericals were left out: they belong to Lessons 22 and 24. (9) Every numerical and graph answer was checked with a small script and by hand. 27 questions are tagged ✅.</p>
+  </div>
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+  <div id="bank"></div>
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://www.placementpreparation.io/capgemini/interview-questions/" target="_blank" rel="noopener">placementpreparation.io: Capgemini interview questions</a> · <a href="https://www.placementpreparation.io/deloitte/interview-questions/" target="_blank" rel="noopener">Deloitte</a> · <a href="https://www.placementpreparation.io/cognizant-genc/interview-questions/" target="_blank" rel="noopener">Cognizant GenC</a> · <a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">OS questions for freshers</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a> · <a href="https://www.geeksforgeeks.org/operating-systems/difference-between-deadlock-prevention-and-deadlock-avoidance/" target="_blank" rel="noopener">Prevention vs avoidance</a></li>
+      <li><a href="https://www.masaischool.com/resources/os-interview-questions" target="_blank" rel="noopener">Masai School: OS interview questions</a> · <a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 OS interview questions</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-prevention--5eea6a1539140f30f369f36f" target="_blank" rel="noopener">Testbook: Prevention MCQ</a> · <a href="https://testbook.com/objective-questions/mcq-on-avoidance--5eea6a1539140f30f369f371" target="_blank" rel="noopener">Avoidance MCQ</a> · <a href="https://testbook.com/objective-questions/mcq-on-detection--5eea6a1539140f30f369f36e" target="_blank" rel="noopener">Detection MCQ</a> · <a href="https://testbook.com/objective-questions/mcq-on-deadlock-handling--5eea6a1539140f30f369f36d" target="_blank" rel="noopener">Deadlock Handling MCQ</a> · <a href="https://testbook.com/objective-questions/mcq-on-deadlock--5eea6a1539140f30f369f36c" target="_blank" rel="noopener">Deadlock MCQ</a></li>
+      <li><a href="https://affairscloud.com/gem-points-for-ibps-so-specialist-officer-part-14" target="_blank" rel="noopener">AffairsCloud: Gem Points for IBPS SO, Part 14 (Deadlock)</a> · <a href="https://affairscloud.com/gem-points-ibps-specialist-officer-part-15-deadlock" target="_blank" rel="noopener">Part 15 (Deadlock 2)</a></li>
+      <li><a href="https://questions.examside.com/past-years/gate/gate-cse/operating-systems/deadlocks" target="_blank" rel="noopener">examside: GATE CSE deadlock questions</a> · <a href="https://gateoverflow.in/523061/gate-cse-2026-set-1-question-19" target="_blank" rel="noopener">GATE Overflow: GATE 2026 Set 1 Q19</a> · <a href="https://testbook.com/question-answer/which-of-the-following-statements-isare-true-with--6215fc04ca95f98cb5ddd153" target="_blank" rel="noopener">Testbook: GATE 2022 deadlock statements</a></li>
+      <li><a href="https://www.os-book.com/OS10/slide-dir/index.html" target="_blank" rel="noopener">Silberschatz, Operating System Concepts 10th ed.: slides (Chapter 8, Deadlocks)</a> · <a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html" target="_blank" rel="noopener">UIC course notes: Deadlocks</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf" target="_blank" rel="noopener">OSTEP: Common Concurrency Problems (PDF)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Ostrich_algorithm" target="_blank" rel="noopener">Wikipedia: Ostrich algorithm</a> · <a href="https://en.wikipedia.org/wiki/Deadlock_(computer_science)" target="_blank" rel="noopener">Deadlock (computer science)</a></li>
+      <li><a href="https://www.postgresql.org/docs/current/explicit-locking.html" target="_blank" rel="noopener">PostgreSQL docs: Explicit Locking</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlock-detection.html" target="_blank" rel="noopener">MySQL docs: InnoDB deadlock detection</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html" target="_blank" rel="noopener">Java docs: ReentrantLock</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 23 animations</a></p>
+</main>
+<footer>OS Visual Guide · Question bank for Lesson 23</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l23-bank');</script>
+</body>
+</html>

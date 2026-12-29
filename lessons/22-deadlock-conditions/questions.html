@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 22 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 22 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 22 (animations)</a>
+  <h1>Lesson 22 Question Bank: Deadlock and its 4 Necessary Conditions</h1>
+  <p class="sub">Every interview, numerical, MCQ and GATE question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> one resource type with identical instances; requests are made <b>one at a time</b>; a process that has its full need finishes and releases everything. Then <b>minimum instances for no deadlock = n(k − 1) + 1</b> (different needs: (k₁ − 1) + … + (kₙ − 1) + 1). For "maximum processes" or "largest k", solve n(k − 1) + 1 ≤ R and <b>round down</b>.</li>
+      <li><b>Resource allocation graphs:</b> request edge P → R, assignment edge R → P. No cycle → no deadlock; cycle with single instances → deadlock; cycle with several instances → check if some process can finish.</li>
+      <li><b>MCQ:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on deadlock</th></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Basic Q6 "What is meant by deadlock?" and Basic Q7 "What are the conditions for deadlock?" (it lists mutual exclusion, holding while waiting, no forcible taking, a circular chain). Intermediate Q11 mentions deadlock and starvation among "common synchronization problems". No RAG or livelock question.</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q70 "What are the necessary conditions for deadlock?" ("only if all four Coffman conditions are satisfied simultaneously"), Q73 "Explain the Resource Allocation Graph (RAG)", Q74 "What is a Deadlock?", Q99 non-recursive mutex locked twice → deadlock; Q20, Q51, Q102, Q103 are about Banker's, safe state and recovery (Lessons 23–24).</td></tr>
+      <tr><td>placementpreparation.io: OS questions for freshers</td><td>Q13 "What is a deadlock, and what conditions are necessary for a deadlock to occur?"; Q14 prevention and avoidance (Lesson 23).</td></tr>
+      <tr><td>placementpreparation.io: Capgemini page</td><td>Technical round, Operating Systems: "What is a deadlock, and how can it be prevented?"</td></tr>
+      <tr><td>placementpreparation.io: Deloitte page</td><td>Technical round, Operating Systems: "Explain the concept of deadlock in operating systems." with "Conditions for deadlock (Coffman's conditions)"; also "Be ready to discuss deadlock examples and solutions in multi-threading and multi-tasking environments".</td></tr>
+      <tr><td>placementpreparation.io: Cognizant GenC page</td><td>"Study concepts related to concurrent programming, including threading, synchronization, and deadlock"; advanced question "How do you implement a deadlock detection algorithm in an operating system?" (Lesson 23).</td></tr>
+      <tr><td>FacePrep: TCS NQT interview questions</td><td>OS topics for the technical interview: "process scheduling algorithms, memory management, deadlocks, and paging".</td></tr>
+      <tr><td>Masai School: OS interview questions</td><td>Q21 "What is a deadlock, and what are the four necessary conditions?"; Q22 prevention/avoidance; Q23 dining philosophers.</td></tr>
+      <tr><td>Testbook: "Conditions For Deadlock" MCQ quiz and single question pages</td><td>Which condition is present (two processes / three-process cycle → circular wait), mutual exclusion = non-sharable, NOT a necessary condition ("Mutual conclusion", NVS JSA 2017), "What is a deadlock?" (UPSSSC JE 2021), "blocked, waiting for resources held by each other" → deadlock (CUET PG 2025), "With single resource, deadlock occurs" → None of these (ISRO Scientist CS 2016).</td></tr>
+      <tr><td>questions.examside.com: GATE CSE Deadlocks (30 questions, 1992–2026) and single question pages</td><td>Opened with accepted answers: 1992 (6 drives, need 3 → 2), 1993 (peaks 3, 4, 6 → 13), 1997 (3 × 2 → 4), 1998 (6 drives, need 2 → 5), 2005 (Σ Sᵢ &lt; m + n), 2010 (n = 21, k = 12), 2014 Set 3 (3 × 3 → 7), 2015 Set 2 (disputed key), 2017 Set 1 (1 thread, 1 lock), 2018 (largest K = 2), 2022 (TRUE: A, D), 2026 Set 1 (FALSE: A, C; minimum K = 6); also 2021 Set 2 (OWNRESOURCES: A, B, C) under Synchronization. GATE Overflow's deadlock tag lists the 2026 questions too.</td></tr>
+      <tr><td>GeeksforGeeks topic pages</td><td>Resource Allocation Graph (circles, squares, request/assignment edges, single- vs multi-instance examples), Program for Deadlock free condition (R ≥ P(N − 1) + 1; examples P = 3, N = 4 → 10 and P = 7, N = 2 → 8), Relation between processes and resources (Σ(Sᵢ − 1) + 1; k ≤ (m + n − 1)/n), Deadlock vs starvation, Deadlock/starvation/livelock.</td></tr>
+      <tr><td>UIC course notes (Silberschatz-based), OSTEP "Common Concurrency Problems", Wikipedia "Deadlock", Java tutorial (Deadlock; Starvation and Livelock), PostgreSQL and MySQL docs, Colorado State CS370 slides</td><td>Used to check facts: definition, request–use–release, instances, the four conditions and "if any … not met, deadlock cannot occur", RAG notation and cycle rules, Coffman 1971, the two-lock code example and its timing, livelock, the 31-of-105 bug study, database deadlock detection and lock ordering, deadlock implies starvation.</td></tr>
+    </table>
+    <h3>📊 Question analysis: what is asked most</h3>
+    <ol>
+      <li><b>Definition + the four necessary (Coffman) conditions</b>: by far the most common (Unstop Q6/Q7, GeeksforGeeks Q70/Q74, placementpreparation.io Q13, Deloitte, Capgemini, Masai Q21, TCS NQT topic list). Usually asked together, often followed by "how can it be prevented?" (Lesson 23).</li>
+      <li><b>Which condition is this?</b> MCQs: a scenario → circular wait / mutual exclusion; "which is NOT a condition" with look-alike options (Testbook; NVS JSA 2017).</li>
+      <li><b>The minimum-instances numerical n(k − 1) + 1</b> and its reverse forms (maximum processes, largest k, different needs): the most repeated GATE pattern (1992, 1993, 1997, 1998, 2005, 2014, 2018, 2026) and a common placement-test MCQ.</li>
+      <li><b>Resource allocation graph</b>: notation (edge directions: GATE 2026 trap), and "cycle → deadlock?" (GeeksforGeeks Q73; GATE 2022; Testbook).</li>
+      <li><b>Deadlock vs starvation</b> (and livelock): standard follow-up (GeeksforGeeks pages; GATE 2021 Set 2 combines deadlock, starvation and livelock).</li>
+      <li><b>Deadlock in code</b>: two locks in opposite order, self-deadlock with a non-reentrant lock (GeeksforGeeks Q99; GATE 2017), and "deadlock examples in multi-threading" (Deloitte).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) All company pages are third-party prep sites, not official company material. Company names appear in a source only where that page lists the question (Capgemini, Deloitte). (2) The Deloitte page lists "Resource allocation graph, Banker's algorithm, deadlock detection and recovery" as "Deadlock prevention techniques"; in textbook terms Banker's is <b>avoidance</b> and detection/recovery is a separate approach (GATE 2026 tested exactly this), so the lesson uses the textbook terms. (3) One GeeksforGeeks deadlock-vs-starvation table calls starvation "lived lock"; livelock is a different thing (Java docs, OSTEP), so that row is not used. (4) GATE CS 2015 Set 2 (6 resources, at most 2 each) is disputed: examside prints options 1, 2, 3, 4 and says the official key was (D) 4, while the correct working gives N ≥ 6; Testbook changed that option to 6. It is included only as a written "solve it yourself" question, not as a verified MCQ. (5) GATE 2017 (1 thread, 1 lock can deadlock) and ISRO 2016 (a single resource cannot deadlock) look opposite, but they use different models: re-locking your own non-reentrant lock vs ordinary request–use–release. Both are explained. (6) The GATE 2005 options use math notation on the page; they are written here in plain text. The GATE 2021 Set 2 question is shortened (the full pseudocode is on the source page). GATE 1992 says "completing" on the page (meaning competing); it is copied as printed. (7) I did not find an IBPS SO / RBI / NABARD / SEBI past question on deadlock on an opened page; the govt-exam MCQs here come from NVS, UPSSSC, CUET PG and ISRO papers on Testbook. (8) Every numerical was checked by a brute-force search over every order of one-at-a-time requests, and every resource allocation graph with a cycle finder plus the "let a process finish" reduction, and by hand. 29 questions are tagged ✅.</p>
+  </div>
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+  <div id="bank"></div>
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a></li>
+      <li><a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">placementpreparation.io: Operating System interview questions for freshers</a> · <a href="https://www.placementpreparation.io/capgemini/interview-questions/" target="_blank" rel="noopener">Capgemini</a> · <a href="https://www.placementpreparation.io/deloitte/interview-questions/" target="_blank" rel="noopener">Deloitte</a> · <a href="https://www.placementpreparation.io/cognizant-genc/interview-questions/" target="_blank" rel="noopener">Cognizant GenC</a></li>
+      <li><a href="https://faceprep.in/article/tcs-nqt-interview-questions-for-tcs-national-qualifier-test-technical-and-hr-questions/" target="_blank" rel="noopener">FacePrep: TCS NQT interview questions</a></li>
+      <li><a href="https://www.masaischool.com/resources/os-interview-questions" target="_blank" rel="noopener">Masai School: OS interview questions</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-conditions-for-deadlock--5eea6a1539140f30f369f372" target="_blank" rel="noopener">Testbook: Conditions For Deadlock MCQ quiz</a> · <a href="https://testbook.com/question-answer/which-of-the-following-is-not-a-necessary-conditio--61f6735657697006fc2db8f4" target="_blank" rel="noopener">NVS JSA 2017</a> · <a href="https://testbook.com/question-answer/what-is-a-deadlock--61c192fc65e3bc971701eaaf" target="_blank" rel="noopener">UPSSSC JE 2021</a> · <a href="https://testbook.com/question-answer/a-situation-where-two-or-more-processes-are-blocke--69a0464efada2155bc45a3b4" target="_blank" rel="noopener">CUET PG 2025</a> · <a href="https://testbook.com/question-answer/with-single-resource-deadlock-occurs--6037b07def0150a93ca2e9b8" target="_blank" rel="noopener">ISRO 2016</a> · <a href="https://testbook.com/question-answer/a-system-has-6-identical-resources-and-n-processes--58cd0054e9f131060a983eda" target="_blank" rel="noopener">GATE 2015 (option note)</a></li>
+      <li><a href="https://questions.examside.com/past-years/gate/gate-cse/operating-systems/deadlocks" target="_blank" rel="noopener">examside: GATE CSE Deadlocks (all years)</a> · <a href="https://questions.examside.com/past-years/gate/question/a-computer-system-has-6-tape-drives-with-n-process-completin-gate-cse-1992-marks-2-0brasshuzyxjyj8z.htm" target="_blank" rel="noopener">1992</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-a-system-having-m-resources-of-the-same-type-these-gate-cse-1993-marks-2-liqbqwcowtuxhnca.htm" target="_blank" rel="noopener">1993</a> · <a href="https://questions.examside.com/past-years/gate/question/an-operating-system-contains-3-user-processes-each-requiring-gate-cse-1997-marks-2-3yytulgh5mtt6wne.htm" target="_blank" rel="noopener">1997</a> · <a href="https://questions.examside.com/past-years/gate/question/a-computer-has-six-tape-drives-with-n-processes-competing-fo-gate-cse-1998-marks-1-9spo16wswezgq11y.htm" target="_blank" rel="noopener">1998</a> · <a href="https://questions.examside.com/past-years/gate/question/suppose-n-processes-p1-pn-share-m-identical-resource-units-w-gate-cse-2005-marks-2-slhhv5b8xodqivru.htm" target="_blank" rel="noopener">2005</a> · <a href="https://questions.examside.com/past-years/gate/question/a-system-has-n-resources-r0rn-1-and-k-processes-p0pk-1-theim-gate-cse-2010-marks-2-v2tl56jswxpx2b7j.htm" target="_blank" rel="noopener">2010</a> · <a href="https://questions.examside.com/past-years/gate/question/a-system-contains-three-programs-and-each-requires-three-tap-gate-cse-2014-set-3-marks-2-zji0b92f8hsffmfw.htm" target="_blank" rel="noopener">2014</a> · <a href="https://questions.examside.com/past-years/gate/question/a-system-has-6-identical-resources-and-n-processes-competing-gate-cse-2015-set-2-marks-1-2cotags3jdkjistw.htm" target="_blank" rel="noopener">2015</a> · <a href="https://questions.examside.com/past-years/gate/question/pa-multithreaded-program-p-executes-with-x-number-of-t-gate-cse-operating-systems-pfrekdptgf7a39kd" target="_blank" rel="noopener">2017</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-a-system-with-3-processes-that-share-4-inst-2018-marks-1-e1lkasxii2x6l5r9.htm" target="_blank" rel="noopener">2018</a> · <a href="https://questions.examside.com/past-years/gate/question/pconsider-a-computer-system-with-multiple-shared-resource-gate-cse-theory-of-computation-finite-automata-and-regular-language-r21m64p8up8mprit" target="_blank" rel="noopener">2021 Set 2</a> · <a href="https://questions.examside.com/past-years/gate/question/pwhich-of-the-following-statements-isare-true-with-respec-gate-cse-theory-of-computation-finite-automata-and-regular-language-zxxrxitrxzxrtxkz" target="_blank" rel="noopener">2022</a> · <a href="https://questions.examside.com/past-years/gate/question/pwith-respect-to-deadlocks-in-an-operating-system-which-o-gate-cse-theory-of-computation-finite-automata-and-regular-language-jxz7rvltrio65b5x" target="_blank" rel="noopener">2026 (statements)</a> · <a href="https://questions.examside.com/past-years/gate/question/pconsider-a-system-consisting-of-k-instances-of-a-resour-gate-cse-theory-of-computation-finite-automata-and-regular-language-wcqhgti1wtmmzorp" target="_blank" rel="noopener">2026 (minimum K)</a></li>
+      <li><a href="https://gateoverflow.in/tag/deadlock" target="_blank" rel="noopener">GATE Overflow: deadlock tag</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/resource-allocation-graph-rag-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Resource Allocation Graph</a> · <a href="https://www.geeksforgeeks.org/operating-systems/program-for-deadlock-free-condition-in-operating-system/" target="_blank" rel="noopener">Program for Deadlock free condition</a> · <a href="https://www.geeksforgeeks.org/operating-systems/relation-between-number-of-processes-and-number-of-resources-to-prevent-deadlock/" target="_blank" rel="noopener">Processes vs resources</a> · <a href="https://www.geeksforgeeks.org/operating-systems/difference-between-deadlock-and-starvation-in-os/" target="_blank" rel="noopener">Deadlock vs starvation</a> · <a href="https://www.geeksforgeeks.org/operating-systems/deadlock-starvation-and-livelock/" target="_blank" rel="noopener">Deadlock, starvation and livelock</a> · <a href="https://www.geeksforgeeks.org/operating-systems/introduction-of-deadlock-in-operating-system/" target="_blank" rel="noopener">Introduction of deadlock</a></li>
+      <li><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html" target="_blank" rel="noopener">UIC course notes: Deadlocks (based on Silberschatz)</a></li>
+      <li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf" target="_blank" rel="noopener">OSTEP: Common Concurrency Problems (PDF)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Deadlock_(computer_science)" target="_blank" rel="noopener">Wikipedia: Deadlock (computer science)</a></li>
+      <li><a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/deadlock.html" target="_blank" rel="noopener">Java tutorial: Deadlock</a> · <a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/starvelive.html" target="_blank" rel="noopener">Starvation and Livelock</a></li>
+      <li><a href="https://www.postgresql.org/docs/current/explicit-locking.html" target="_blank" rel="noopener">PostgreSQL docs: Explicit Locking (13.3.4 Deadlocks)</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html" target="_blank" rel="noopener">MySQL docs: Deadlocks in InnoDB</a></li>
+      <li><a href="https://www.cs.colostate.edu/~shrideep/courses/cs370/lectures/CS370-L16-Deadlocks.pdf" target="_blank" rel="noopener">Colorado State University CS370 slides: Deadlocks (PDF)</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 22 animations</a></p>
+</main>
+<footer>OS Visual Guide · Question bank for Lesson 22</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l22-bank');</script>
+</body>
+</html>

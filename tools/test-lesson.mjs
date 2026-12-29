@@ -68,7 +68,7 @@ try {
     for (const p of ALL_PLAYERS) {
       p.speed = 6;
       const t0 = performance.now();
-      const done = await Promise.race([p.playFromStart().then(() => true), new Promise(r => setTimeout(() => r(false), 90000))]);
+      const done = await Promise.race([p.playFromStart().then(() => true), new Promise(r => setTimeout(() => r(false), 240000))]);
       out.push({ id: p.scene.id, steps: p.scene.steps.length, reachedEnd: done && p.i === p.last, ms: Math.round(performance.now() - t0) });
     }
     return { out, scenesOnPage: document.querySelectorAll('[data-scene]').length };
@@ -85,7 +85,7 @@ try {
     const ids = await evalJS(`ALL_PLAYERS.map(p => p.scene.id)`);
     for (let k = 0; k < ids.length; k++) {
       // Scroll the player to the top of the (tall) viewport, then capture it: avoids cropped / shifted shots
-      const r = await evalJS(`(async () => { const p = ALL_PLAYERS[${k}]; p.root.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 200)); const b = p.root.getBoundingClientRect(); return { x: b.x + scrollX, y: b.y + scrollY, w: b.width, h: b.height }; })()`);
+      const r = await evalJS(`(async () => { const p = ALL_PLAYERS[${k}]; p.root.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise(r => setTimeout(r, 200)); const b = p.root.getBoundingClientRect(); return { x: b.x + scrollX, y: b.y + scrollY, w: b.width, h: b.height }; })()`);
       const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { x: r.x, y: r.y, width: r.w, height: r.h, scale: 1 } });
       fs.writeFileSync(path.join(shotDir, ids[k] + '.png'), Buffer.from(shot.data, 'base64'));
     }

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 29: Virtual Memory, Demand Paging, Page Fault | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 29</h4>
+    <a href="#why">1. Recall + why we need it</a>
+    <a href="#what">2. Virtual memory</a>
+    <a href="#demand">3. Demand paging, valid–invalid bit</a>
+    <a href="#fault">4. Page fault: the 6 steps</a>
+    <a href="#eat">5. Effective access time</a>
+    <a href="#reverse">6. The reverse numerical</a>
+    <a href="#cow">7. Copy-on-write (fork)</a>
+    <a href="#realworld">8. Locality, what's next, real systems</a>
+    <a href="#differences">9. Important differences</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (63)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Memory Management</span><span class="pill">~40 min</span></div>
+      <h1>Lesson 29: Virtual Memory, Demand Paging, Page Fault</h1>
+      <p class="oneliner">In one line: <b>virtual memory</b> lets a process use <b>more memory than the RAM has</b>: only the pages it needs <b>right now</b> are in RAM, the rest wait on the <b>disk</b> (swap space). With <b>demand paging</b> a page is loaded only when it is <b>first needed</b>; if the CPU needs a page that is not in RAM, a <b>page fault</b> happens and the OS brings it in from the disk and <b>restarts</b> the instruction.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 63 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + why do we need it? <span class="pill must">🔴 Must learn</span></h2>
+      <div class="explain">
+        <p><b>Quick recall:</b> a program uses <b>logical (virtual) addresses</b>, and the <b>MMU</b> turns them into <b>physical addresses</b>; RAM is fast but small, the disk is big but very slow (Lesson 25). <b>Paging</b> cuts a process into fixed-size <b>pages</b> and RAM into same-size <b>frames</b>; the <b>page table</b> says which frame holds each page and the <b>TLB</b> caches recent entries (Lesson 27). The <b>medium-term scheduler</b> can move a <b>whole process</b> out to the <b>swap space</b> on the disk (Lesson 9).</p>
+        <p><b>Today's question:</b> what if a program is <b>bigger than RAM</b>, or 20 programs together are? Do we really need every page in RAM before a program can start? No.</p>
+        <table>
+          <tr><th>Problem without virtual memory</th><th>How virtual memory solves it</th></tr>
+          <tr><td>A program bigger than RAM cannot run at all</td><td>Only the needed pages are in RAM, so a program can be <b>larger than RAM</b></td></tr>
+          <tr><td>Every process holds RAM for all its pages, even ones it never uses</td><td>Unused pages stay on the disk, so <b>more processes fit</b>: a higher <b>degree of multiprogramming</b> (Lesson 9)</td></tr>
+          <tr><td>Starting a program means reading all of it from the disk</td><td>Read only the first few pages: <b>less I/O</b>, faster start</td></tr>
+          <tr><td>Every fork() copies the whole parent (Lesson 11)</td><td>Parent and child <b>share</b> pages (copy-on-write)</td></tr>
+        </table>
+        <p>The UIC course notes (based on the Silberschatz textbook) list the same benefits: programs "for a much larger address space … than physically exists", "more memory left for other programs, improving CPU utilization and system throughput", and "Less I/O is needed for swapping processes in and out of RAM". <b>The price:</b> a page fault needs a disk read, which is thousands of times slower than RAM.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="what">
+      <h2>2. Virtual memory: only the needed pages in RAM <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">A game with 6 pages runs on a RAM with only 4 frames.</p>
+      <div data-scene="vm-idea"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Virtual memory</b></td><td>A memory-management technique in which a process does <b>not</b> have to be fully in RAM. Only the needed pages are in RAM; the rest are on the disk. The OS and MMU give each process the illusion of one big, continuous memory.</td></tr>
+          <tr><td><b>Swap space</b> (backing store)</td><td>A reserved area on the <b>disk</b> where pages not in RAM are kept. Windows: the <b>page file</b>. Linux: a <b>swap partition</b> or <b>swap file</b>.</td></tr>
+          <tr><td><b>Logical (virtual) address space</b></td><td>All addresses a process can use. With virtual memory it can be <b>bigger than RAM</b>.</td></tr>
+        </table>
+        <ul>
+          <li>GeeksforGeeks (interview Q8): it "gives each process the illusion of having a large, continuous memory space, even when physical memory is limited."</li>
+          <li>Unstop (Basic Q8): it uses "a part of the hard drive as "virtual" RAM." ⚠️ It is not real extra RAM: the disk is far slower.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="demand">
+      <h2>3. Demand paging and the valid–invalid bit <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Load a page only when it is first needed. One bit per page table entry says whether the page is in RAM.</p>
+      <div data-scene="demand"></div>
+      <div class="explain">
+<pre>  Page │ Frame │ Valid–invalid bit
+  ─────┼───────┼──────────────────
+   0   │   2   │   v    ← in RAM: use frame 2
+   1   │   0   │   v
+   2   │   –   │   i    ← not in RAM (on the disk)
+   3   │   –   │   i
+   4   │   –   │   i
+   5   │   3   │   v</pre>
+        <ul>
+          <li><b>Demand paging</b> = load a page into RAM <b>only when it is needed</b>. placementpreparation.io (Q25): "Demand paging loads pages into memory only when they are needed".</li>
+          <li><b>Lazy swapper:</b> it never loads a page early. UIC notes: "a pager is a more accurate term", because a <b>swapper</b> moves whole processes (Lesson 9) and a <b>pager</b> moves single pages.</li>
+          <li><b>v (valid)</b> = in RAM; the MMU uses the frame as in Lesson 27. <b>i (invalid)</b> = the page is on the disk, <b>or</b> the address is not part of the process at all, so the OS checks which case it is. OSTEP and GeeksforGeeks call the same idea the <b>present bit</b>.</li>
+          <li><b>Pure demand paging</b> <span class="pill imp">🟡</span>: start with <b>no</b> pages in RAM; even the first instruction faults. UIC notes: "NO pages are swapped in for a process until they are requested by page faults."</li>
+        </ul>
+        <p><b>Small trace</b> (pure demand paging, enough free frames): reference string 3, 5, 3, 7, 5, 9, 3.</p>
+        <table>
+          <tr><th>Reference</th><td>3</td><td>5</td><td>3</td><td>7</td><td>5</td><td>9</td><td>3</td></tr>
+          <tr><th>Result</th><td>fault</td><td>fault</td><td>hit</td><td>fault</td><td>hit</td><td>fault</td><td>hit</td></tr>
+        </table>
+        <p>→ <b>4 page faults</b> (one per different page) out of 7 references: <b>page fault rate = 4/7 ≈ 0.57</b>. With fewer frames, pages must be thrown out and more faults happen (Lesson 30).</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="fault">
+      <h2>4. Page fault: the 6 handling steps <span class="pill must">🔴 The most asked "how"</span></h2>
+      <p class="sub">The CPU needs page 2; its bit is i. The MMU raises a page fault, a trap to the OS.</p>
+      <div data-scene="fault"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Step</th><th>What the OS does</th><th>Why</th></tr>
+          <tr><td>① <b>Trap to the OS</b></td><td>The hardware raises a page-fault trap; the CPU switches to kernel mode and the process's state is saved (Lessons 3, 6)</td><td>Only the OS knows where the page is on the disk</td></tr>
+          <tr><td>② <b>Check the reference</b></td><td>Is the address inside the process's address space? <b>No</b> → terminate the process ("segmentation fault" / "access violation"). <b>Yes</b> → page it in</td><td>A bad pointer must not be "fixed" by loading something</td></tr>
+          <tr><td>③ <b>Find a free frame</b></td><td>From the free-frame list. None free → <b>page replacement</b> (Lesson 30)</td><td>The page needs a place in RAM</td></tr>
+          <tr><td>④ <b>Read the page from the disk</b></td><td>Schedule a disk read from the swap space. The process goes to <b>Waiting</b> (Lesson 8); the CPU runs another process</td><td>The slow step: milliseconds</td></tr>
+          <tr><td>⑤ <b>Update the page table</b></td><td>Frame number in, bit = v</td><td>Next time the MMU finds it directly</td></tr>
+          <tr><td>⑥ <b>Restart the instruction</b></td><td>The faulting instruction runs again from the beginning</td><td>It could not finish the first time</td></tr>
+        </table>
+        <ul>
+          <li>These steps follow the UIC (Silberschatz) notes: the address "is first checked, to make sure it was a valid memory request"; "A free frame is located, possibly from a free-frame list"; "A disk operation is scheduled"; the page table "is updated with the new frame number"; "The instruction that caused the page fault must now be restarted from the beginning".</li>
+          <li>OSTEP: "while the I/O is in flight, the process will be in the blocked state", so "the OS will be free to run other ready processes".</li>
+          <li>⚠️ A page fault is <b>not an error</b>: it is normal in demand paging. Only an invalid reference is an error.</li>
+        </ul>
+        <p><b>Memory trick:</b> <i>Trap → Check → Frame → Read → Update → Restart.</i></p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="eat">
+      <h2>5. Effective access time (EAT) <span class="pill must">🔴 Placement MCQ</span> <span class="pill gate">🎯 GATE</span></h2>
+      <p class="sub">EAT = (1 − p) × memory access time + p × page fault service time, where p = page fault rate (0 to 1).</p>
+      <div data-scene="eat"></div>
+      <div class="explain">
+        <ul>
+          <li>GeeksforGeeks (interview Q90) uses this exact formula: "EAT = (1 − p) × Memory Access Time + p × Page Fault Time".</li>
+          <li>⚠️ In Lesson 27, <b>p</b> was the <b>page number</b>. In this formula, <b>p</b> is the <b>page fault rate</b>. Same idea as Lesson 27's EMAT with a TLB: an average of the fast case and the slow case.</li>
+          <li>⚠️ <b>Units first:</b> 1 ms = 1,000 µs = 1,000,000 ns.</li>
+        </ul>
+        <p><b>Solved example 1 (UIC / Silberschatz notes):</b> memory access 200 ns, page fault service 8 ms, 1 access in 1,000 faults.</p>
+        <table>
+          <tr><th>Step</th><th>Work</th><th>Result</th></tr>
+          <tr><td>1. Same unit</td><td>8 ms = 8 × 1,000,000 ns</td><td>8,000,000 ns</td></tr>
+          <tr><td>2. p</td><td>1 in 1,000</td><td>p = 0.001, 1 − p = 0.999</td></tr>
+          <tr><td>3. No-fault part</td><td>0.999 × 200</td><td>199.8 ns</td></tr>
+          <tr><td>4. Fault part</td><td>0.001 × 8,000,000</td><td>8,000 ns</td></tr>
+          <tr><td>5. Add</td><td>199.8 + 8,000</td><td><b>8,199.8 ns ≈ 8.2 µs</b></td></tr>
+          <tr><td>6. Compare</td><td>8,199.8 ÷ 200 ≈ 41</td><td><b>about 40 times slower</b> (the notes say "a factor of 40")</td></tr>
+        </table>
+        <p><b>Solved example 2 (GATE CS 2011):</b> 10 ms page fault service, 20 ns memory access, one fault every 10⁶ accesses → 10 ms = 10,000,000 ns, p = 0.000001 → EAT = 0.999999 × 20 + 0.000001 × 10,000,000 = 19.99998 + 10 = <b>29.99998 ≈ 30 ns</b> (option B).</p>
+        <p><b>Solved example 3 (GATE CS 2000):</b> 10 ms fault, 1 µs access, <b>hit ratio 99.99 %</b> → p = 0.0001 → EAT = 0.9999 × 1 + 0.0001 × 10,000 µs = 0.9999 + 1 = <b>1.9999 µs</b> (option D).</p>
+        <p><b>Two forms of the formula.</b> OSTEP writes the average as <b>memory access time + p × disk time</b> (you always pay the memory access). The two differ only by p × memory access time, which is tiny; GATE 2011 gives 30 ns either way. ✅ This course uses <b>(1 − p) × ma + p × page fault service time</b> unless the question says otherwise.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="reverse">
+      <h2>6. The reverse numerical: the largest page fault rate <span class="pill gate">🎯 GATE / tricky MCQ</span></h2>
+      <div data-scene="reverse"></div>
+      <div class="explain">
+        <p><b>Solved example 4 (UIC notes):</b> 200 ns, 8 ms. Keep the slowdown <b>below 10 %</b>.</p>
+        <table>
+          <tr><th>Step</th><th>Work</th><th>Result</th></tr>
+          <tr><td>1. Allowed EAT</td><td>200 + 10 % of 200</td><td>220 ns</td></tr>
+          <tr><td>2. Set up</td><td>(1 − p) × 200 + p × 8,000,000 &lt; 220</td><td></td></tr>
+          <tr><td>3. Open brackets</td><td>200 + 7,999,800 p &lt; 220</td><td></td></tr>
+          <tr><td>4. Move 200 across</td><td>7,999,800 p &lt; 20</td><td></td></tr>
+          <tr><td>5. Divide</td><td>p &lt; 20 ÷ 7,999,800</td><td><b>p &lt; 0.0000025</b></td></tr>
+          <tr><td>6. As "1 in N"</td><td>7,999,800 ÷ 20</td><td><b>at most 1 fault in 399,990 accesses</b></td></tr>
+        </table>
+        <p>UIC notes: "the page fault rate must be less than 0.0000025, or one in 399,990 accesses." <b>General trick:</b> p &lt; (allowed extra time) ÷ (page fault service time − memory access time).</p>
+        <p><b>GATE CS 2018 (formula version):</b> M = time with no fault, D = time with a fault, X = measured average. X = (1 − p)M + pD → <b>p = (X − M) / (D − M)</b>.</p>
+        <p><b>GATE CS 1998:</b> an instruction takes i µs, a fault adds j µs, one fault every k instructions → (1 − 1/k) × i + (1/k) × (i + j) = <b>i + j/k</b>.</p>
+        <p style="color:var(--muted)">Every number on this page was checked with a small script and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="cow">
+      <h2>7. Copy-on-write with fork() <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="cow"></div>
+      <div class="explain">
+        <ol>
+          <li>After <code>fork()</code> (Lesson 11), parent and child <b>share the same frames</b>; shared pages are marked copy-on-write.</li>
+          <li>While both only <b>read</b>, nothing is copied.</li>
+          <li>When one <b>writes</b> to a shared page, the OS makes a <b>private copy of that one page</b> for the writer. Other pages stay shared.</li>
+        </ol>
+        <ul>
+          <li>UIC notes: the pages "can be simply shared between the two processes", "with a bit set that the page needs to be copied if it ever gets written to."</li>
+          <li>Linux fork(2) man page: "Under Linux, fork() is implemented using copy-on-write pages, so the only penalty that it incurs is the time and memory required to duplicate the parent's page tables, and to create a unique task structure for the child."</li>
+          <li>Why it matters: a shell does fork() then exec() (Lesson 11); exec() throws the copy away anyway, so not copying saves a lot of work.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="realworld">
+      <h2>8. Why it works, what comes next, and real systems <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="realworld"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Locality of reference</b> (Lesson 25): over a short time a program uses only a small set of pages. <b>Temporal</b>: used now → used again soon (loops). <b>Spatial</b>: nearby pages next (arrays). So after a few faults, almost every access is a hit. GATE 1997: the next reference "is likely to be to one of the pages used in the last few page references" (likely, not always).</li>
+          <li><b>No free frame</b> in step ③ → <b>page replacement</b> picks a victim (FIFO, LRU, Optimal: Lesson 30). If the victim's <b>dirty bit</b> is set (it was modified), it is written back to the disk first; a clean page is simply overwritten.</li>
+          <li><b>Too many page faults</b> → more time moving pages than running programs → <b>thrashing</b> (Lesson 31).</li>
+          <li><b>Minor (soft) vs major (hard)</b> <span class="pill gate">🎯</span>: man7 getrusage(2): minor = "serviced without any I/O activity", major = "required I/O activity". Microsoft Learn: "A soft page fault can be resolved without accessing the backing store"; a hard page fault "must be resolved by reading page contents from the page's backing store".</li>
+          <li><b>Windows:</b> the page file (<code>pagefile.sys</code>). Microsoft Learn: "A page file (also known as a "paging file") is an optional, hidden system file on a hard disk." Task Manager's <b>Performance</b> tab shows the commit charge and commit limit; the limit is "the sum of physical memory and all page files combined".</li>
+          <li><b>Linux:</b> a swap partition or swap file; <code>swapon</code> "is used to specify devices on which paging and swapping are to take place". <code>free -h</code> shows a <b>Swap</b> line. GNU <code>time</code>'s <code>%F</code> and <code>%R</code> report major and minor page faults.</li>
+          <li><b>At work:</b> "laptop slow with 50 tabs" = RAM full, many page faults; more RAM → fewer page faults. A <b>segmentation fault</b> in C is step ② rejecting an invalid address. Code that walks arrays in order has good locality and faults less.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Important differences</h2>
+      <h3>Swapping (Lesson 9) vs demand paging <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th></th><th>Swapping</th><th>Demand paging</th></tr>
+        <tr><td>What moves</td><td>A <b>whole process</b></td><td><b>Single pages</b></td></tr>
+        <tr><td>Who</td><td>Medium-term scheduler (swapper)</td><td>The pager (page-fault handler)</td></tr>
+        <tr><td>When</td><td>Memory is short: suspend a process</td><td>A page is first needed (page fault)</td></tr>
+      </table>
+      <h3>Minor (soft) vs major (hard) page fault <span class="pill gate">🎯</span></h3>
+      <table>
+        <tr><th></th><th>Minor / soft</th><th>Major / hard</th></tr>
+        <tr><td>Disk read?</td><td><b>No</b></td><td><b>Yes</b></td></tr>
+        <tr><td>Example</td><td>The page is already in RAM (for another process); only the mapping is fixed</td><td>The page is read from the swap space or the program file</td></tr>
+        <tr><td>Speed</td><td>Fast</td><td>Slow (milliseconds): the one in EAT numericals</td></tr>
+      </table>
+      <h3>Page fault vs segmentation fault <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Page fault (valid address)</th><th>Invalid access ("segmentation fault")</th></tr>
+        <tr><td>The address belongs to the process; the page is just on the disk</td><td>The address does not belong to the process (e.g. a NULL pointer)</td></tr>
+        <tr><td>OS loads the page and restarts the instruction</td><td>OS terminates the process (Linux: SIGSEGV; Windows: "access violation")</td></tr>
+        <tr><td>Normal, happens all the time</td><td>A bug</td></tr>
+      </table>
+      <p><b>Size rule (GATE 1995):</b> physical memory &lt; virtual address space &lt; secondary storage. The virtual space is larger than RAM but must fit on the disk.</p>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Virtual memory is a memory-management technique that lets a process run even if it does not fit completely in RAM. Only the pages it needs right now are kept in RAM, and the rest are kept on the disk in swap space. The OS and the MMU give every process the illusion of a large, continuous memory. Demand paging loads a page only when it is needed; if a process uses a page that is not in RAM, a page fault occurs and the OS loads that page from the disk."</p>
+      <h3>🗣️ 30-second answer (what happens on a page fault?)</h3>
+      <p class="say">"With demand paging, pages are loaded only when they are needed. Each page table entry has a valid–invalid bit. When the CPU uses a page whose bit is invalid, the MMU raises a page fault, which is a trap to the OS. The OS first checks that the address is legal; if not, it terminates the process. If it is legal, the OS finds a free frame, or uses page replacement if there is none, reads the page from the swap space on disk while the process waits, updates the page table with the frame number and the valid bit, and restarts the instruction. Because a disk read takes milliseconds, page faults must be rare, and locality of reference keeps them rare. The cost is measured by effective access time: (1 − p) × memory access time + p × page fault service time."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is virtual memory in an OS? (Unstop Basic; GeeksforGeeks Q8)</summary>A technique that lets a process be larger than RAM: only the needed pages are in RAM, the rest are on the disk (swap space). Each process gets the illusion of a large, continuous memory.</details>
+      <details class="qa"><summary>Q2. How does virtual memory work, and what are its benefits? (Cognizant GenC page and freshers list, placementpreparation.io)</summary>Logical addresses → page table → frame in RAM, or a page fault if the page is on the disk. Benefits: programs larger than RAM, more processes in RAM (higher degree of multiprogramming), less I/O to start programs, sharing (copy-on-write, shared libraries), isolation of processes.</details>
+      <details class="qa"><summary>Q3. What is demand paging, and how does it work? (Unstop Advanced; GeeksforGeeks Q10; placementpreparation.io Q25)</summary>Load a page only when it is first used. The valid–invalid bit shows which pages are in RAM. Using an invalid page causes a page fault; the OS loads the page and restarts the instruction.</details>
+      <details class="qa"><summary>Q4. What is a page fault, and how is it handled by the OS? (placementpreparation.io Q26)</summary>Using a page that is not in RAM. Trap to OS → check the reference is valid → find a free frame → read the page from the disk → update the page table → restart the instruction.</details>
+      <details class="qa"><summary>Q5. Write down the advantages of virtual memory. (GeeksforGeeks Q89)</summary>Programs bigger than RAM; more multiprogramming; less I/O; no external fragmentation (it uses paging); efficient swapping; process isolation.</details>
+      <details class="qa"><summary>Q6. How is performance calculated in virtual memory? (GeeksforGeeks Q90)</summary>EAT = (1 − p) × memory access time + p × page fault service time, with p = page fault rate. Higher p → higher EAT → slower.</details>
+      <details class="qa"><summary>Q7. Explain swapping. How is it different from demand paging? (Unstop Intermediate Q8; GeeksforGeeks Q26)</summary>Swapping moves a whole process between RAM and the disk; demand paging moves single pages, only when they are needed.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Is a page fault an error?</summary>No. It is a normal event in demand paging. Only an access outside the process's address space is an error (segmentation fault / access violation).</details>
+      <details class="qa"><summary>What if there is no free frame?</summary>Page replacement chooses a victim page (Lesson 30). If its dirty bit is set, it is written back to the disk first.</details>
+      <details class="qa"><summary>What does the process do while its page is being read?</summary>It waits (Waiting / blocked state); the CPU runs another ready process.</details>
+      <details class="qa"><summary>Why must the instruction be restarted?</summary>It could not complete the first time because its page was missing; now the page is in RAM, so it runs again from the beginning.</details>
+      <details class="qa"><summary>What is a lazy swapper?</summary>Demand paging: it never brings a page in until it is needed. "Pager" is the more accurate name, since a swapper moves whole processes.</details>
+      <details class="qa"><summary>Why does demand paging work in practice?</summary>Locality of reference: a program uses a small set of pages at a time, so after a few faults almost every access is a hit.</details>
+      <details class="qa"><summary>Does adding RAM make a computer faster?</summary>Usually yes, because fewer page faults occur (a common MCQ).</details>
+      <details class="qa"><summary>Why is fork() fast on Linux?</summary>Copy-on-write: pages are shared and copied only when one process writes to them.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"Virtual memory = extra RAM." ❌ It is disk space plus a trick; the disk is much slower.</li>
+          <li>Mixing units: putting 10 ms and 20 ns into the formula as "10" and "20". ✅ 10 ms = 10,000,000 ns.</li>
+          <li>Thinking p is the page number here. ❌ In the EAT formula, p is the <b>page fault rate</b>.</li>
+          <li>"Every page fault kills the program." ❌ Only an invalid reference does.</li>
+          <li>Forgetting the <b>check</b> step and the <b>restart</b> step in the list of page-fault steps.</li>
+          <li>Calling the swapper and the pager the same thing. Swapper = whole process; pager = single pages.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 2011:</b> 10 ms fault service, 20 ns access, 1 fault per 10⁶ accesses → EAT ≈ <b>30 ns</b>. <b>GATE CS 2000:</b> 10 ms, 1 µs, 99.99 % hit ratio → <b>1.9999 µs</b>.</li>
+        <li><b>GATE CS 2018:</b> page fault rate = <b>(X − M)/(D − M)</b>. <b>GATE CS 1998:</b> effective instruction time = <b>i + j/k</b>.</li>
+        <li><b>GATE CS 1995:</b> pure demand paging, 100 records per page, 1 free frame, addresses 0100, 0200, 0430, 0499, 0510, 0530, 0560, 0120, 0220, 0240, 0260, 0320, 0370 → pages 1, 2, 4, 4, 5, 5, 5, 1, 2, 2, 2, 3, 3 → <b>7 page faults</b>.</li>
+        <li><b>GATE CS 2001:</b> the FALSE statement is "Virtual memory reduces the context switching overhead."</li>
+        <li><b>GATE CS 1999:</b> advantages of virtual memory → <b>protected address spaces</b> and <b>programs larger than physical memory</b> (not "faster access").</li>
+        <li><b>GATE CS 1995:</b> the virtual address space must be <b>larger</b> than physical memory and <b>smaller</b> than secondary storage.</li>
+        <li><b>GATE CS 2001 / 2005:</b> swap space resides on the <b>disk</b> and is used for <b>saving process data</b>.</li>
+        <li><b>GATE CS 1997:</b> locality → "likely to be to one of the pages used in the last few page references". <b>GATE CS 1995:</b> the principle of locality justifies <b>cache memory</b>.</li>
+        <li><b>GATE CS 1997:</b> the dirty bit "helps avoid unnecessary writes on a paging device". <b>IBPS SO IT Officer Mains 2022</b> (memory-based paper, Adda247) asked the same idea: pages modified in memory but not written to disk.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=fGP6VHxqkIM" target="_blank" rel="noopener">BitLemon: Virtual Memory Explained (including Paging) (YouTube)</a></td><td>About 8 minutes, English, animated: why programs should not use RAM directly, and how virtual memory and paging fix it. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=o2_iCzS9-ZQ" target="_blank" rel="noopener">Gate Smashers: L-5.19: Virtual Memory, Page fault, Significance of virtual memory (YouTube, Hindi)</a></td><td>About 20 minutes, exam style: virtual memory, page fault and its steps. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=effective+access+time+page+fault+demand+paging+numerical" target="_blank" rel="noopener">YouTube search: effective access time page fault numerical</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/virtual-memory-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Virtual Memory in Operating System</a></td><td>Definition, how it works, advantages and disadvantages, the EAT formula.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/page-fault-handling-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Page Fault Handling</a></td><td>The page-fault steps; minor, major and invalid faults.</td></tr>
+        <tr><td><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/9_VirtualMemory.html" target="_blank" rel="noopener">UIC course notes: Virtual Memory (Silberschatz-based)</a></td><td>Demand paging, the page-fault steps, the 200 ns / 8 ms example, copy-on-write. Optional.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf" target="_blank" rel="noopener">OSTEP: Beyond Physical Memory: Mechanisms (PDF)</a></td><td>Free textbook chapter: swap space, the present bit, the page-fault control flow. Optional, deeper.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Virtual memory</b> = only the needed pages in RAM, the rest on the disk (swap space). Programs can be <b>bigger than RAM</b>, more processes fit, less I/O.</li>
+        <li><b>Demand paging</b> = load a page only when first needed ("lazy swapper"; more accurately a <b>pager</b>). <b>Pure</b> demand paging starts with no pages in RAM.</li>
+        <li><b>Valid–invalid bit:</b> v = in RAM; i = on the disk (or not part of the process). Using an i page → <b>page fault</b> (a trap).</li>
+        <li><b>Trap → Check valid → Free frame → Read from disk → Update page table → Restart.</b> No free frame → page replacement (Lesson 30).</li>
+        <li><b>EAT = (1 − p) × ma + p × page fault service time.</b> Convert units first. p must be tiny (below 1 in 399,990 for 10 % slowdown with 200 ns / 8 ms). Locality keeps it tiny. Copy-on-write makes fork() cheap.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 63 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is virtual memory? Use the words <i>RAM</i>, <i>disk</i> (or <i>swap space</i>) and <i>page</i>, and give two benefits.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Virtual memory is a memory-management technique in which a process does not have to be fully in RAM. Its <b>pages</b> that are needed right now are kept in <b>RAM</b>, and the rest are kept on the <b>disk</b> in the swap space; the OS and MMU give the process the illusion of one big, continuous memory. Benefits: (1) a program can be <b>larger than RAM</b>; (2) <b>more processes fit</b> in RAM, so the degree of multiprogramming and CPU use go up; (3) less I/O to start a program.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (How)</b> A process uses a page whose page table entry has the <b>invalid</b> bit. List the steps the OS takes, in order, from the trap to the moment the process continues. Which step is the slowest, and what does the CPU do during it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(1) The MMU raises a page fault: a <b>trap</b> to the OS, which saves the process's state. (2) The OS <b>checks</b> the address: invalid → terminate the process; valid → continue. (3) Find a <b>free frame</b> (or use page replacement if none). (4) <b>Read</b> the page from the swap space on the disk into that frame. (5) <b>Update</b> the page table: frame number, bit = v. (6) <b>Restart</b> the faulting instruction. Step 4, the disk read, is the slowest (milliseconds). Meanwhile the process is in the Waiting state and the CPU runs another ready process.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> Memory access time = 100 ns. Page fault service time = 5 ms. One access in 10,000 causes a page fault. (a) Effective access time? (b) How many times slower than a normal access? (c) The largest page fault rate for a slowdown below 10 %, as "1 fault in N accesses"?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">5 ms = 5,000,000 ns; p = 0.0001. (a) EAT = 0.9999 × 100 + 0.0001 × 5,000,000 = 99.99 + 500 = <b>599.99 ns ≈ 600 ns</b>. (b) 599.99 ÷ 100 ≈ <b>6 times</b> slower. (c) Allowed EAT = 110 ns: 100 + p × (5,000,000 − 100) &lt; 110 → 4,999,900 p &lt; 10 → p &lt; 10 ÷ 4,999,900 ≈ <b>0.000002</b> → at most <b>1 fault in 499,990 accesses</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Your friend says "Swapping and demand paging are the same thing." Explain the difference, and say why demand paging is called a "lazy swapper" and why "pager" is the better name.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Not the same. <b>Swapping</b> (Lesson 9) moves a <b>whole process</b> between RAM and the disk, usually to suspend it when memory is short. <b>Demand paging</b> moves <b>single pages</b>, and only when a page is first needed (a page fault). It is called a "lazy swapper" because it never brings a page in early. "Pager" is more accurate because it works with pages, not whole processes.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> A parent calls <code>fork()</code>, and the child immediately calls <code>exec()</code>. Explain how copy-on-write saves time and memory here. What happens if, before exec(), the child changes one global variable?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">With copy-on-write, fork() does not copy the parent's pages. The child's page table points to the <b>same frames</b>, marked copy-on-write. Since exec() replaces the child's memory right away, copying would have been wasted, so fork() is fast and uses little memory. If the child writes to a global variable first, the OS copies <b>only the page holding that variable</b> for the child; every other page stays shared. The parent still sees its old value.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Let the page fault service time be 10 ms in a computer with average memory access time being 20 ns. If one page fault is generated for every 10⁶ memory accesses, what is the effective access time for the memory?
+        <div class="opts"><button data-k="a">(a) 21 ns</button><button data-k="b">(b) 30 ns</button><button data-k="c">(c) 23 ns</button><button data-k="d">(d) 35 ns</button></div>
+        <div class="feedback explain">Answer: <b>(b) 30 ns</b>. 10 ms = 10,000,000 ns; p = 0.000001. EAT = 0.999999 × 20 + 0.000001 × 10,000,000 = 19.99998 + 10 ≈ 30 ns. (GATE CS 2011.)</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> Which technique loads a page into memory only when it is needed?
+        <div class="opts"><button data-k="a">(a) Swapping</button><button data-k="b">(b) Demand paging</button><button data-k="c">(c) Thrashing</button><button data-k="d">(d) Spooling</button></div>
+        <div class="feedback explain">Answer: <b>(b) Demand paging</b>. Swapping moves whole processes; thrashing is too much paging (Lesson 31); spooling is for slow devices like printers (Lesson 6).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Which of the following is <b>NOT</b> a benefit of virtual memory?
+        <div class="opts"><button data-k="a">(a) A program larger than RAM can run</button><button data-k="b">(b) More processes can be kept in memory at the same time</button><button data-k="c">(c) Every memory access becomes faster than a normal RAM access</button><button data-k="d">(d) Less I/O is needed to start a program</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Virtual memory does not make memory faster: translation and page faults can only add time. GATE 1999 also rejected "faster access to memory on an average" as an advantage.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../28-segmentation/">← Lesson 28: Segmentation, Paging vs Segmentation</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../30-page-replacement/">Lesson 30: Page Replacement: FIFO, LRU, Optimal →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

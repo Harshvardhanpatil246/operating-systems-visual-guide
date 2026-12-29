@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 23: Deadlock Prevention, Avoidance, Detection, Recovery | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 23</h4>
+    <a href="#ways">1. Recall + the 4 ways</a>
+    <a href="#prevention">2. Prevention</a>
+    <a href="#ordering">3. Lock ordering in code</a>
+    <a href="#avoidance">4. Avoidance: safe vs unsafe</a>
+    <a href="#claim">5. Claim-edge graph (🎯)</a>
+    <a href="#detection">6. Detection: wait-for graph</a>
+    <a href="#detect-multi">7. Detection: many instances</a>
+    <a href="#recovery">8. Recovery</a>
+    <a href="#ostrich">9. Ignore it (ostrich)</a>
+    <a href="#differences">10. Prevention vs avoidance vs detection</a>
+    <a href="#relevance">11. Real world &amp; code</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (62)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 5 · Deadlock</span><span class="pill">~45 min</span></div>
+      <h1>Lesson 23: Deadlock Prevention, Avoidance, Detection, Recovery</h1>
+      <p class="oneliner">In one line: there are <b>4 ways to handle deadlock</b>. <b>Prevent</b> it (make one of the 4 conditions impossible), <b>avoid</b> it (grant a request only if the system stays in a <b>safe state</b>), <b>detect and recover</b> (let it happen, find it, then kill a process or take a resource back), or <b>ignore</b> it (the <b>ostrich approach</b> that Windows and UNIX take).</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 62 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="ways">
+      <h2>1. Recall + the 4 ways to handle deadlock <span class="pill must">🔴 Must learn</span></h2>
+      <div class="explain">
+        <p><b>Quick recall (Lesson 22):</b> a <b>deadlock</b> is a set of processes where each one waits for a <b>resource</b> held by another one in the set, so none of them can ever continue. A process uses a resource as <b>request → use → release</b>. Deadlock is possible only if <b>all 4 conditions</b> hold together: <b>Mutual exclusion</b>, <b>Hold and wait</b>, <b>No preemption</b>, <b>Circular wait</b> (the "Coffman conditions"). In a <b>Resource Allocation Graph (RAG)</b>, a process is a circle, a resource is a rectangle with one dot per <b>instance</b>, a <b>request edge</b> goes P → R and an <b>assignment edge</b> goes R → P.</p>
+        <p><b>Also used today:</b> <b>starvation</b> (Lesson 15) = one process waits a very long time while others keep running. Lesson 20's dining-philosopher fix "always pick the lower-numbered chopstick first" was already deadlock <b>prevention</b>.</p>
+      </div>
+      <div data-scene="four-ways"></div>
+      <div class="explain">
+        <table>
+          <tr><th>#</th><th>Approach</th><th>Simple idea</th><th>Everyday picture</th></tr>
+          <tr><td>1</td><td><b>Prevention</b></td><td>Fixed rules so that one of the 4 conditions can <b>never</b> be true</td><td>"Always pick up the lower-numbered key first"</td></tr>
+          <tr><td>2</td><td><b>Avoidance</b></td><td>Processes declare their <b>maximum need</b> in advance; grant a request only if the system stays <b>safe</b></td><td>A bank manager lends only if she can still satisfy every customer in some order</td></tr>
+          <tr><td>3</td><td><b>Detection + recovery</b></td><td>Let it happen, find it (look for a cycle), then kill a process or take a resource back</td><td>Traffic police tow one car out of a jammed junction</td></tr>
+          <tr><td>4</td><td><b>Ignore it</b> (ostrich)</td><td>Pretend deadlocks never happen; restart if one does</td><td>You restart your Wi-Fi router when it hangs once in months</td></tr>
+        </table>
+        <p>The Silberschatz textbook slides (Chapter 8) group them the same way: "Ensure that the system will never enter a deadlock state" (prevention, avoidance), "Allow the system to enter a deadlock state and then recover", and "Ignore the problem and pretend that deadlocks never occur in the system."</p>
+        <p><b>New words:</b> <b>overhead</b> = extra work the OS does only for checking; <b>utilization</b> = how much of the time a resource is really used; <b>victim</b> = the process chosen to be killed or to lose a resource; <b>rollback</b> = undo a process back to an earlier saved point (or restart it).</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="prevention">
+      <h2>2. Prevention: make one condition impossible <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">All 4 conditions are needed at the same time, so breaking any one of them is enough.</p>
+      <div data-scene="prevention"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Condition</th><th>How to break it</th><th>Cost / problem</th></tr>
+          <tr><td><b>Mutual exclusion</b></td><td>Make the resource sharable (e.g. a read-only file)</td><td>Usually <b>not possible</b>: a printer or a lock must be used by one at a time</td></tr>
+          <tr><td><b>Hold and wait</b></td><td>(a) Ask for <b>all</b> resources at the start, or (b) ask only when holding <b>nothing</b></td><td><b>Low resource utilization</b>; <b>starvation</b> possible</td></tr>
+          <tr><td><b>No preemption</b></td><td>If a request is refused, <b>release everything</b> you hold; restart when old + new are all free</td><td>Only for resources whose state can be saved (memory, CPU registers), not printers; work can be lost</td></tr>
+          <tr><td><b>Circular wait</b> ⭐</td><td><b>Number</b> every resource type; request only in <b>increasing</b> order</td><td>One order must be planned and followed by everyone</td></tr>
+        </table>
+<pre>Why numbering works:   R1 (#1)  →  R2 (#2)  →  R3 (#3)
+  P1 holds R1, waits R2   ✔ allowed (1 → 2)
+  P2 holds R2, waits R3   ✔ allowed (2 → 3)
+  P3 holds R3, waits R1   ✖ forbidden (3 → 1 goes down)
+  → the circle can never close → no circular wait → no deadlock</pre>
+        <ul>
+          <li>Silberschatz slides: hold-and-wait prevention gives "Low resource utilization; starvation possible", and "Invalidating the circular wait condition is <b>most common</b>." OSTEP (a free OS textbook): lock ordering is "probably the most practical prevention technique".</li>
+          <li>UIC course notes (based on Silberschatz): preemption is "generally not applicable to other devices such as printers and tape drives".</li>
+          <li><span class="pill aware">🟢</span> In code, "no preemption" is done with a <b>try-lock</b>: take lock 1, <i>try</i> lock 2, and if that fails, release lock 1 and retry (<code>pthread_mutex_trylock()</code>, Java <code>tryLock()</code>). OSTEP warns about <b>livelock</b>: threads keep retrying and failing, busy but making no progress. GeeksforGeeks' comparison table also lists <b>spooling</b> as a prevention example (apps never hold the printer directly; Lesson 6).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="ordering">
+      <h2>3. Lock ordering: the prevention you will use in real code <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="lock-order"></div>
+      <div class="explain">
+<pre>❌ Can deadlock                         ✔ Fixed: one order everywhere (A = #1, B = #2)
+T1: lock(A); lock(B); ...               T1: lock(A); lock(B); ...
+T2: lock(B); lock(A); ...               T2: lock(A); lock(B); ...
+
+T1 gets A, T2 gets B → each waits       T2 waits for A while holding NOTHING,
+for the other → circular wait.          so no circle can form.</pre>
+        <ul>
+          <li>We checked every possible interleaving with a small program: the left version <b>can</b> deadlock, the right version <b>never</b> can.</li>
+          <li><b>Bank transfer</b> (Lesson 20): transfer 1 locks account 101 then 205, transfer 2 locks 205 then 101 → can deadlock. Fix: always lock the <b>lower account number first</b>.</li>
+          <li><b>OSTEP tip:</b> if a function gets two locks in any order, take them by <b>memory address</b> (lower first), so the order is always the same.</li>
+          <li><b>PostgreSQL docs:</b> "The best defense against deadlocks is generally to avoid them by being certain that all applications using a database acquire locks on multiple objects in a consistent order."</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="avoidance">
+      <h2>4. Avoidance: safe state vs unsafe state vs deadlock <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Each process declares its Max in advance. On every request, the OS pretends to grant it and checks: still safe? Safe → grant. Unsafe → the process waits.</p>
+      <div data-scene="safe-unsafe"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Need = Max − Allocation</b> (how much more a process may still ask for).</li>
+          <li><b>Safe state</b> = at least one <b>safe sequence</b> exists: an order of <b>all</b> processes in which each one can get its remaining Need from what is free plus what earlier processes release.</li>
+          <li><b>Unsafe state</b> = no safe sequence. Silberschatz slides: "If a system is in safe state ⇒ no deadlocks. If a system is in unsafe state ⇒ possibility of deadlock." UIC notes: "All safe states are deadlock free, but not all unsafe states lead to deadlocks."</li>
+        </ul>
+        <p><b>Solved example (Silberschatz textbook, as listed in the UIC notes): 12 tape drives.</b></p>
+        <table>
+          <tr><th>Process</th><th>Max</th><th>Allocation</th><th>Need</th></tr>
+          <tr><td>P0</td><td>10</td><td>5</td><td>5</td></tr>
+          <tr><td>P1</td><td>4</td><td>2</td><td>2</td></tr>
+          <tr><td>P2</td><td>9</td><td>2</td><td>7</td></tr>
+        </table>
+        <table>
+          <tr><th>Step</th><th>Who can finish? (Need ≤ Available)</th><th>Available after it releases</th></tr>
+          <tr><td>start</td><td>12 − (5 + 2 + 2)</td><td><b>3</b></td></tr>
+          <tr><td>1</td><td>P1 (2 ≤ 3) ✔</td><td>3 + 2 = <b>5</b></td></tr>
+          <tr><td>2</td><td>P0 (5 ≤ 5) ✔</td><td>5 + 5 = <b>10</b></td></tr>
+          <tr><td>3</td><td>P2 (7 ≤ 10) ✔</td><td>10 + 2 = <b>12</b></td></tr>
+        </table>
+        <p>Safe sequence <b>⟨P1, P0, P2⟩</b> → <b>safe</b>. Now <b>P2 asks for 1 more</b>: pretend P2 has 3 (Need 6), Available 2. P1 finishes (→ 4), but P0 needs 5 and P2 needs 6 → <b>no safe sequence → unsafe → refuse</b>. P2 waits even though drives are free: the price of avoidance.</p>
+        <p class="mistake"><b>Unsafe ≠ deadlock</b> (GATE 2022 trap). Had the OS said yes, deadlock would be <i>possible</i>: if P0 and P2 later ask for their full Need, they wait forever. But if P0 finishes early without asking for more, everyone finishes. Unsafe only means "no guarantee". Deadlock ⊂ unsafe.</p>
+        <p><b>Which algorithm?</b> One instance of each resource → the <b>resource-allocation-graph algorithm with claim edges</b> (next section). Many instances → <b>Banker's algorithm</b> (Available, Max, Allocation, Need; full numericals in Lesson 24).</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="claim">
+      <h2>5. Resource-allocation-graph algorithm with claim edges <span class="pill gate">🎯 GATE / Govt</span></h2>
+      <div class="explain">
+        <ul>
+          <li>A <b>claim edge</b> P ⇢ R (drawn <b>dashed</b>) means "P <b>may</b> request R later". All claim edges are declared at the start.</li>
+          <li>Real request → the claim edge becomes a <b>request edge</b>; resource given → <b>assignment edge</b>; resource released → back to a claim edge.</li>
+          <li><b>Rule:</b> grant only if turning the request into an assignment edge does <b>not</b> make a <b>cycle</b> (counting the dashed claim edges). A cycle means an unsafe state.</li>
+        </ul>
+<pre>Now: R1 is held by P1. P2 has requested R1. P1 and P2 both have a claim edge to R2. R2 is free.
+
+P2 requests R2. If we give it:  P1 ⇢ R2 → P2 → R1 → P1    cycle → UNSAFE → refuse
+P1 requests R2 instead:         R1 → P1,  R2 → P1,  P2 → R1,  P2 ⇢ R2    no cycle → SAFE → grant</pre>
+        <p>This is the textbook's example; UIC notes: "The resulting resource-allocation graph would have a cycle in it, and so the request cannot be granted." Both cases were checked with our script. AffairsCloud's IBPS SO notes add that this graph is "not applicable to a resource allocation system with multiple instances of each resource type", and that "The Banker's algorithm is less efficient than the resource allocation graph algorithm."</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="detection">
+      <h2>6. Detection with one instance of each resource: the wait-for graph <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="wait-for"></div>
+      <div class="explain">
+        <p><b>Wait-for graph</b> = the RAG with the resource boxes removed. Draw <b>Pi → Pj</b> if Pi waits for a resource that Pj holds (UIC notes: built by "eliminating the resources and collapsing the associated edges"). <b>A cycle = deadlock</b>, when every resource has one instance.</p>
+        <table>
+          <tr><th>Process</th><th>Holds</th><th>Waiting for</th><th>Held by</th><th>Wait-for edge</th></tr>
+          <tr><td>P1</td><td>R1</td><td>R2</td><td>P2</td><td><b>P1 → P2</b></td></tr>
+          <tr><td>P2</td><td>R2</td><td>R3</td><td>P3</td><td><b>P2 → P3</b></td></tr>
+          <tr><td>P3</td><td>R3</td><td>R1</td><td>P1</td><td><b>P3 → P1</b></td></tr>
+          <tr><td>P4</td><td>R4</td><td>nothing</td><td>–</td><td>none</td></tr>
+        </table>
+        <ul>
+          <li>Cycle P1 → P2 → P3 → P1 → <b>P1, P2, P3 deadlocked</b>; P4 is fine.</li>
+          <li>If P3 waited for R4 instead: P1 → P2 → P3 → P4 is a chain, no cycle → no deadlock (finish order P4, P3, P2, P1).</li>
+          <li>Searching a graph for a cycle takes about <b>n²</b> operations for n processes (Silberschatz slides).</li>
+          <li><b>When to run detection?</b> On every request that cannot be granted at once (finds it immediately, heavy overhead), or periodically / when there is a clue, e.g. "when CPU utilization reduces to 40% or some other magic number" (UIC notes): cheaper, but harder to tell which process caused it. It depends on how often deadlocks happen and how many processes would need rollback.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="detect-multi">
+      <h2>7. Detection with several instances: the detection algorithm <span class="pill imp">🟡 Important</span> <span class="pill gate">🎯 Numericals</span></h2>
+      <p class="sub">With several instances, a cycle is not enough (GATE 2022). Use this Banker's-like check with each process's current Request.</p>
+      <div data-scene="detect-multi"></div>
+      <div class="explain">
+<pre>Work = Available.   Finish[i] = false if Pi holds something, else true.
+Repeat: find Pi with Finish[i] = false and Request_i ≤ Work
+        → Work = Work + Allocation_i,  Finish[i] = true
+Stop when none is found.  Every Pi with Finish[i] = false is DEADLOCKED.</pre>
+        <p><b>Solved example (GATE CSE 2007):</b> X, Y, Z have 5 units each.</p>
+        <table>
+          <tr><th>Process</th><th>Allocation X Y Z</th><th>Request X Y Z</th></tr>
+          <tr><td>P0</td><td>1 2 1</td><td>1 0 3</td></tr>
+          <tr><td>P1</td><td>2 0 1</td><td>0 1 2</td></tr>
+          <tr><td>P2</td><td>2 2 1</td><td>1 2 0</td></tr>
+        </table>
+        <table>
+          <tr><th>Step</th><th>Check</th><th>Fits?</th><th>Work after</th></tr>
+          <tr><td>start</td><td>(5, 5, 5) − (5, 4, 3)</td><td></td><td><b>(0, 1, 2)</b></td></tr>
+          <tr><td>1</td><td>P0 asks (1, 0, 3)</td><td>✖ (X)</td><td>(0, 1, 2)</td></tr>
+          <tr><td>2</td><td>P1 asks (0, 1, 2)</td><td>✔</td><td>+ (2, 0, 1) = <b>(2, 1, 3)</b></td></tr>
+          <tr><td>3</td><td>P0 asks (1, 0, 3)</td><td>✔</td><td>+ (1, 2, 1) = <b>(3, 3, 4)</b></td></tr>
+          <tr><td>4</td><td>P2 asks (1, 2, 0)</td><td>✔</td><td>+ (2, 2, 1) = <b>(5, 5, 5)</b></td></tr>
+        </table>
+        <p>All finish → <b>no deadlock</b>; order P1, P0, P2 → <b>P2 finishes last</b>. Variant: if P1 asked (0, 2, 2), nobody fits (0, 1, 2) → P0, P1, P2 all deadlocked.</p>
+        <p><b>Different from Banker's (Lesson 24):</b> it uses the <b>current Request</b>, not the future Need, and a process holding nothing starts as finished (Silberschatz: it "sets Finish[ i ] to false only if Allocation[ i ] is not zero", per the UIC notes).</p>
+        <p style="color:var(--muted)">Every number on this page was checked with a small script and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="recovery">
+      <h2>8. Recovery: kill a victim, or take a resource back <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="recovery"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Method</th><th>Good</th><th>Bad</th></tr>
+          <tr><td><b>Abort all</b> deadlocked processes</td><td>Surely breaks the deadlock</td><td>All their work is lost</td></tr>
+          <tr><td><b>Abort one at a time</b> until the cycle is gone</td><td>Less work lost</td><td>Run detection again after each abort</td></tr>
+          <tr><td><b>Resource preemption</b> + rollback</td><td>No process is killed outright</td><td>Rollback is hard; starvation risk</td></tr>
+        </table>
+        <ul>
+          <li><b>Choosing the victim</b> (Silberschatz slides): priority; how long it has run and how long it still needs; resources it has used and still needs; how many processes must be killed; interactive or batch.</li>
+          <li><b>Preemption issues:</b> (1) selecting a victim at minimum cost; (2) <b>rollback</b>: UIC notes, often "the only safe rollback is to roll back all the way back to the beginning"; (3) <b>starvation</b>: the same process may be picked every time. Fix: "include number of rollback in cost factor" (Silberschatz slides). Same idea as aging (Lesson 15).</li>
+          <li>In our example, aborting <b>P1</b> frees R1 → P3 finishes → P2 finishes. Aborting P4 would not help: it is not in the cycle.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="ostrich">
+      <h2>9. Ignore it: the ostrich approach <span class="pill must">🔴 Must learn</span></h2>
+      <div class="explain">
+        <ul>
+          <li><b>Ostrich algorithm</b> = pretend there is no problem (the image of an ostrich with its head in the sand). The OS does nothing; if a deadlock happens, the user kills the stuck program or restarts.</li>
+          <li><b>Who uses it?</b> UIC notes: ignoring the problem "is the approach that both Windows and UNIX take". Wikipedia's "Ostrich algorithm" page says the same; its "Deadlock" page says the approach "was initially used by MINIX and UNIX". ✅ Safe answer: "Most general-purpose operating systems, such as Windows and UNIX, ignore deadlocks."</li>
+          <li><b>Why?</b> Deadlocks are rare, while the other methods cost performance all the time. OSTEP: "if an OS froze once a year, you would just reboot it". So the <b>programmer</b> must prevent deadlocks in their own code.</li>
+          <li>⚠️ Not acceptable where a freeze is dangerous or very costly. Databases use detection + recovery instead.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="differences">
+      <h2>10. Prevention vs avoidance vs detection <span class="pill must">🔴 Most asked comparison</span></h2>
+      <table>
+        <tr><th>Point</th><th>Prevention</th><th>Avoidance</th><th>Detection + recovery</th></tr>
+        <tr><td>Main idea</td><td>Break one of the 4 conditions</td><td>Stay in a safe state</td><td>Allow it, find it, fix it</td></tr>
+        <tr><td>When decided</td><td>At design time (fixed rules)</td><td>At every request (runtime check)</td><td>Later, when the detector runs</td></tr>
+        <tr><td>Information needed in advance</td><td>None</td><td>Each process's <b>maximum need</b></td><td>None (only the current state)</td></tr>
+        <tr><td>Can deadlock happen?</td><td>Never</td><td>Never</td><td>Yes, then it is broken</td></tr>
+        <tr><td>Main cost</td><td>Low utilization, starvation</td><td>Check on every request; processes wait even when resources are free</td><td>Detection overhead + lost work</td></tr>
+        <tr><td>How strict</td><td>Most restrictive</td><td>Less restrictive (GATE 2008)</td><td>Least restrictive</td></tr>
+        <tr><td>Example</td><td>Lock ordering; all resources at the start</td><td>Banker's algorithm; claim-edge graph</td><td>Wait-for graph; detection algorithm; database rollback</td></tr>
+      </table>
+      <table>
+        <tr><th>Unsafe state</th><th>Deadlock</th></tr>
+        <tr><td>No safe sequence right now</td><td>Processes are already stuck forever</td></tr>
+        <tr><td>Deadlock <b>may</b> happen, depending on future requests</td><td>It has happened</td></tr>
+        <tr><td>Processes still run and may all finish</td><td>None in the set can continue</td></tr>
+      </table>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="relevance">
+      <h2>11. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>One story, four endings</b> (a narrow one-lane bridge): <b>prevention</b> = a one-way rule, so a head-on meeting can never happen; <b>avoidance</b> = a guard lets a car on only if it can surely get across; <b>detection + recovery</b> = when two cars get stuck face to face, a tow truck pulls one back (victim + rollback); <b>ignore</b> = it happens once a year, drivers sort it out.</li>
+        <li><b>Your code:</b> the #1 rule is <b>lock ordering</b>. Java's <code>ReentrantLock.tryLock()</code> "acquires the lock only if it is not held by another thread", and <code>tryLock(timeout, unit)</code> waits only a limited time, so a thread can back off instead of waiting forever.</li>
+        <li><b>Databases detect and recover for you.</b> A <b>transaction</b> is a group of database changes done as one unit. PostgreSQL docs: it "automatically detects deadlock situations and resolves them by aborting one of the transactions involved, allowing the other(s) to complete", and advises <b>retrying</b> transactions aborted by a deadlock. MySQL docs: "InnoDB automatically detects transaction deadlocks and rolls back a transaction or transactions to break the deadlock. InnoDB tries to pick small transactions to roll back".</li>
+        <li><b>The OS will not save your threads:</b> general-purpose OSes ignore deadlocks, so two threads deadlocked on your own locks just hang until someone kills the program.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"There are four ways to handle deadlocks: prevention, which makes sure at least one of the four necessary conditions can never hold; avoidance, which grants a request only if the system stays in a safe state, using the processes' maximum needs, as in Banker's algorithm; detection and recovery, which lets deadlocks happen, detects them with a wait-for graph or a detection algorithm, and recovers by terminating processes or preempting resources; and ignoring the problem, the ostrich approach used by most general-purpose operating systems."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"A deadlock needs all four Coffman conditions: mutual exclusion, hold and wait, no preemption and circular wait. Prevention breaks one of them. The practical way is to number resources and always request them in increasing order, which breaks circular wait; another is to request all resources at once, but that wastes resources. Avoidance, like Banker's algorithm, needs each process's maximum need in advance and grants a request only if the system stays in a safe state. Detection and recovery lets deadlocks happen, looks for a cycle in the wait-for graph or runs a detection algorithm, and then kills a victim process or preempts its resources with rollback. Most OSes like Windows and UNIX simply ignore deadlocks, the ostrich approach, because they are rare. In my own code, I prevent them by always taking locks in the same order."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is a deadlock, and how can it be prevented? (Capgemini page, placementpreparation.io)</summary>Processes wait forever for resources held by each other. Prevent it by making one condition impossible: ask for all resources at once (no hold and wait), release resources when a request fails (preemption), or number resources and request them in increasing order (no circular wait).</details>
+      <details class="qa"><summary>Q2. How can deadlocks be prevented or avoided? (placementpreparation.io freshers list, Q14)</summary>Prevented: ensure at least one necessary condition never holds. Avoided: grant a request only if the system stays in a safe state (Banker's algorithm).</details>
+      <details class="qa"><summary>Q3. How are deadlocks prevented, avoided and handled? (Masai School list, Q22)</summary>Prevention, avoidance, detection + recovery, and ignoring (the ostrich approach).</details>
+      <details class="qa"><summary>Q4. Deadlock prevention vs deadlock avoidance? (GATE 2008; GeeksforGeeks comparison page)</summary>Prevention: fixed rules at design time, no advance information, more restrictive, low utilization. Avoidance: decides at every request, needs maximum needs in advance, less restrictive.</details>
+      <details class="qa"><summary>Q5. When is a system in a safe state? (GeeksforGeeks Q51)</summary>When at least one safe sequence exists in which every process can get its remaining need and finish. Safe ⇒ no deadlock; unsafe ⇒ deadlock possible.</details>
+      <details class="qa"><summary>Q6. What is Banker's algorithm? (GeeksforGeeks Q20)</summary>A deadlock <b>avoidance</b> algorithm for multi-instance resources: it grants a request only if the resulting state is safe. Full numericals in Lesson 24.</details>
+      <details class="qa"><summary>Q7. How do you implement a deadlock detection algorithm in an OS? (Cognizant GenC page, placementpreparation.io)</summary>Single instances: keep a wait-for graph and search it for a cycle. Several instances: Work = Available; repeatedly finish any process whose current Request ≤ Work and add its Allocation to Work; unfinished processes are deadlocked. Run it on every failed request or periodically.</details>
+      <details class="qa"><summary>Q8. How can a system recover from a deadlock? (GeeksforGeeks Q102)</summary>Process termination (abort all, or one at a time) or resource preemption (select a victim, roll it back, avoid starvation by counting rollbacks).</details>
+      <details class="qa"><summary>Q9. What decides whether a detection algorithm should be used? (GeeksforGeeks Q103)</summary>How often deadlocks are expected, and the cost of detecting and recovering from them.</details>
+      <details class="qa"><summary>Q10. What is the ostrich algorithm?</summary>Ignore deadlocks because they are rare and handling them costs performance; restart if one happens. Windows and UNIX take this approach (UIC notes, Wikipedia).</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Which condition is usually broken in practice?</summary>Circular wait, with a fixed lock / resource order.</details>
+      <details class="qa"><summary>Why not just break mutual exclusion?</summary>A printer or a lock protecting data can only be used by one at a time.</details>
+      <details class="qa"><summary>Is an unsafe state a deadlock?</summary>No. Unsafe means deadlock may happen; deadlock is a subset of unsafe states.</details>
+      <details class="qa"><summary>Why is avoidance rarely used in general-purpose OSes?</summary>Processes rarely know their maximum needs in advance (a drawback listed in AffairsCloud's IBPS SO notes), the set of processes keeps changing, and checking every request costs time. OSTEP: avoidance "is not a widely-used general-purpose solution".</details>
+      <details class="qa"><summary>Does a cycle always mean deadlock?</summary>Only when every resource has a single instance. With several instances, use the detection algorithm.</details>
+      <details class="qa"><summary>Which process would you kill to recover?</summary>The cheapest victim (low priority, little work done, few resources), and count rollbacks so the same one is not always picked.</details>
+      <details class="qa"><summary>How do databases handle deadlocks?</summary>They detect them and abort / roll back one transaction (PostgreSQL, MySQL InnoDB); the application should retry.</details>
+      <details class="qa"><summary>What is livelock?</summary>Processes keep changing state (e.g. retrying try-lock) but make no progress: not blocked, yet stuck.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"Banker's algorithm <b>prevents</b> deadlock." It <b>avoids</b> it (GATE 2026 Set 1 marks this FALSE). Some prep pages say it loosely; in exams say avoidance.</li>
+          <li>"Unsafe state = deadlock." Deadlock ⊂ unsafe; unsafe = no guarantee.</li>
+          <li>"Prevention checks whether the state is safe." That is avoidance (GATE 2008).</li>
+          <li>"A cycle always means deadlock." Only with single-instance resources.</li>
+          <li>"Ordering resources breaks hold and wait." It breaks <b>circular wait</b>.</li>
+          <li>Forgetting the costs: low utilization and starvation (prevention), starvation of the victim (recovery).</li>
+          <li>Mixing up edge directions: request P → R, assignment R → P (GATE 2026 Set 1).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CSE 2026 (Set 1):</b> FALSE → "Banker's algorithm is used to prevent deadlocks" and "An assignment edge in a resource allocation graph is marked from a process to a resource" (A, C).</li>
+        <li><b>GATE CSE 2022:</b> TRUE → circular wait is a necessary condition; if every RAG edge is an assignment edge, there is no deadlock (A, D). FALSE → a cycle in a multi-instance wait-for graph proves deadlock; an unsafe state means deadlock will necessarily occur.</li>
+        <li><b>GATE CSE 2008:</b> NOT true → "In deadlock prevention, the request for resources is always granted if the resulting state is safe."</li>
+        <li><b>GATE CSE 2000:</b> NOT a valid prevention scheme → "Never request a resource after releasing any resource."</li>
+        <li><b>GATE CSE 2015 (Set 3):</b> acquire all at the start (release all if one is missing); request only increasing numbers; only decreasing numbers; only a number larger than all held → <b>any one</b> of the four prevents deadlock.</li>
+        <li><b>GATE CSE 2010:</b> even processes request resource numbers going up, odd ones going down → deadlock possible only for n = 21, k = 12. Two different orders break the ordering rule.</li>
+        <li><b>GATE CSE 2007:</b> detection with Allocation / Request → P2 finishes last.</li>
+        <li><b>GATE CSE 2025 (Set 2):</b> wait-for cycles {P1, P2, P3} and {P2, P4} → aborting P2, or P1 and P4, makes the system deadlock-free. Abort a process that is in <b>every</b> cycle.</li>
+        <li><b>IBPS SO points</b> (AffairsCloud "Gem Points"): prevention ensures "at least one of the necessary conditions cannot hold"; requesting everything before execution → "Low resource utilization"; circular wait is prevented "by defining a linear ordering of resource types"; the wait-for graph applies when every resource has a single instance; starvation in recovery is solved by counting rollbacks in the cost.</li>
+      </ul>
+    </section>
+
+    <!-- 14 -->
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=pPM9Ajqmy_4" target="_blank" rel="noopener">Gate Smashers: L-4.4 Deadlock Handling Methods and Deadlock Prevention (YouTube)</a></td><td>Board lecture on the handling methods and prevention. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=dupdUhx1fns" target="_blank" rel="noopener">CodeHelp: Lecture 22, Deadlock Avoidance, Deadlock Detection and Recovery (YouTube)</a></td><td>Avoidance, detection and recovery in one lecture. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=2-7JGoy52Qo" target="_blank" rel="noopener">Jenny's Lectures: Lec25 Deadlock Detection and Recovery, Wait-for Graph (YouTube)</a></td><td>Building a wait-for graph and the detection algorithm. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html" target="_blank" rel="noopener">UIC course notes: Deadlocks (based on Silberschatz)</a></td><td>Text + figures: prevention, safe and unsafe states, claim edges, detection, recovery.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf" target="_blank" rel="noopener">OSTEP: Common Concurrency Problems (PDF)</a></td><td>Free textbook chapter: lock ordering, try-lock and livelock, detect and recover. Optional.</td></tr>
+        <tr><td><a href="https://www.postgresql.org/docs/current/explicit-locking.html" target="_blank" rel="noopener">PostgreSQL docs: Explicit Locking (section on deadlocks)</a></td><td>How a real database detects deadlocks, aborts a transaction, and why a consistent lock order helps.</td></tr>
+      </table>
+    </section>
+
+    <!-- 15 -->
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>4 ways:</b> Prevention (break a condition), Avoidance (stay safe), Detection + Recovery (find and fix), Ignore (ostrich: Windows, UNIX).</li>
+        <li><b>Prevention:</b> hold and wait → ask for all at once (low utilization, starvation); no preemption → release when refused; circular wait → <b>number resources, request in increasing order</b> (lock ordering, the practical one).</li>
+        <li><b>Avoidance:</b> needs Max in advance; grant only if still <b>safe</b>. Safe ⇒ no deadlock; <b>unsafe ≠ deadlock</b>; deadlock ⊂ unsafe. Single instance → claim-edge graph; many → <b>Banker's</b> (Lesson 24).</li>
+        <li><b>Detection:</b> single instance → <b>cycle in the wait-for graph</b>; many → <b>detection algorithm</b> (Request ≤ Work). Run on every failed request (fast, costly) or periodically (cheap).</li>
+        <li><b>Recovery:</b> abort all / one at a time (cheapest victim), or <b>preempt + rollback</b>; prevent starvation by <b>counting rollbacks</b>. Databases detect and roll back a transaction.</li>
+      </ol>
+    </section>
+
+    <!-- 16 -->
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 62 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> Name the 4 ways an operating system can handle deadlock, and give one line for each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Prevention:</b> make sure one of the 4 conditions can never hold (e.g. lock ordering breaks circular wait). <b>Avoidance:</b> processes declare their maximum need; grant a request only if the system stays in a safe state (Banker's algorithm). <b>Detection + recovery:</b> allow deadlocks, find them (wait-for graph cycle or detection algorithm), then kill a process or preempt resources with rollback. <b>Ignore (ostrich):</b> pretend deadlocks don't happen and restart if one does; Windows and UNIX take this approach.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Difference)</b> Your friend says: "Deadlock prevention and deadlock avoidance are the same thing." Explain two clear differences (when the decision is made, and what information is needed in advance).
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Not the same, although both make sure deadlock never happens. <b>When:</b> prevention uses fixed rules decided at design time (e.g. request in increasing order, or ask for everything at the start); avoidance decides at run time, on every single request, by checking whether the new state is safe. <b>Information:</b> prevention needs no advance information; avoidance needs each process's <b>maximum need</b> in advance. Also, prevention is more restrictive (it wastes resources); avoidance is less restrictive (GATE 2008).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> 10 instances of one resource. A: Max 7, has 3. B: Max 4, has 2. C: Max 5, has 2. (a) Need and Available? (b) Safe? Give a safe sequence step by step. (c) A now asks for 2 more. Grant or refuse?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Need: A 4, B 2, C 3. Available = 10 − 7 = <b>3</b>. (b) B (2 ≤ 3) finishes → 5; A (4 ≤ 5) → 8; C (3 ≤ 8) → 10. <b>Safe</b>, sequence ⟨B, A, C⟩ (⟨B, C, A⟩, ⟨C, A, B⟩, ⟨C, B, A⟩ also work; A cannot go first). (c) Pretend: A has 5, Need 2, Available 1. Needs 2, 2, 3 are all bigger than 1 → no safe sequence → <b>unsafe → refuse</b>; A waits. (Checked with a script.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Detection)</b> Single-instance R1–R4. P1 holds R1, waits for R3. P2 holds R2, waits for R1. P3 holds R3, waits for R2. P4 holds R4, waits for nothing. (a) Wait-for graph edges? (b) Deadlock? Who? (c) Abort one process to recover: which choices work?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) P1 → P3 (R3 is held by P3), P2 → P1, P3 → P2. P4 has no edge. (b) Cycle P1 → P3 → P2 → P1 → <b>P1, P2, P3 are deadlocked</b>; P4 is fine. (c) Aborting <b>any one of P1, P2 or P3</b> breaks the only cycle (e.g. abort P2 → R2 free → P3 finishes → P1 gets R3 and finishes). Aborting P4 does nothing: it is not in the cycle. Pick the cheapest victim of the three. (Checked with a script.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> A Java "transfer money" method locks the <i>from</i> account, then the <i>to</i> account. Under load, two transfers sometimes freeze forever. Why? Which condition will you break, and with what rule?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Transfer 101 → 205 locks 101 then 205, while transfer 205 → 101 locks 205 then 101. If each gets its first lock, each waits for the other: <b>circular wait → deadlock</b>. Break <b>circular wait</b> with a global order: always lock the account with the <b>lower account number first</b>, whatever the direction of the transfer. (Another option: <code>tryLock()</code> with a timeout and retry, but watch out for livelock.)</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Banker's algorithm is used for:
+        <div class="opts"><button data-k="a">(a) Deadlock prevention</button><button data-k="b">(b) Deadlock avoidance</button><button data-k="c">(c) Deadlock detection</button><button data-k="d">(d) Deadlock recovery</button></div>
+        <div class="feedback explain">Answer: <b>(b) avoidance</b>. It grants a request only if the system stays safe. (GATE 2026 Set 1 marked "Banker's algorithm is used to prevent deadlocks" as FALSE.)</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which statement is TRUE?
+        <div class="opts"><button data-k="a">(a) Every unsafe state is a deadlock</button><button data-k="b">(b) A safe state can lead to deadlock</button><button data-k="c">(c) A deadlocked state is always an unsafe state</button><button data-k="d">(d) Avoidance does not need any information about future requests</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Deadlock ⊂ unsafe. Not every unsafe state is a deadlock; a safe state never leads to deadlock; avoidance needs each process's maximum need.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> Numbering all resource types and requesting them only in increasing order prevents deadlock by breaking:
+        <div class="opts"><button data-k="a">(a) Mutual exclusion</button><button data-k="b">(b) Hold and wait</button><button data-k="c">(c) No preemption</button><button data-k="d">(d) Circular wait</button></div>
+        <div class="feedback explain">Answer: <b>(d) Circular wait</b>. A circle would need someone holding a bigger number while waiting for a smaller one, which the rule forbids.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../22-deadlock-conditions/">← Lesson 22: Deadlock and its 4 Necessary Conditions</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../24-bankers-algorithm/">Lesson 24: Banker's Algorithm →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

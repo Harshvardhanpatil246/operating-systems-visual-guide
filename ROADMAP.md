@@ -83,27 +83,27 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 ### Module 5: Deadlock
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 22 | Deadlock and its 4 necessary conditions | 🔴 | ⬜ |
-| 23 | Handling deadlock: prevention, avoidance, detection, recovery | 🔴 | ⬜ |
+| 22 | Deadlock and its 4 necessary conditions | 🔴 | ✅ Lesson ready |
+| 23 | Handling deadlock: prevention, avoidance, detection, recovery | 🔴 | ✅ Lesson ready |
 | 24 | Banker's algorithm | 🟡 (🎯 numericals) | ⬜ |
 
 ### Module 6: Memory Management
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 25 | Memory basics: logical vs physical address, MMU, memory hierarchy | 🔴 | ⬜ |
-| 26 | Contiguous allocation: first/best/worst fit, internal vs external fragmentation | 🔴 | ⬜ |
-| 27 | Paging, page table, TLB | 🔴 | ⬜ |
+| 25 | Memory basics: logical vs physical address, MMU, memory hierarchy | 🔴 | ✅ Lesson ready |
+| 26 | Contiguous allocation: first/best/worst fit, internal vs external fragmentation | 🔴 | ✅ Lesson ready |
+| 27 | Paging, page table, TLB | 🔴 | ✅ Lesson ready |
 | 28 | Segmentation, Paging vs Segmentation | 🔴 | ⬜ |
-| 29 | Virtual memory, demand paging, page fault | 🔴 | ⬜ |
+| 29 | Virtual memory, demand paging, page fault | 🔴 | ✅ Lesson ready |
 | 30 | Page replacement: FIFO, LRU, Optimal, Belady's anomaly | 🔴 | ⬜ |
-| 31 | Thrashing | 🟡 | ⬜ |
+| 31 | Thrashing | 🟡 | ✅ Lesson ready |
 
 ### Module 7: Storage & Files
 | # | Topic | Priority | Status |
 |---|---|---|---|
 | 32 | File systems: files, directories, allocation methods | 🟡 | ⬜ |
-| 33 | Disk structure and disk scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK) | 🟡 (🎯) | ⬜ |
-| 34 | RAID levels | 🟢 | ⬜ |
+| 33 | Disk structure and disk scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK) | 🟡 (🎯) | ✅ Lesson ready |
+| 34 | RAID levels | 🟢 | ✅ Lesson ready |
 
 ### Module 8: Practical & Revision
 | # | Topic | Priority | Status |

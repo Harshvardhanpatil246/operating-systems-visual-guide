@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 33 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 33 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 33 (animations)</a>
+  <h1>Lesson 33 Question Bank: Disk Scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK)</h1>
+  <p class="sub">Every interview, numerical, MCQ and GATE question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> head movement = sum of |next − current| (in cylinders). SCAN goes to the disk end; LOOK turns at the last request. The C-SCAN / C-LOOK <b>return jump is counted</b> unless the question says otherwise. One rotation (ms) = 60,000 ÷ RPM; <b>average rotational latency = half a rotation</b>.</li>
+      <li><b>MCQ:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on disk scheduling</th></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Advanced Q13: "Explain the concept of disk scheduling." The answer names FCFS, SSTF and SCAN and says they "reduce seek time and latency".</td></tr>
+      <tr><td>placementpreparation.io: OS interview questions for freshers</td><td>Q33 "What is disk scheduling, and why is it important?"; Q34 "What are common disk scheduling algorithms, and how do they work?" (FCFS, SSTF, SCAN, C-SCAN).</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q96 "What is Rotational Latency?", Q97 "What is Seek Time?" ("usually the largest component of disk access time"), Q92 block vs character devices (mentions I/O scheduling).</td></tr>
+      <tr><td>placementpreparation.io company pages (TCS, Infosys, Wipro, Accenture, Cognizant GenC, Capgemini, Deloitte, HCL, Tech Mahindra, IBM, JPMorgan)</td><td>Searched each page for "disk", "seek", "SSTF", "elevator": <b>no</b> disk-scheduling mention on any of them.</td></tr>
+      <tr><td>Testbook: Disk Scheduling MCQ quiz; C-Scan MCQ quiz</td><td>SSTF numericals (236 on the classic queue, 180, 119 ms, 120 ms), SCAN 169, C-SCAN 193 (return jump counted), FCFS 420, a ranking question (SSTF &lt; LOOK &lt; SCAN &lt; FCFS), "identify the algorithm from the service order" (C-SCAN), definitions of SCAN and C-SCAN, a match-the-following (elevator → disk scheduling), "disk access time consists of seek + latency".</td></tr>
+      <tr><td>questions.examside.com "File System IO and Protection" and GATE Overflow "disk-scheduling" tag</td><td>About 24 disk questions from 1989 to 2026. Scheduling: 2020, 2016 Set 1, 2015 Set 1, 2014 Set 1, 2009, 2004, 1999, 1997, 1995, 1990, 1989, IT 2004, 2018 (power). Access time / structure: 2026 Set 1, 2024 Set 2, 2015 Set 1, 2015 Set 2, 2011, 2008, 2007, 2001, 1995, 1993, 1990.</td></tr>
+      <tr><td>Adda247: IBPS SO IT Officer Mains memory-based paper (2023 cycle, held 28 Jan 2024, PDF)</td><td>No disk-scheduling question (it has Linux disk-usage commands only).</td></tr>
+      <tr><td>UIC course notes (Silberschatz-based), OSTEP "Hard Disk Drives", GeeksforGeeks "Disk Scheduling Algorithms", Gordon College CS322 notes, Wikipedia (Elevator algorithm, I/O scheduling)</td><td>Used to check facts: disk parts, seek / latency / transfer definitions, FCFS 640 and SSTF 236 (and 208) on the classic queue, SCAN 236 / LOOK 208 when moving towards 0, starvation, the elevator analogy, C-SCAN fairness, choosing an algorithm, SSDs, Linux scheduler names.</td></tr>
+    </table>
+    <h3>📊 Question analysis: what is asked most</h3>
+    <ol>
+      <li><b>Head-movement numericals</b> (FCFS / SSTF / SCAN / C-SCAN / LOOK / C-LOOK on a given queue): by far the most common pattern (GATE 2016, 2015, 2014, 2009, 1995, 1989; most Testbook items). SSTF is asked most often, then SCAN and C-SCAN.</li>
+      <li><b>Disk access time</b> numericals (RPM → rotation → average latency; seek + latency + transfer): GATE 2026, 2024, 2015 (twice), 2011, 2001.</li>
+      <li><b>"What is disk scheduling / which algorithms"</b>: the interview form (Unstop, placementpreparation.io), with <b>seek time</b> and <b>rotational latency</b> as one-line definitions (GeeksforGeeks Q96, Q97).</li>
+      <li><b>Concept MCQs</b>: elevator = SCAN, C-SCAN definition, which algorithm starves (SSTF), best throughput (GATE 1999), no gain with one request at a time (GATE 2004), matching (GATE 1997).</li>
+      <li><b>Order / reasoning variants</b>: "after how many requests is X served" (GATE 2014), true/false statements about the order (GATE 2020), direction changes (GATE IT 2004).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) No company page I opened names disk scheduling, so no question here carries a company name. (2) <b>Conventions differ between sources</b>: GATE 2016 (C-LOOK, 346), GeeksforGeeks and Testbook count the return jump; some teachers do not. This course counts it unless the question says otherwise, and every answer gives both numbers where it matters. (3) GATE 2015 Set 1 (SSTF vs SCAN) has disputed wording: examside turns SCAN at the last request (SSTF 10 more), GATE Overflow's best answer goes to track 100 (SSTF 10 less); both give the accepted 10. GATE 2001's accepted elevator answer (33.6 ms) goes to the disk end. (4) GATE 2020's options appear in a different order on examside and GATE Overflow; the bank uses GATE Overflow's order (answer B = "Q is serviced after S, but before T"). (5) Testbook's match-the-following item with the same pairs as GATE 1997 (disk scheduling, batch processing, time sharing, interrupt processing) marks "a-3, b-4, c-2, d-1" as correct, but its own explanation gives a-2, b-4, c-1, d-3; GATE Overflow and examside both give option (C) a-2, b-4, c-1, d-3, which the bank uses. (6) The examside page for GATE 1990 (SSTF and elevator sequences from cylinder 50) shows a request list that does not match its own answer, so it is left out. (7) Testbook question texts are copied as shown (including their typos); only list layouts were flattened. (8) Every numerical was checked with a small simulator (all six algorithms, both directions, return jump on/off) and by hand. 34 questions are tagged ✅.</p>
+  </div>
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+  <div id="bank"></div>
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">placementpreparation.io: Operating System interview questions for freshers</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a> · <a href="https://www.geeksforgeeks.org/operating-systems/disk-scheduling-algorithms/" target="_blank" rel="noopener">Disk Scheduling Algorithms</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-disk-scheduling--5eea6a1539140f30f369f365" target="_blank" rel="noopener">Testbook: Disk Scheduling MCQ quiz</a> · <a href="https://testbook.com/objective-questions/mcq-on-c-scan--5eea6a1539140f30f369f367" target="_blank" rel="noopener">C-Scan MCQ quiz</a></li>
+      <li><a href="https://questions.examside.com/past-years/gate/gate-cse/operating-systems/file-system-io-and-protection" target="_blank" rel="noopener">examside: GATE CSE File System, IO and Protection questions</a></li>
+      <li>GATE Overflow: <a href="https://gateoverflow.in/333196/gate-cse-2020-question-35" target="_blank" rel="noopener">2020 Q35</a> · <a href="https://gateoverflow.in/39716/gate-cse-2016-set-1-question-48" target="_blank" rel="noopener">2016 Set 1 Q48</a> · <a href="https://gateoverflow.in/8227/gate-cse-2015-set-1-question-30" target="_blank" rel="noopener">2015 Set 1 Q30</a> · <a href="https://gateoverflow.in/2237/gate-cse-1997-question-3-6" target="_blank" rel="noopener">1997 Q3.6</a> · <a href="https://gateoverflow.in/3705/gate-it-2004-question-62" target="_blank" rel="noopener">IT 2004 Q62</a> · <a href="https://gateoverflow.in/204128/gate-cse-2018-question-53" target="_blank" rel="noopener">2018 Q53</a></li>
+      <li>examside question pages: <a href="https://questions.examside.com/past-years/gate/question/pconsider-a-hard-disk-with-a-rotational-speed-of-15000-rpm-gate-cse-theory-of-computation-finite-automata-and-regular-language-saprxq5qfmxd9gep" target="_blank" rel="noopener">2026 Set 1</a> · <a href="https://questions.examside.com/past-years/gate/question/pconsider-a-disk-with-the-following-specifications-rotati-gate-cse-theory-of-computation-g7rakxqbezy9bojz" target="_blank" rel="noopener">2024 Set 2</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-a-disk-pack-with-a-seek-time-of-4-milliseconds-and-2015-set-1-marks-2-jjebaz1vnkv3cp6p.htm" target="_blank" rel="noopener">2015 Set 1 (disk pack)</a> · <a href="https://questions.examside.com/past-years/gate/question/suppose-the-following-disk-request-sequence-track-numbers-2015-set-1-marks-2-renfwyh9ta9vcjt8.htm" target="_blank" rel="noopener">2015 Set 1 (SSTF vs SCAN)</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-a-typical-disk-that-rotates-at-15000-rotations-2015-set-2-marks-2-xg1vimcjvdhus0n7.htm" target="_blank" rel="noopener">2015 Set 2</a> · <a href="https://questions.examside.com/past-years/gate/question/suppose-a-disk-has-201-cylinders-numbered-from-0-to-200-at-s-gate-cse-2014-set-1-marks-1-zuvvyyvomo88ktpq.htm" target="_blank" rel="noopener">2014 Set 1</a> · <a href="https://questions.examside.com/past-years/gate/question/an-application-loads-100-libraries-at-startup-loading-each-l-gate-cse-2011-marks-2-szqre54kb41ro8m3.htm" target="_blank" rel="noopener">2011</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-a-disk-system-with-100-cylinders-the-requests-to-ac-gate-cse-2009-marks-2-az8psrjn2r1r5pyx.htm" target="_blank" rel="noopener">2009</a> · <a href="https://questions.examside.com/past-years/gate/question/for-a-magnetic-disk-with-concentric-circular-tracks-the-seek-gate-cse-2008-marks-2-ahx7oanklhtuhmh0.htm" target="_blank" rel="noopener">2008</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-a-disk-pack-with-16-surfaces-128-tracks-per-surface-gate-cse-2007-marks-1-f29twwmf0gzp81qe.htm" target="_blank" rel="noopener">2007</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-an-operating-system-capable-of-loading-and-executin-gate-cse-2004-marks-1-c9skr7o5nepkg2xm.htm" target="_blank" rel="noopener">2004</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-a-disk-with-the-100-tracks-numbered-from-0-to-99-ro-gate-cse-2001-marks-5-a24nps6qmbr2unub.htm" target="_blank" rel="noopener">2001</a> · <a href="https://questions.examside.com/past-years/gate/question/which-of-the-following-disk-scheduling-strategies-is-likely-gate-cse-1999-marks-1-xkmcth6btlrdmszz.htm" target="_blank" rel="noopener">1999</a> · <a href="https://questions.examside.com/past-years/gate/question/the-head-of-a-moving-head-disk-with-100-tracks-numbered-0-to-gate-cse-1995-marks-5-1k86rlx5dbqwuttf.htm" target="_blank" rel="noopener">1995</a> · <a href="https://questions.examside.com/past-years/gate/question/disk-requests-come-to-disk-driver-for-cylinders-10222024056-gate-cse-1989-marks-2-x1ztuctv91ymuzli.htm" target="_blank" rel="noopener">1989</a></li>
+      <li><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/10_MassStorage.html" target="_blank" rel="noopener">UIC course notes: Mass-Storage Structure (based on Silberschatz)</a></li>
+      <li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf" target="_blank" rel="noopener">OSTEP: Hard Disk Drives (PDF)</a></li>
+      <li><a href="https://www.math-cs.gordon.edu/courses/cs322/lectures/disk_scheduling.html" target="_blank" rel="noopener">Gordon College CS322: Disk Scheduling</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Elevator_algorithm" target="_blank" rel="noopener">Wikipedia: Elevator algorithm</a> · <a href="https://en.wikipedia.org/wiki/I/O_scheduling" target="_blank" rel="noopener">I/O scheduling</a></li>
+      <li><a href="https://www.adda247.com/jobs/wp-content/uploads/2026/06/23153538/IBPS-SO-IT-Officer-Mains-Memory-Based-2023-Held-on-28-January-2024.pdf" target="_blank" rel="noopener">Adda247: IBPS SO IT Officer Mains memory-based paper (PDF)</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 33 animations</a></p>
+</main>
+<footer>OS Visual Guide · Question bank for Lesson 33</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l33-bank');</script>
+</body>
+</html>
