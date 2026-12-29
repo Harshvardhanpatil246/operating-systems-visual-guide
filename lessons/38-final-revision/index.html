@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 38: Final Revision: Top OS Interview Q&amp;A | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 38</h4>
+    <a href="#how">1. What is asked most (research)</a>
+    <a href="#top">2. The ranked question list</a>
+    <a href="#answer">3. How to answer</a>
+    <a href="#differences">4. Top "X vs Y" questions</a>
+    <a href="#numericals">5. Numerical formula sheet</a>
+    <a href="#traps">6. Classic traps</a>
+    <a href="#companies">7. Company by company</a>
+    <a href="#exams">8. GATE and Govt exams</a>
+    <a href="#plan">9. Revision plan</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Sources and links</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (72)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 8 · Practical &amp; Revision</span><span class="pill">~60 min</span></div>
+      <h1>Lesson 38: Final Revision: Top OS Interview Q&amp;A</h1>
+      <p class="oneliner">In one line: this lesson ranks OS questions by <b>how many real interview lists ask them</b> (11 lists, 678 questions), checks them against <b>13 companies' prep pages</b> and <b>GATE / IBPS SO</b> papers, and links every answer back to the lesson that teaches it.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 72 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="how">
+      <h2>1. What is asked most: the research <span class="pill must">🔴 Start here</span></h2>
+      <p class="sub">Not a guess: every count below comes from pages that were opened and read in December 2026.</p>
+      <div data-scene="ranking"></div>
+      <div class="explain">
+        <p><b>Quick recall:</b> Lessons 1–37 each had a "what is asked" note for one topic. This lesson puts all topics side by side, so you know what to revise <b>first</b>.</p>
+        <p><b>How the counting was done:</b> every OS question on each list was copied exactly. Questions that ask the same thing in different words (for example "What is Thrashing?" and "When does trashing occur?") were grouped by written rules, and a group counts <b>once per list</b>. So "9 of 11" means 9 different lists ask it. The grouping rules are listed in the question bank's research note.</p>
+        <table>
+          <tr><th>Interview list (opened)</th><th>OS questions</th></tr>
+          <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: OS interview questions</a></td><td>103</td></tr>
+          <tr><td><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: 50 OS interview questions</a></td><td>50</td></tr>
+          <tr><td><a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">placementpreparation.io: for freshers</a></td><td>50</td></tr>
+          <tr><td><a href="https://www.indiabix.com/technical/operating-systems/" target="_blank" rel="noopener">IndiaBIX: technical OS (12 pages)</a></td><td>48</td></tr>
+          <tr><td><a href="https://www.masaischool.com/resources/os-interview-questions" target="_blank" rel="noopener">Masai School</a> (says its picks are "our reading, not data")</td><td>32</td></tr>
+          <tr><td><a href="https://www.igmguru.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">igmGuru</a></td><td>60</td></tr>
+          <tr><td><a href="https://www.tpointtech.com/operating-system-interview-questions" target="_blank" rel="noopener">Tpoint Tech (formerly javatpoint)</a></td><td>89</td></tr>
+          <tr><td><a href="https://www.guru99.com/operating-systems-interview-questions.html" target="_blank" rel="noopener">Guru99</a></td><td>60</td></tr>
+          <tr><td><a href="https://prepinsta.com/interview-preparation/technical-interview-questions/os/" target="_blank" rel="noopener">PrepInsta: OS interview questions</a></td><td>50</td></tr>
+          <tr><td><a href="https://www.guvi.in/blog/top-operating-system-interview-questions/" target="_blank" rel="noopener">HCL GUVI</a></td><td>47</td></tr>
+          <tr><td><a href="https://www.careerride.com/Operating-System-Interview-Questions.aspx" target="_blank" rel="noopener">CareerRide</a> (older list)</td><td>89</td></tr>
+          <tr><td><b>Total</b></td><td><b>678</b></td></tr>
+        </table>
+        <p style="color:var(--muted);font-size:.9rem">Not counted: interviewbit, naukri and Sanfoundry block automated reading; no Simplilearn or Testbook OS interview article and no placementpreparation.io "experienced" OS page could be found.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="top">
+      <h2>2. The ranked question list <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Lists = how many of the 11 interview lists ask it. Companies = how many of the 13 companies' prep pages list it (section 7). ▶ opens the lesson section that teaches it.</p>
+      <h3>Tier 1: asked in 9–11 of 11 lists (learn these first)</h3>
+      <table>
+        <tr><th>#</th><th>Question</th><th>Lists</th><th>Companies</th><th>One-line answer</th><th>Learn</th></tr>
+        <tr><td>1</td><td>What is a deadlock?</td><td>11</td><td>9</td><td>Processes each wait for a resource another holds, so none can continue.</td><td><a href="../22-deadlock-conditions/#what">▶ L22</a></td></tr>
+        <tr><td>2</td><td>What is thrashing?</td><td>11</td><td>2</td><td>The system spends more time paging (swapping pages in and out) than running processes.</td><td><a href="../31-thrashing/#what">▶ L31</a></td></tr>
+        <tr><td>3</td><td>What is an operating system?</td><td>10</td><td>2</td><td>System software that manages the hardware and gives programs services; it sits between the user and the hardware.</td><td><a href="../01-introduction-to-operating-systems/#what">▶ L1</a></td></tr>
+        <tr><td>4</td><td>What is a thread?</td><td>10</td><td>1</td><td>The smallest unit of execution inside a process; threads share the process's memory.</td><td><a href="../10-threads-process-vs-thread/#what">▶ L10</a></td></tr>
+        <tr><td>5</td><td>Functions of an OS</td><td>9</td><td>0</td><td>Process, memory, file, device (I/O) management, security, user interface.</td><td><a href="../01-introduction-to-operating-systems/#functions">▶ L1</a></td></tr>
+        <tr><td>6</td><td>Multiprogramming / multitasking / multiprocessing</td><td>9</td><td>2</td><td>Many programs in memory on one CPU / fast switching between tasks / many CPUs.</td><td><a href="../02-types-of-operating-systems/#multiprogramming">▶ L2</a></td></tr>
+        <tr><td>7</td><td>What is a kernel?</td><td>9</td><td>2</td><td>The core of the OS that runs in kernel mode and controls CPU, memory and devices.</td><td><a href="../03-kernel-shell-user-kernel-mode/#kernel">▶ L3</a></td></tr>
+        <tr><td>8</td><td>Process states</td><td>9</td><td>0</td><td>New → Ready → Running → Waiting → Terminated (Waiting goes back to Ready, never straight to Running).</td><td><a href="../08-process-states-and-pcb/#what">▶ L8</a></td></tr>
+        <tr><td>9</td><td>What is context switching?</td><td>9</td><td>2</td><td>Saving one process's state in its PCB and loading another's; pure overhead.</td><td><a href="../09-context-switching-schedulers-dispatcher/#context">▶ L9</a></td></tr>
+        <tr><td>10</td><td>Process vs thread</td><td>9</td><td>8</td><td>Process: own memory, heavy. Thread: shares its process's memory, light.</td><td><a href="../10-threads-process-vs-thread/#compare">▶ L10</a></td></tr>
+        <tr><td>11</td><td>What is a semaphore?</td><td>9</td><td>3</td><td>An integer used only through atomic wait() and signal() to control access; binary or counting.</td><td><a href="../19-mutex-semaphore/#semaphore">▶ L19</a></td></tr>
+        <tr><td>12</td><td>Conditions for deadlock</td><td>9</td><td>5</td><td>Mutual exclusion, hold and wait, no preemption, circular wait: all four together.</td><td><a href="../22-deadlock-conditions/#conditions">▶ L22</a></td></tr>
+        <tr><td>13</td><td>What is paging?</td><td>9</td><td>5</td><td>Memory split into fixed-size pages (logical) and frames (physical); a page table maps them.</td><td><a href="../27-paging-page-table-tlb/#why">▶ L27</a></td></tr>
+      </table>
+      <h3>Tier 2: asked in 7–8 of 11 lists</h3>
+      <table>
+        <tr><th>Question</th><th>Lists</th><th>Companies</th><th>One-line answer</th><th>Learn</th></tr>
+        <tr><td><b>What is virtual memory?</b> ★</td><td>8</td><td><b>7</b></td><td>Lets a process use more memory than RAM by keeping only the needed pages in RAM and the rest on disk.</td><td><a href="../29-virtual-memory-demand-paging/#what">▶ L29</a></td></tr>
+        <tr><td><b>CPU scheduling algorithms</b> ★</td><td>8</td><td><b>5</b></td><td>FCFS, SJF, SRTF, Priority, Round Robin, multilevel queues: who gets the CPU next.</td><td><a href="../13-cpu-scheduling-basics/#algorithms">▶ L13</a></td></tr>
+        <tr><td>What is a system call?</td><td>8</td><td>1</td><td>The way a program asks the kernel for a service (open, read, fork); it switches to kernel mode.</td><td><a href="../04-system-calls/#what">▶ L4</a></td></tr>
+        <tr><td>What is a process?</td><td>8</td><td>1</td><td>A program in execution, with its own memory, PCB and PID.</td><td><a href="../07-program-vs-process/#what">▶ L7</a></td></tr>
+        <tr><td>Schedulers and the dispatcher</td><td>8</td><td>1</td><td>Long-term (New → Ready), short-term (Ready → Running), medium-term (swap out); the dispatcher does the switch.</td><td><a href="../09-context-switching-schedulers-dispatcher/#schedulers">▶ L9</a></td></tr>
+        <tr><td>Zombie and orphan processes</td><td>8</td><td>0</td><td>Zombie: child finished, parent has not called wait(). Orphan: parent ended first; init adopts it.</td><td><a href="../11-fork-zombie-orphan/#zombie">▶ L11</a></td></tr>
+        <tr><td>What is IPC?</td><td>8</td><td>1</td><td>Inter-process communication: shared memory (fast) or message passing (pipes, queues, sockets).</td><td><a href="../12-inter-process-communication/#what">▶ L12</a></td></tr>
+        <tr><td>Preemptive vs non-preemptive</td><td>8</td><td>1</td><td>The OS can take the CPU away vs the process keeps it until it ends or blocks.</td><td><a href="../13-cpu-scheduling-basics/#preemptive">▶ L13</a></td></tr>
+        <tr><td>Process synchronization</td><td>8</td><td>2</td><td>Coordinating processes that share data so race conditions cannot happen (locks, semaphores, monitors).</td><td><a href="../18-race-condition-critical-section/#why">▶ L18</a></td></tr>
+        <tr><td>Fragmentation (internal vs external)</td><td>8</td><td>1</td><td>Waste inside an allocated block vs free memory broken into holes too small to use.</td><td><a href="../26-contiguous-allocation-fragmentation/#fragmentation">▶ L26</a></td></tr>
+        <tr><td>Paging vs segmentation</td><td>8</td><td>3</td><td>Fixed-size, invisible, internal fragmentation vs variable-size, logical, external fragmentation.</td><td><a href="../28-segmentation/#why">▶ L28</a></td></tr>
+        <tr><td>Real-time OS (hard vs soft)</td><td>7</td><td>2</td><td>Must meet deadlines: hard = missing one is failure (airbag), soft = quality drops (video).</td><td><a href="../02-types-of-operating-systems/#realtime">▶ L2</a></td></tr>
+        <tr><td>Booting / bootstrap program</td><td>7</td><td>0</td><td>Firmware (BIOS/UEFI) → POST → bootloader → kernel loaded into RAM.</td><td><a href="../05-booting-process/#what">▶ L5</a></td></tr>
+        <tr><td>Spooling and buffering</td><td>7</td><td>0</td><td>Spooling queues whole jobs on disk for a slow shared device (printer); a buffer smooths a speed gap.</td><td><a href="../06-interrupts-buffering-spooling/#spooling">▶ L6</a></td></tr>
+        <tr><td>Handling deadlock</td><td>7</td><td>3</td><td>Prevention, avoidance (Banker's), detection and recovery, or ignore (ostrich).</td><td><a href="../23-deadlock-handling/#ways">▶ L23</a></td></tr>
+        <tr><td>Memory management / MMU</td><td>7</td><td>2</td><td>The OS gives and protects memory; the MMU hardware turns logical addresses into physical ones.</td><td><a href="../25-memory-basics/#mmu">▶ L25</a></td></tr>
+        <tr><td>Demand paging</td><td>7</td><td>0</td><td>Load a page only when it is first used; a missing page causes a page fault.</td><td><a href="../29-virtual-memory-demand-paging/#demand">▶ L29</a></td></tr>
+        <tr><td>Belady's anomaly</td><td>7</td><td>1</td><td>With FIFO, more frames can give more page faults.</td><td><a href="../30-page-replacement/#belady">▶ L30</a></td></tr>
+        <tr><td>What is a file system?</td><td>7</td><td>1</td><td>How the OS organises, names, stores and protects files on a disk (NTFS, ext4).</td><td><a href="../32-file-systems-allocation/#what">▶ L32</a></td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:.9rem">★ = high on company pages too. Virtual memory and CPU scheduling rank only 8 of 11 on the general lists but are listed for 7 and 5 of 13 companies, so treat them as Tier 1.</p>
+      <h3>Tier 3: asked in 5–6 of 11 lists</h3>
+      <table>
+        <tr><th>Question</th><th>Lists</th><th>Learn</th><th>Question</th><th>Lists</th><th>Learn</th></tr>
+        <tr><td>Monolithic vs microkernel</td><td>6</td><td><a href="../03-kernel-shell-user-kernel-mode/#types">▶ L3</a></td><td>What is an interrupt?</td><td>6</td><td><a href="../06-interrupts-buffering-spooling/#what">▶ L6</a></td></tr>
+        <tr><td>What is a PCB?</td><td>6</td><td><a href="../08-process-states-and-pcb/#pcb">▶ L8</a></td><td>User-level vs kernel-level threads</td><td>6</td><td><a href="../10-threads-process-vs-thread/#types">▶ L10</a></td></tr>
+        <tr><td>Critical section</td><td>6</td><td><a href="../18-race-condition-critical-section/#cs">▶ L18</a></td><td>Peterson's solution, monitors, spinlock</td><td>6</td><td><a href="../21-peterson-solution-monitors/#what">▶ L21</a></td></tr>
+        <tr><td>Page replacement (FIFO, LRU, Optimal)</td><td>6</td><td><a href="../30-page-replacement/#why">▶ L30</a></td><td>User mode vs kernel mode</td><td>5</td><td><a href="../03-kernel-shell-user-kernel-mode/#modes">▶ L3</a></td></tr>
+        <tr><td>Program vs process</td><td>5</td><td><a href="../07-program-vs-process/#what">▶ L7</a></td><td>Multithreading and its benefits</td><td>5</td><td><a href="../10-threads-process-vs-thread/#benefits">▶ L10</a></td></tr>
+        <tr><td>FCFS and SJF</td><td>5</td><td><a href="../14-fcfs-sjf-srtf/#fcfs">▶ L14</a></td><td>Mutual exclusion, mutex</td><td>5</td><td><a href="../18-race-condition-critical-section/#requirements">▶ L18</a></td></tr>
+        <tr><td>Logical vs physical address</td><td>5</td><td><a href="../25-memory-basics/#logical">▶ L25</a></td><td>Caching, memory hierarchy, locality</td><td>5</td><td><a href="../25-memory-basics/#hierarchy">▶ L25</a></td></tr>
+        <tr><td>What is a page fault?</td><td>5</td><td><a href="../29-virtual-memory-demand-paging/#fault">▶ L29</a></td><td>Disk scheduling, seek time, latency</td><td>5</td><td><a href="../33-disk-scheduling/#why">▶ L33</a></td></tr>
+        <tr><td>RAID and its levels</td><td>5</td><td><a href="../34-raid/#what">▶ L34</a></td><td>Virtualization, hypervisor, containers</td><td>5</td><td><a href="../36-virtualization-vm-container/#hypervisor">▶ L36</a></td></tr>
+        <tr><td>OS security and protection</td><td>5</td><td><a href="../01-introduction-to-operating-systems/#functions">▶ L1</a></td><td colspan="3"></td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:.9rem">Also seen on 2–4 lists but outside this course's lessons: memory-mapped I/O (4 lists), reentrancy (3 lists; also on Zoho and Tech Mahindra PrepInsta pages), cycle stealing (2). If asked, a one-line textbook answer is enough: <b>reentrant code</b> can be safely used by several processes at once because it never modifies itself; <b>memory-mapped I/O</b> lets the CPU talk to a device by reading and writing ordinary memory addresses.</p>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="answer">
+      <h2>3. How to answer: one shape for every question <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="answer"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Part</th><th>What to say</th><th>Time</th></tr>
+          <tr><td><b>1. Define</b></td><td>One clear sentence with the right terms.</td><td>5 s</td></tr>
+          <tr><td><b>2. Example</b></td><td>A small, concrete example (printer and scanner, two bank transfers, Chrome tabs).</td><td>10 s</td></tr>
+          <tr><td><b>3. Key facts</b></td><td>The 2–4 points the examiner checks (the four conditions, the states, the formula).</td><td>10 s</td></tr>
+          <tr><td><b>4. Handling / use</b></td><td>How the OS deals with it, or where it is used.</td><td>5 s</td></tr>
+          <tr><td><b>5. Follow-ups</b></td><td>Be ready for the "vs" question and the classic trap (section 6).</td><td>-</td></tr>
+        </table>
+        <p>This shape is a suggestion for keeping answers short and complete; it is not taken from a company page. Each lesson's "Interview preparation" section has a ready answer in this shape.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="differences">
+      <h2>4. The most-asked "X vs Y" questions <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="differences"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Pair</th><th>Lists</th><th>Key difference</th><th>Learn</th></tr>
+          <tr><td>Process vs thread</td><td>9 (8 companies)</td><td>Own memory vs shared memory; heavy vs light.</td><td><a href="../10-threads-process-vs-thread/#compare">▶ L10</a></td></tr>
+          <tr><td>Paging vs segmentation</td><td>8</td><td>Fixed vs variable size; internal vs external fragmentation.</td><td><a href="../28-segmentation/#why">▶ L28</a></td></tr>
+          <tr><td>Preemptive vs non-preemptive</td><td>8</td><td>CPU can be taken away vs kept until done or blocked.</td><td><a href="../13-cpu-scheduling-basics/#preemptive">▶ L13</a></td></tr>
+          <tr><td>Internal vs external fragmentation</td><td>(in 8)</td><td>Waste inside a block vs scattered holes.</td><td><a href="../26-contiguous-allocation-fragmentation/#fragmentation">▶ L26</a></td></tr>
+          <tr><td>Multiprogramming vs multitasking vs multiprocessing</td><td>(in 9)</td><td>Many jobs in memory / time slices / many CPUs.</td><td><a href="../02-types-of-operating-systems/#multiprogramming">▶ L2</a></td></tr>
+          <tr><td>Monolithic kernel vs microkernel</td><td>6</td><td>All services in the kernel (fast) vs minimal kernel (reliable).</td><td><a href="../03-kernel-shell-user-kernel-mode/#types">▶ L3</a></td></tr>
+          <tr><td>User-level vs kernel-level threads</td><td>6</td><td>Managed by a library (fast) vs by the kernel (one can block alone).</td><td><a href="../10-threads-process-vs-thread/#types">▶ L10</a></td></tr>
+          <tr><td>User mode vs kernel mode</td><td>5</td><td>Restricted (mode bit 1) vs full access (mode bit 0).</td><td><a href="../03-kernel-shell-user-kernel-mode/#modes">▶ L3</a></td></tr>
+          <tr><td>Program vs process</td><td>5</td><td>Passive file on disk vs active, running in RAM.</td><td><a href="../07-program-vs-process/#what">▶ L7</a></td></tr>
+          <tr><td>Logical vs physical address</td><td>5</td><td>From the CPU vs real RAM location; the MMU translates.</td><td><a href="../25-memory-basics/#logical">▶ L25</a></td></tr>
+          <tr><td>Mutex vs semaphore</td><td>3 (2 companies)</td><td>A mutex has an owner and only it unlocks; a semaphore is a counter anyone can signal.</td><td><a href="../19-mutex-semaphore/#twodefs">▶ L19</a></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="numericals">
+      <h2>5. Numerical formula sheet <span class="pill gate">🎯 GATE / Govt numericals</span></h2>
+      <div data-scene="formulas"></div>
+      <div class="explain">
+        <p>Every example below was solved step by step in its lesson and re-checked for this one.</p>
+        <table>
+          <tr><th>Type</th><th>Formula</th><th>Worked example (answer)</th><th>Learn</th></tr>
+          <tr><td>CPU scheduling</td><td>TAT = CT − AT, WT = TAT − BT</td><td>IBPS SO 2023: SJF, bursts 6, 8, 7, 3 at time 0 → average WT <b>7 ms</b></td><td><a href="../14-fcfs-sjf-srtf/#sjf">▶ L14</a></td></tr>
+          <tr><td>fork()</td><td>n forks → 2ⁿ processes, 2ⁿ − 1 children</td><td>3 forks → <b>8</b> processes, <b>7</b> children</td><td><a href="../11-fork-zombie-orphan/#count">▶ L11</a></td></tr>
+          <tr><td>Semaphore value</td><td>final = initial − (number of P) + (number of V)</td><td>Order of P and V does not change the final value</td><td><a href="../19-mutex-semaphore/#numerical">▶ L19</a></td></tr>
+          <tr><td>Deadlock-free minimum</td><td>n(k − 1) + 1</td><td>GATE 1997: 3 processes × 2 units → <b>4</b></td><td><a href="../22-deadlock-conditions/#numerical">▶ L22</a></td></tr>
+          <tr><td>Banker's algorithm</td><td>Need = Max − Allocation; Work += Allocation</td><td>Classic table → safe sequence <b>⟨P1, P3, P4, P0, P2⟩</b></td><td><a href="../24-bankers-algorithm/#safety">▶ L24</a></td></tr>
+          <tr><td>Page table size</td><td>2^bits ÷ page size entries × entry size</td><td>GATE 2015: 32-bit, 4 KB, 4 B → <b>4 MB</b></td><td><a href="../27-paging-page-table-tlb/#bits">▶ L27</a></td></tr>
+          <tr><td>EMAT with TLB</td><td>h(t + m) + (1 − h)(t + 2m)</td><td>GATE 2014: t 10, m 80, h 0.6 → <b>122</b></td><td><a href="../27-paging-page-table-tlb/#emat">▶ L27</a></td></tr>
+          <tr><td>EAT with page faults</td><td>(1 − p) × ma + p × service time</td><td>GATE 2000: 1 µs, 10 ms, 99.99% → <b>1.9999 µs</b></td><td><a href="../29-virtual-memory-demand-paging/#eat">▶ L29</a></td></tr>
+          <tr><td>Page replacement</td><td>Count faults with a frame table</td><td>Textbook string, 3 frames: FIFO <b>15</b>, LRU <b>12</b>, Optimal <b>9</b></td><td><a href="../30-page-replacement/#compare">▶ L30</a></td></tr>
+          <tr><td>Disk head movement</td><td>Σ |next − current|</td><td>IBPS SO 2022: FCFS from 50 → <b>644</b></td><td><a href="../33-disk-scheduling/#fcfs">▶ L33</a></td></tr>
+          <tr><td>RAID capacity</td><td>RAID 5: (N − 1) × B; RAID 6: (N − 2) × B</td><td>4 disks × 2 TB: RAID 5 → <b>6 TB</b></td><td><a href="../34-raid/#numerical">▶ L34</a></td></tr>
+          <tr><td>chmod</td><td>r = 4, w = 2, x = 1 per group</td><td>rwxr-x--- → <b>750</b></td><td><a href="../35-linux-basics/#octal">▶ L35</a></td></tr>
+          <tr><td>Address bits</td><td>n bits → 2ⁿ bytes</td><td>32 bits → 2³² B = <b>4 GiB</b></td><td><a href="../37-os-comparison-32-64-bit/#numerical">▶ L37</a></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="traps">
+      <h2>6. Classic traps <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="traps"></div>
+      <div class="mistake">
+        <ul>
+          <li>"Banker's algorithm prevents deadlock." It <b>avoids</b> it (GATE 2026 Set 1). Lesson 23.</li>
+          <li>"Unsafe state = deadlock." Unsafe = no guarantee. Lesson 23.</li>
+          <li>"A cycle always means deadlock." Only with single-instance resources. Lesson 22.</li>
+          <li>"Any one of the four conditions causes deadlock." All four are needed together. Lesson 22.</li>
+          <li>"Waiting → Running." Waiting always goes to Ready first. Lesson 8.</li>
+          <li>"Threads share the stack." Each thread has its own stack. Lesson 10.</li>
+          <li>"fork() returns the child's PID to the child." The child gets 0. Lesson 11.</li>
+          <li>"TAT = CT − BT." TAT = CT − AT. Lesson 13.</li>
+          <li>"SJF is preemptive." Plain SJF is not; SRTF is its preemptive version. Lesson 14.</li>
+          <li>"Paging removes all fragmentation." Internal fragmentation remains. Lesson 27.</li>
+          <li>"LRU has Belady's anomaly." Only FIFO. Lesson 30.</li>
+          <li>"Thrashing = CPU overloaded." CPU idle, disk busy; reduce multiprogramming. Lesson 31.</li>
+          <li>"A mutex and a binary semaphore are the same." A mutex has an owner. Lesson 19.</li>
+          <li>"printf is a system call." It is a library function that calls write(). Lesson 4.</li>
+          <li>"RAID is a backup." Deletions are copied to every disk. Lesson 34.</li>
+          <li>"A container has its own kernel." It shares the host kernel. Lesson 36.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="companies">
+      <h2>7. Company by company <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">What each company's prep pages list for OS (59 pages opened on placementpreparation.io, PrepInsta, heynatively, FACE Prep, GeeksforGeeks and TCS iON).</p>
+      <div class="explain">
+        <table>
+          <tr><th>Company</th><th>OS questions or topics listed</th></tr>
+          <tr><td>TCS</td><td>PrepInsta: real-time systems, "Is the operating system important?", types of OS, RAID, RTOS. FACE Prep topics: "process scheduling algorithms, memory management, deadlocks, and paging". heynatively*: process vs thread, deadlock, paging and virtual memory. The official TCS iON NQT pages list <b>no OS topic</b>.</td></tr>
+          <tr><td>Infosys</td><td>heynatively*: round-robin vs priority scheduling; semaphore vs mutex. placementpreparation.io, PrepInsta and GfG Infosys pages list no OS question.</td></tr>
+          <tr><td>Wipro</td><td>PrepInsta (NTH): types of OS. placementpreparation.io (WILP page): virtual memory, process vs thread. heynatively*: Linux commands and chmod 755.</td></tr>
+          <tr><td>Accenture</td><td>PrepInsta: Coffman's conditions; short, long and medium-term scheduling. heynatively: container vs VM.</td></tr>
+          <tr><td>Cognizant</td><td>placementpreparation.io (GenC): virtual memory, process vs thread, page table, shell scripts, deadlock detection, journaling. PrepInsta: RAID levels, kernel, real-time systems. heynatively*: process vs thread, deadlock, paging.</td></tr>
+          <tr><td>Capgemini</td><td>placementpreparation.io: process vs thread, paging and segmentation, deadlock prevention, FCFS / SJF / Round Robin. PrepInsta: Banker's algorithm.</td></tr>
+          <tr><td>HCLTech</td><td>placementpreparation.io: deadlock, thread, sockets and system calls, context switch, thread synchronization, paging and segmentation. heynatively*: kernel, ps / kill, rwxr-xr--, grep, virtual memory, race condition, virtualization.</td></tr>
+          <tr><td>Tech Mahindra</td><td>placementpreparation.io: process vs thread, 4 deadlock conditions, virtual memory and paging, multiprogramming vs multitasking vs multiprocessing, semaphore, memory management, thrashing, internal vs external fragmentation. PrepInsta: swapping, microkernel, reentrancy, multithreading, define OS.</td></tr>
+          <tr><td>Deloitte</td><td>placementpreparation.io: "Explain the concept of deadlock in operating systems." plus a topic list.</td></tr>
+          <tr><td>IBM</td><td>placementpreparation.io: process vs thread, deadlock and its conditions, virtual memory, paging, multithreading vs multiprocessing, memory management, context switching, scheduling algorithms, virtualization, container vs VM. PrepInsta: pipes.</td></tr>
+          <tr><td>LTIMindtree</td><td>placementpreparation.io: process vs thread, scheduling algorithms, deadlock conditions, paging and segmentation, virtual memory, preemptive vs non-preemptive, semaphore and mutex, thrashing. PrepInsta (LTI): Belady's anomaly.</td></tr>
+          <tr><td>Zoho</td><td>placementpreparation.io: process vs thread. PrepInsta: reentrancy.</td></tr>
+          <tr><td>JPMorgan</td><td>No OS question on any page that opened.</td></tr>
+        </table>
+        <p style="color:var(--muted);font-size:.9rem">* heynatively says on its TCS, Infosys, Wipro, Cognizant, HCLTech, Capgemini and Accenture pages that its questions are written by the site, not leaked company questions. The other sites say their questions were "asked in" or "shared by students" without showing evidence. Several PrepInsta pages are dated 2022–2024. So read this table as "what prep sites expect", not as an official list.</p>
+        <p><b>What repeats across companies:</b> process vs thread, deadlock (definition and conditions), virtual memory and paging, and CPU scheduling algorithms. These are already in Tier 1 above.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="exams">
+      <h2>8. GATE and Govt exams: what they actually ask <span class="pill gate">🎯 GATE / Govt</span></h2>
+      <div data-scene="exams"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Exam</th><th>What the papers or syllabus show</th></tr>
+          <tr><td><b>GATE CS</b></td><td>2026 syllabus: "System calls, processes, threads, inter-process communication, concurrency and synchronization. Deadlock. CPU and I/O scheduling. Memory management and virtual memory. File systems." 2018–2026: <b>65 OS questions, 106 marks</b> over 13 papers (3–6 questions, 4–10 marks per paper).</td></tr>
+          <tr><td><b>IBPS SO IT Officer</b></td><td>4 memory-based Mains papers (2022–2025): <b>24 of 240</b> questions on OS and Linux. Linux commands 9, CPU scheduling 4, file systems and disk 4, memory 3, processes and threads 2, synchronization 1, deadlock 1. Syllabus (Adda247): "Process Management, CPU Scheduling Algorithms, Deadlocks, Memory Management, Paging, Segmentation, Virtual Memory, Threads, Process Synchronization".</td></tr>
+          <tr><td><b>NABARD Grade A (IT)</b></td><td>The 2024 syllabus has one bullet, "Operating Systems", in a list marked "illustrative and not exhaustive".</td></tr>
+          <tr><td><b>SEBI Grade A (IT)</b></td><td>No separate OS topic; Phase I lists "Shell Programming: … Basic UNIX commands" (weightage 5 of 100).</td></tr>
+          <tr><td><b>RBI Grade B (DSIM)</b></td><td>No OS topic (Paper II is statistics).</td></tr>
+        </table>
+        <table>
+          <tr><th>GATE chapter (ExamSIDE)</th><th>All years (1987–2026)</th><th>2018–2026</th></tr>
+          <tr><td>Memory management</td><td>105</td><td>21</td></tr>
+          <tr><td>Process concepts and CPU scheduling</td><td>75</td><td>19</td></tr>
+          <tr><td>File system, I/O and protection</td><td>47</td><td>6</td></tr>
+          <tr><td>Synchronization and concurrency</td><td>43</td><td>10</td></tr>
+          <tr><td>Deadlocks</td><td>30</td><td>9</td></tr>
+        </table>
+        <p style="color:var(--muted);font-size:.9rem">IBPS papers are memory-based (Adda247), so wording may differ from the real exam. The topic split of the IBPS and 2018–2026 GATE questions was done by hand from the question text.</p>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="plan">
+      <h2>9. Revision plan <span class="pill imp">🟡 Use it</span></h2>
+      <div class="explain">
+        <table>
+          <tr><th>When</th><th>Do this</th></tr>
+          <tr><td><b>One week before</b></td><td>Watch the lessons behind Tier 1 and Tier 2 (section 2). Write a 30-second answer for each Tier 1 question in the shape of section 3.</td></tr>
+          <tr><td><b>3 days before</b></td><td>Solve one numerical of each type from section 5 without looking. Redo any you get wrong from its lesson.</td></tr>
+          <tr><td><b>2 days before</b></td><td>Say the 11 differences of section 4 aloud. Read the traps in section 6.</td></tr>
+          <tr><td><b>1 day before</b></td><td>Open your target company's row in section 7 and rehearse those questions. Do this lesson's question bank with "Not attempted yet".</td></tr>
+          <tr><td><b>For GATE / IBPS</b></td><td>GATE: numericals on memory, scheduling, semaphores and deadlock. IBPS SO: the Linux commands of Lesson 35 plus one-line definitions.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ The 30-second answers for Tier 1 <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is a deadlock? (all 11 lists; 9 companies)</summary>"A deadlock is a situation where a set of processes are blocked forever because each one holds a resource and waits for a resource held by another. For example, P1 holds the printer and waits for the scanner while P2 holds the scanner and waits for the printer. It needs four conditions together: mutual exclusion, hold and wait, no preemption and circular wait. The OS can prevent it by breaking one condition, avoid it with the Banker's algorithm, detect and recover, or ignore it." <a href="../22-deadlock-conditions/#what">▶ Lesson 22</a></details>
+      <details class="qa"><summary>Q2. What is thrashing? (all 11 lists)</summary>"Thrashing is when the system spends more time swapping pages between RAM and disk than executing processes. It happens when processes do not have enough frames for their working set, so page faults keep happening. CPU use drops while the disk is busy. The fix is to reduce the degree of multiprogramming, give processes enough frames using the working-set model or page-fault frequency, or add RAM." <a href="../31-thrashing/#what">▶ Lesson 31</a></details>
+      <details class="qa"><summary>Q3. What is an operating system? (10 lists)</summary>"An operating system is system software that manages the computer's hardware and provides services to programs. It sits between the user and the hardware, and handles processes, memory, files, devices and security. Examples are Windows, Linux, macOS and Android." <a href="../01-introduction-to-operating-systems/#what">▶ Lesson 1</a></details>
+      <details class="qa"><summary>Q4. What is a thread? (10 lists)</summary>"A thread is the smallest unit of execution inside a process. Threads of one process share its code, data, heap and open files, but each has its own stack, registers and program counter. So threads are light to create and switch, which is why a browser or a server uses many of them." <a href="../10-threads-process-vs-thread/#what">▶ Lesson 10</a></details>
+      <details class="qa"><summary>Q5. What are the functions of an OS? (9 lists)</summary>"Process management, memory management, file management, device or I/O management, security and protection, and the user interface. In short: it shares the CPU, memory and devices fairly and safely among programs." <a href="../01-introduction-to-operating-systems/#functions">▶ Lesson 1</a></details>
+      <details class="qa"><summary>Q6. Multiprogramming vs multitasking vs multiprocessing? (9 lists)</summary>"Multiprogramming keeps several programs in memory so the CPU always has work when one waits for I/O. Multitasking switches the CPU between tasks in small time slices so they seem to run together. Multiprocessing uses two or more CPUs, so tasks really run at the same time." <a href="../02-types-of-operating-systems/#multiprogramming">▶ Lesson 2</a></details>
+      <details class="qa"><summary>Q7. What is a kernel? (9 lists)</summary>"The kernel is the core of the operating system. It runs in kernel mode and directly controls the CPU, memory and devices; programs reach it through system calls. Linux has a monolithic kernel, while a microkernel keeps only the basics inside the kernel." <a href="../03-kernel-shell-user-kernel-mode/#kernel">▶ Lesson 3</a></details>
+      <details class="qa"><summary>Q8. What are the process states? (9 lists)</summary>"New, Ready, Running, Waiting and Terminated. A new process is admitted to Ready, the dispatcher moves it to Running, an I/O request moves it to Waiting, and when the I/O completes it goes back to Ready, not straight to Running. A timer interrupt sends a Running process back to Ready." <a href="../08-process-states-and-pcb/#what">▶ Lesson 8</a></details>
+      <details class="qa"><summary>Q9. What is context switching? (9 lists)</summary>"Context switching is saving the state of the running process, its registers and program counter, in its PCB and loading the saved state of the next process. It happens on a timer interrupt, an I/O wait or a higher-priority arrival. It is pure overhead, because no useful work is done during the switch." <a href="../09-context-switching-schedulers-dispatcher/#context">▶ Lesson 9</a></details>
+      <details class="qa"><summary>Q10. Process vs thread? (9 lists; 8 companies)</summary>"A process is a program in execution with its own memory space; a thread is a unit of execution inside a process. Processes are isolated, so creating and switching them is costly. Threads share the process's memory, so they are cheaper and communicate easily, but a bug in one thread can crash the whole process." <a href="../10-threads-process-vs-thread/#compare">▶ Lesson 10</a></details>
+      <details class="qa"><summary>Q11. What is a semaphore? (9 lists)</summary>"A semaphore is an integer variable that is changed only by two atomic operations, wait (P) and signal (V). A binary semaphore takes 0 or 1 and gives mutual exclusion; a counting semaphore allows up to N users, like N printer slots. Unlike a mutex, it has no owner." <a href="../19-mutex-semaphore/#semaphore">▶ Lesson 19</a></details>
+      <details class="qa"><summary>Q12. What are the conditions for deadlock? (9 lists; 5 companies)</summary>"Four conditions must all hold at the same time: mutual exclusion, hold and wait, no preemption, and circular wait. Breaking any one of them prevents deadlock; for example, numbering resources and requesting them in order breaks circular wait." <a href="../22-deadlock-conditions/#conditions">▶ Lesson 22</a></details>
+      <details class="qa"><summary>Q13. What is paging? (9 lists; 5 companies)</summary>"Paging divides a process's logical memory into fixed-size pages and physical memory into frames of the same size. A page table maps each page to a frame, and the TLB caches recent mappings. Paging removes external fragmentation, though the last page can still have internal fragmentation." <a href="../27-paging-page-table-tlb/#why">▶ Lesson 27</a></details>
+      <details class="qa"><summary>★ What is virtual memory? (8 lists; 7 companies)</summary>"Virtual memory lets a process use a logical address space larger than physical RAM. Only the pages it needs are kept in RAM; the rest stay on disk and are loaded on demand when a page fault occurs. It allows more programs to run at once, at the cost of slow disk access if page faults are frequent." <a href="../29-virtual-memory-demand-paging/#what">▶ Lesson 29</a></details>
+
+      <h3>⚠️ Common mistakes in the interview itself</h3>
+      <div class="mistake">
+        <ul>
+          <li>Giving a definition with no example: add one small concrete example.</li>
+          <li>Answering "X vs Y" with only one side: say what each one is, then the key difference.</li>
+          <li>Guessing a number (a size, a speed, a year): say what you know for sure, and say "I would check" for the rest.</li>
+          <li>Falling into a trap word: prevention vs avoidance, unsafe vs deadlock, internal vs external (section 6).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <p>A mix of real PYQs, one per big topic. Each was copied and checked in its lesson (accepted-answer pages are listed in the question bank).</p>
+      <ul>
+        <li><b>IBPS SO 2025 (memory-based):</b> SJF, bursts 6, 2, 4 at time 0, TAT of P3 → <b>6 units</b>. <a href="../14-fcfs-sjf-srtf/#sjf">L14</a></li>
+        <li><b>IBPS SO 2023:</b> thrashing = more time swapping than executing → <b>Thrashing</b>. <a href="../31-thrashing/#what">L31</a></li>
+        <li><b>IBPS SO 2022:</b> dirty bit → <b>pages modified in memory but not written to disk</b>. <a href="../29-virtual-memory-demand-paging/#fault">L29</a></li>
+        <li><b>GATE 2026 Set 1:</b> "Banker's algorithm is used to prevent deadlocks" is <b>FALSE</b> (avoidance). <a href="../23-deadlock-handling/#avoidance">L23</a></li>
+        <li><b>GATE 2014 Set 3:</b> three programs, each needing three tape units → minimum <b>7</b> units. <a href="../22-deadlock-conditions/#numerical">L22</a></li>
+        <li><b>GATE 2010:</b> FIFO, 4 frames, 100 distinct pages then the same 100 in reverse → <b>196</b> faults. <a href="../30-page-replacement/#fifo">L30</a></li>
+        <li><b>GATE 2005:</b> increasing RAM improves performance because <b>fewer page faults occur</b>. <a href="../31-thrashing/#fixes">L31</a></li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Sources and links (all opened)</h2>
+      <table>
+        <tr><th>Resource</th><th>What it is</th></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: OS interview questions</a></td><td>The longest list (103); appears in most rankings above.</td></tr>
+        <tr><td><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: 50 OS interview questions</a></td><td>Basic, intermediate and advanced sections.</td></tr>
+        <tr><td><a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">placementpreparation.io: OS for freshers</a></td><td>Top 50 for freshers; the same site has the company pages of section 7.</td></tr>
+        <tr><td><a href="https://gate2026.iitg.ac.in/doc/GATE2026_Syllabus/CS_2026_Syllabus.pdf" target="_blank" rel="noopener">GATE 2026 CS syllabus (PDF)</a></td><td>The official OS syllabus quoted in section 8.</td></tr>
+        <tr><td><a href="https://questions.examside.com/past-years/gate/gate-cse/operating-systems/memory-management" target="_blank" rel="noopener">ExamSIDE: GATE OS chapters</a></td><td>Chapter-wise GATE PYQs (memory management shown; the site has the other four chapters).</td></tr>
+        <tr><td><a href="https://www.adda247.com/jobs/wp-content/uploads/2026/06/23154409/IBPS-SO-IT-Officer-Mains-Memory-Based-2025-Held-on-09-November-2025-1.pdf" target="_blank" rel="noopener">Adda247: IBPS SO IT Mains 2025 (memory-based PDF)</a></td><td>One of the four papers counted in section 8.</td></tr>
+        <tr><td><a href="../../ROADMAP.md">Course roadmap</a></td><td>All 38 lessons with priorities.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Top 3 everywhere:</b> deadlock (11 of 11 lists, 9 of 13 companies), thrashing (11 of 11), process vs thread (9 of 11, 8 companies). Then virtual memory (7 companies), paging and CPU scheduling.</li>
+        <li><b>Answer shape:</b> define → example → key facts → handling or use → expect follow-ups.</li>
+        <li><b>Differences:</b> process/thread, paging/segmentation, preemptive/non-preemptive, internal/external fragmentation, monolithic/micro, user/kernel mode.</li>
+        <li><b>Formulas:</b> TAT = CT − AT, WT = TAT − BT; n(k − 1) + 1; Need = Max − Allocation; EMAT = h(t + m) + (1 − h)(t + 2m); EAT = (1 − p) × ma + p × service.</li>
+        <li><b>Traps:</b> Banker's = avoidance; unsafe ≠ deadlock; Belady = FIFO only; thrashing = CPU idle; threads have their own stacks.</li>
+        <li><b>Exams:</b> GATE = memory and scheduling numericals; IBPS SO = Linux commands + one-liners.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 72 questions across all modules</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Top question)</b> Answer "What is a deadlock?" in the five-part shape of section 3: definition, example, the four conditions, how it is handled, and one follow-up you expect.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>Define:</b> a set of processes each holding a resource and waiting for one held by another, so none can continue. <b>Example:</b> P1 has the printer and wants the scanner; P2 has the scanner and wants the printer. <b>Conditions:</b> mutual exclusion, hold and wait, no preemption, circular wait, all together. <b>Handling:</b> prevention (break a condition), avoidance (Banker's), detection and recovery, or ignore. <b>Follow-up:</b> deadlock vs starvation, or "is Banker's prevention?" (no, avoidance).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Difference)</b> Give three differences between a process and a thread, and one real example of each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(1) A process has its own memory space; threads share their process's code, data and heap (each thread has its own stack and registers). (2) Creating and switching processes costs more; threads are lighter. (3) A crash in one process does not affect another; a bad thread can crash its whole process. Examples: two separate programs (a browser and a music player) are processes; the tabs' rendering and the download inside one program can be threads.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> Four processes arrive at time 0 with burst times 6, 8, 7 and 3 ms. Using non-preemptive SJF, find each waiting time and the average waiting time.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Order by burst: 3, 6, 7, 8 (P4, P1, P3, P2). Start times 0, 3, 9, 16, so waiting times are P4 = 0, P1 = 3, P3 = 9, P2 = 16. Average = (0 + 3 + 9 + 16) ÷ 4 = 28 ÷ 4 = <b>7 ms</b> (IBPS SO 2023 memory-based paper, answer (a)).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Numerical)</b> A paging system has a TLB search time of 10 ns, a memory access time of 80 ns and a TLB hit ratio of 0.6. The page table is in memory. Find the effective memory access time.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Hit: t + m = 10 + 80 = 90. Miss: t + 2m = 10 + 160 = 170. EMAT = 0.6 × 90 + 0.4 × 170 = 54 + 68 = <b>122 ns</b> (the same numbers as GATE 2014 Set 3, which used milliseconds).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Planning)</b> Your Cognizant GenC interview is tomorrow. Using section 7 and the ranking, list the five OS topics you will revise first, and say why.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Cognizant's GenC page lists virtual memory, process vs thread, page table, shell scripts, deadlock detection and journaling. Combined with the ranking: (1) process vs thread (9 of 11 lists, 8 companies), (2) deadlock and its detection (11 of 11, 9 companies), (3) virtual memory (7 companies), (4) paging and the page table (9 of 11), (5) journaling / shell scripts (on Cognizant's own page). Then skim Tier 1.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> In our research, which question appeared in all 11 interview lists?
+        <div class="opts"><button data-k="a">(a) What is RAID?</button><button data-k="b">(b) What is thrashing?</button><button data-k="c">(c) What is a TLB?</button><button data-k="d">(d) What is a shell?</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Thrashing and deadlock were in all 11; RAID was in 5, TLB in 2, shell in 2.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which statement is TRUE?
+        <div class="opts"><button data-k="a">(a) Banker's algorithm is a deadlock prevention method</button><button data-k="b">(b) LRU suffers from Belady's anomaly</button><button data-k="c">(c) Each thread of a process has its own stack</button><button data-k="d">(d) Paging has no fragmentation of any kind</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Banker's is avoidance; only FIFO has Belady's anomaly; paging keeps internal fragmentation.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> In the IBPS SO IT Mains memory-based papers 2022–2025, which OS-related area had the most questions?
+        <div class="opts"><button data-k="a">(a) Linux commands</button><button data-k="b">(b) Deadlock</button><button data-k="c">(c) Page replacement</button><button data-k="d">(d) RAID</button></div>
+        <div class="feedback explain">Answer: <b>(a)</b>: 9 of the 24 OS questions; deadlock had 1.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../37-os-comparison-32-64-bit/">← Lesson 37: Windows vs Linux vs macOS, 32-bit vs 64-bit</a> · <a href="../../index.html">All lessons</a> · 🎉 This is the last lesson of the course.</p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

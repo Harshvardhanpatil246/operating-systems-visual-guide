@@ -58,7 +58,7 @@ const MODULES = [
     [35, 'Linux Basics for Interviews', 'imp', 'lessons/35-linux-basics/'],
     [36, 'Virtualization: VM vs Container', 'aware', 'lessons/36-virtualization-vm-container/'],
     [37, 'Windows vs Linux vs macOS, 32-bit vs 64-bit', 'aware', 'lessons/37-os-comparison-32-64-bit/'],
-    [38, 'Final Revision: Top OS Interview Q&A', 'must'],
+    [38, 'Final Revision: Top OS Interview Q&A', 'must', 'lessons/38-final-revision/'],
   ]},
 ];
 

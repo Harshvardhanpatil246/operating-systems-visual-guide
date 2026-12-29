@@ -287,4 +287,4 @@ Questions copied from Testbook pages that show the exam and the accepted answer:
 ## 11. Practice
 Open [`practice.md`](practice.md). Write your answers first. Answers are checked after you try.
 
-Next: **Lesson 38: Final Revision: Top OS Interview Q&A** (coming soon) 🔴
+Next: **[Lesson 38: Final Revision: Top OS Interview Q&A](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/38-final-revision/)** 🔴

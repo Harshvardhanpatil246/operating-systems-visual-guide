@@ -65,7 +65,7 @@ Each lesson also has:
 | 35 | Linux Basics for Interviews | 🟡 Important | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/35-linux-basics/) | [📋 66 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/35-linux-basics/questions.html) | [📁 Folder](lessons/35-linux-basics/) |
 | 36 | Virtualization: VM vs Container | 🟢 Awareness | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/36-virtualization-vm-container/) | [📋 55 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/36-virtualization-vm-container/questions.html) | [📁 Folder](lessons/36-virtualization-vm-container/) |
 | 37 | Windows vs Linux vs macOS, 32-bit vs 64-bit | 🟢 Awareness | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/37-os-comparison-32-64-bit/) | [📋 53 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/37-os-comparison-32-64-bit/questions.html) | [📁 Folder](lessons/37-os-comparison-32-64-bit/) |
-| 38 | Final Revision: Top OS Interview Q&A | 🔴 Must learn | coming soon | | |
+| 38 | Final Revision: Top OS Interview Q&A | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/38-final-revision/) | [📋 72 questions](https://harshvardhanpatil246.github.io/operating-systems-visual-guide/lessons/38-final-revision/questions.html) | [📁 Folder](lessons/38-final-revision/) |
 
 Full 38-topic roadmap, with exam analysis: **[ROADMAP.md](ROADMAP.md)**
 
