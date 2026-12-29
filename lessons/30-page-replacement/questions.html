@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 30 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 30 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 30 (animations)</a>
+  <h1>Lesson 30 Question Bank: Page Replacement (FIFO, LRU, Optimal)</h1>
+  <p class="sub">Every interview, numerical, MCQ and GATE question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> draw the table (one column per request, one row per frame, plus a Hit/Fault row). Frames start <b>empty</b>, and loading a page into an empty frame <b>counts as a page fault</b>, unless the question says some pages are already in memory. FIFO = remove the page loaded earliest; LRU = the page used longest ago; Optimal = the page needed farthest in the future (never used again = farthest).</li>
+      <li>Use the <a href="index.html#checker">"Check your own answer" box</a> on the lesson page to see the full table for any string.</li>
+      <li><b>MCQ:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on page replacement</th></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q98 "What is Belady's Anomaly?" (FIFO suffers; LRU and Optimal do not, as stack algorithms). Related questions belong to other lessons: Q6 thrashing, Q8 virtual memory, Q10 demand paging, Q90 effective access time. No question that explains how FIFO / LRU / Optimal work.</td></tr>
+      <tr><td>Unstop: Top 50 OS interview questions; placementpreparation.io: OS questions for freshers</td><td>No page replacement question. They ask about virtual memory, demand paging, page faults and thrashing (Lessons 29 and 31).</td></tr>
+      <tr><td>placementpreparation.io company pages (Cognizant GenC, Capgemini, Deloitte)</td><td>Cognizant: "How does virtual memory work, and what are its benefits?"; Capgemini: "Explain paging and segmentation."; Deloitte: "memory management, paging, and segmentation". None names page replacement.</td></tr>
+      <tr><td>BosscoderAcademy blog: Page Replacement in OS</td><td>8 interview questions: what page replacement means, what a page fault is, FIFO with an example, why LRU is better than FIFO, why Optimal is not used in any OS, Belady's anomaly, clock / second chance, and which algorithm modern OSes use. The page says the topic is asked in <i>product-based</i> company interviews.</td></tr>
+      <tr><td>Testbook: "Page Replacement", "Page Replacement Policy", "Least Recently Used" and "Optimal Replacement Policy" MCQ quizzes</td><td>About 60 MCQs. Most are <b>numericals</b>: count faults (or hits / hit ratio) for FIFO, LRU or Optimal with 3–5 frames. Others: which algorithm suffers from Belady's anomaly (FIFO), statements about Random vs LRU, Optimal has the lowest faults / needs the future, "more RAM → fewer page faults". The first loads are always counted as faults, except where pages are said to be preloaded.</td></tr>
+      <tr><td>questions.examside.com: GATE CSE memory management; GATE Overflow; Testbook GATE pages</td><td>About 20 page replacement PYQs from 1992 to 2025: FIFO / Belady's anomaly (1992, 2001, 2007, 2009, 2016, 2017), Optimal definition (2002), dirty bit (1997), fault counts (2007, 2010, 2012, 2014 Set 1 and Set 3, 2015, 2022), and harder variants (2014 Set 2, 2016 Set 1, 2023, 2025). GATE Overflow also has ISRO CSE 2025 (Optimal, 8 faults) and UGC NET CSE June 2026 (Optimal hit ratio 11/20).</td></tr>
+      <tr><td>UIC course notes (Silberschatz-based), OSTEP chapter 22, GeeksforGeeks page replacement / Belady pages, Wikipedia, Linux kernel docs, GeeksforGeeks LRU cache page</td><td>Used to check facts: replacement steps, dirty bit, FIFO 15 / Optimal 9 / LRU 12 on the textbook string, Belady's string (9 vs 10), stack algorithms, LRU counters and stack, reference bit, clock / second chance, LFU / MFU, compulsory misses, 100 ns vs 10 ms example numbers, Linux active / inactive lists and multi-gen LRU, LRU cache = hash map + doubly linked list.</td></tr>
+    </table>
+    <h3>📊 Question analysis: what is asked most</h3>
+    <ol>
+      <li><b>"Find the number of page faults"</b> for FIFO, LRU or Optimal, given a reference string and 3 or 4 frames (sometimes hits, hit ratio or fault rate): by far the most common pattern. Around 40 of the ~60 Testbook MCQs, plus GATE 2007, 2010, 2012, 2014 (two sets), 2015, 2022, ISRO 2025 and UGC NET 2026.</li>
+      <li><b>Belady's anomaly</b>: what it is and which algorithm suffers from it (FIFO). GeeksforGeeks Q98, BosscoderAcademy, GATE 1992, 2001, 2007, 2009, 2016, 2017 and about 8 Testbook MCQs.</li>
+      <li><b>Optimal</b>: its rule (not used for the longest time in the future), that it gives the fewest faults, and why it cannot be implemented (GATE 2002; Testbook; BosscoderAcademy).</li>
+      <li><b>Comparisons on one string</b> (GATE 2012, 2015; a Testbook comprehension set), including cases where FIFO beats LRU.</li>
+      <li><b>Interview "why" questions</b>: why LRU is better than FIFO, clock / second chance, what modern OSes use (BosscoderAcademy).</li>
+      <li><b>Dirty bit</b> (GATE 1997) and one-line definitions of LFU / MFU (MCQ options, e.g. GATE 2025 Set 2).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) No company page I opened names page replacement, and BosscoderAcademy says its list is for product-based companies, so no question here carries a company name. The topic does appear in placement MCQ practice sets and in this course's roadmap list of top questions. (2) Counting convention: every source I opened counts the first loads into empty frames as faults; OSTEP calls them compulsory (cold-start) misses and also shows a hit rate that ignores them. Questions with preloaded pages (Testbook LRU Q14) do not count those pages. (3) Optimal tie rule: when several pages are never used again, any choice gives the same fault count; the lesson removes the one loaded earliest, so frame contents can differ from other books. (4) Clock numericals use different conventions (reference bit set on load or not, where the hand stops), so the lesson teaches the idea without a clock numerical. (5) Mistakes found on pages: Testbook's "Least Recently Used" page (Q13) says LIFO gives 11 faults on the textbook string; my simulator and a hand trace give 12 (the question's answer, Optimal, is unaffected, and LIFO is not used here). GeeksforGeeks' page replacement article mixes up its LRU example (its steps describe FIFO), so the lesson uses the UIC / Silberschatz numbers. (6) An online visualizer I tested (rosdebbu.github.io) gave 10 faults for Optimal on the textbook string; the correct answer is 9, so it is not linked. The lesson page has its own checker that runs the same code as the animations. (7) Testbook questions marked "wording condensed" were shortened; their numbers, options and answers match the page. Two Testbook questions had five options; they are shown with four (the keyed answer kept). (8) For ISRO CSE 2025, GATE Overflow shows a user's accepted answer (D, 8) but no official key; Testbook's Optimal page has the same string with answer 8, and my simulator agrees. (9) Left out on purpose: GATE 2014 Set 2, 2016 Set 1, 2023 and 2025 Set 1 / Set 2 (too far from placement level, or the exact text / figure could not be copied). (10) Every numerical was checked with a small Node simulator and by hand. 40 questions are tagged ✅.</p>
+  </div>
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+  <div id="bank"></div>
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a></li>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a> · <a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">placementpreparation.io: OS interview questions for freshers</a></li>
+      <li><a href="https://www.placementpreparation.io/cognizant-genc/interview-questions/" target="_blank" rel="noopener">placementpreparation.io: Cognizant GenC</a> · <a href="https://www.placementpreparation.io/capgemini/interview-questions/" target="_blank" rel="noopener">Capgemini</a> · <a href="https://www.placementpreparation.io/deloitte/interview-questions/" target="_blank" rel="noopener">Deloitte</a></li>
+      <li><a href="https://www.bosscoderacademy.com/blog/page-replacement-in-os" target="_blank" rel="noopener">BosscoderAcademy: Page Replacement in OS</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-page-replacement--5eea6a1539140f30f369f346" target="_blank" rel="noopener">Testbook: Page Replacement MCQ quiz</a> · <a href="https://testbook.com/objective-questions/mcq-on-page-replacement-policy--5eea6a1539140f30f369f345" target="_blank" rel="noopener">Page Replacement Policy MCQ quiz</a> · <a href="https://testbook.com/objective-questions/mcq-on-least-recently-used--5eea6a1539140f30f369f348" target="_blank" rel="noopener">Least Recently Used MCQ quiz</a> · <a href="https://testbook.com/objective-questions/mcq-on-optimal-replacement-policy--5eea6a1539140f30f369f34b" target="_blank" rel="noopener">Optimal Replacement Policy MCQ quiz</a></li>
+      <li><a href="https://questions.examside.com/past-years/gate/gate-cse/operating-systems/memory-management" target="_blank" rel="noopener">examside: GATE CSE memory management questions (all years)</a></li>
+      <li>examside GATE pages: <a href="https://questions.examside.com/past-years/gate/question/which-page-replacement-policy-sometimes-leads-to-more-page-f-gate-cse-1992-marks-1-tio1aalrox85nugq.htm" target="_blank" rel="noopener">1992</a> · <a href="https://questions.examside.com/past-years/gate/question/dirty-bit-for-a-page-in-a-page-table-gate-cse-1997-marks-1-fulo1ecsb5bddtj2.htm" target="_blank" rel="noopener">1997</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-a-virtual-memory-system-with-fifo-page-replacement-gate-cse-2001-marks-1-lvvihi5ilkxw0uzm.htm" target="_blank" rel="noopener">2001</a> · <a href="https://questions.examside.com/past-years/gate/question/the-optimal-page-replacement-algorithm-will-select-the-page-gate-cse-2002-marks-1-7lc8sqewczghttkk.htm" target="_blank" rel="noopener">2002</a> · <a href="https://questions.examside.com/past-years/gate/question/a-process-has-been-allocated-3-page-frames-assume-that-none-gate-cse-2007-marks-2-odejfylmjzucmli3.htm" target="_blank" rel="noopener">2007 (Optimal)</a> · <a href="https://questions.examside.com/past-years/gate/question/a-process-has-been-allocated-3-page-frames-assume-that-none-gate-cse-2007-marks-2-q0u1tezjxsvxf2o2.htm" target="_blank" rel="noopener">2007 (LRU − Optimal)</a> · <a href="https://questions.examside.com/past-years/gate/question/a-virtual-memory-system-uses-first-in-first-out-fifo-page-re-gate-cse-2007-marks-2-ujmczrtttiw1tsdv.htm" target="_blank" rel="noopener">2007 (P and Q)</a> · <a href="https://questions.examside.com/past-years/gate/question/in-which-one-of-the-following-page-replacement-policies-bela-gate-cse-2009-marks-1-ofqfcp1xlwz9zrwg.htm" target="_blank" rel="noopener">2009</a> · <a href="https://questions.examside.com/past-years/gate/question/a-system-uses-fifo-policy-for-page-replacement-it-has-4-page-gate-cse-2010-marks-1-shuvsqyl61j9dyo4.htm" target="_blank" rel="noopener">2010</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-the-virtual-page-reference-string-1232413241on-a-de-gate-cse-2012-marks-2-31zpyfft8ga1ee0p.htm" target="_blank" rel="noopener">2012</a> · <a href="https://questions.examside.com/past-years/gate/question/assume-that-there-are-3-page-frames-which-are-initially-empt-gate-cse-2014-set-1-marks-2-xwjhgdh5woxgunj9.htm" target="_blank" rel="noopener">2014 Set 1</a> · <a href="https://questions.examside.com/past-years/gate/question/a-system-uses-3-page-frames-for-storing-process-pages-in-mai-gate-cse-2014-set-3-marks-1-wz1srimtwumb1nlm.htm" target="_blank" rel="noopener">2014 Set 3</a> · <a href="https://questions.examside.com/past-years/gate/question/consider-a-main-memory-with-five-page-frames-and-the-followi-2015-set-1-marks-2-kdva3aiubzlwhwgo.htm" target="_blank" rel="noopener">2015 Set 1</a> · <a href="https://questions.examside.com/past-years/gate/question/in-which-one-of-the-following-page-replacement-algorithms-it-2016-set-2-marks-1-dfpdcsb4v9kun5oh.htm" target="_blank" rel="noopener">2016 Set 2</a> · <a href="https://questions.examside.com/past-years/gate/question/precall-that-beladys-anomaly-is-that-the-page-fault-rate-gate-cse-operating-systems-4lwc0nqt3h9att7x" target="_blank" rel="noopener">2017 Set 1</a> · <a href="https://questions.examside.com/past-years/gate/question/pconsider-a-demand-paging-system-with-four-page-frames-in-gate-cse-theory-of-computation-finite-automata-and-regular-language-xm9l13mkqq3dymnh" target="_blank" rel="noopener">2022</a></li>
+      <li><a href="https://testbook.com/question-answer/recall-that-beladys-anomaly-is-that-the-pag--5dea70d4f60d5d0e31eb412b" target="_blank" rel="noopener">Testbook: GATE CS 2017 Belady's anomaly question</a> · <a href="https://gateoverflow.in/1301/gate-cse-2009-question-9-isro2016-52" target="_blank" rel="noopener">GATE Overflow: GATE 2009 / ISRO 2016</a> · <a href="https://gateoverflow.in/496443/isro-cse-2025-question-56" target="_blank" rel="noopener">ISRO CSE 2025 Q56</a> · <a href="https://gateoverflow.in/544415/ugc-net-cse-june-2026-part-2-question-66" target="_blank" rel="noopener">UGC NET CSE June 2026 Q66</a></li>
+      <li><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/9_VirtualMemory.html" target="_blank" rel="noopener">UIC course notes: Virtual Memory (based on Silberschatz)</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf" target="_blank" rel="noopener">OSTEP: Beyond Physical Memory: Policies (PDF)</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/page-replacement-algorithms-in-operating-systems/" target="_blank" rel="noopener">GeeksforGeeks: Page Replacement Algorithms</a> · <a href="https://www.geeksforgeeks.org/operating-systems/beladys-anomaly-in-page-replacement-algorithms/" target="_blank" rel="noopener">Belady's Anomaly</a> · <a href="https://www.geeksforgeeks.org/system-design/lru-cache-implementation/" target="_blank" rel="noopener">LRU Cache implementation</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Page_replacement_algorithm" target="_blank" rel="noopener">Wikipedia: Page replacement algorithm</a> · <a href="https://docs.kernel.org/admin-guide/mm/multigen_lru.html" target="_blank" rel="noopener">Linux kernel docs: Multi-Gen LRU</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 30 animations</a></p>
+</main>
+<footer>OS Visual Guide · Question bank for Lesson 30</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l30-bank');</script>
+</body>
+</html>

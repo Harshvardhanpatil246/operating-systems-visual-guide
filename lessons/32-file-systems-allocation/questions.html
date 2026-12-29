@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 32 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 32 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 32 (animations)</a>
+  <h1>Lesson 32 Question Bank: File Systems &amp; Allocation Methods</h1>
+  <p class="sub">Every interview, numerical, MCQ and GATE question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> unless a question says otherwise, <b>K = 2¹⁰, M = 2²⁰, G = 2³⁰</b>. Pointers per block <b>n = block size ÷ pointer size</b>; <b>max file size = (direct + n + n² + n³) × block size</b> (use only the levels the inode has). In bit vectors, <b>1 = free, 0 = allocated</b> (Silberschatz).</li>
+      <li><b>MCQ:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on file systems</th></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Basic Q13 "What is a file system in an OS?" (answer names NTFS, FAT32, ext4). Advanced Q16 "What are the benefits of journaling in file systems?" ("recording changes in a log before applying them"; "ext4 and NTFS"). Also RAID, disk scheduling and MBR questions (Lessons 33, 34, 5).</td></tr>
+      <tr><td>placementpreparation.io: Cognizant GenC interview questions</td><td>Technical round, advanced questions: "Explain the concept of journaling in file systems and its benefits." The only company page (of Cognizant, Capgemini, Deloitte) that has a file-system question; Capgemini's and Deloitte's pages have none.</td></tr>
+      <tr><td>placementpreparation.io: OS interview questions for freshers</td><td>Q29 file systems and why important, Q30 file vs directory, Q31 inodes and what they store, Q32 hard vs soft links (then disk scheduling and RAID).</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q28 direct access method, Q77 data consistency with simultaneous I/O (file locking, journaling / write-ahead logging), Q91 basic concept of the file system, Q93 file operations, Q94 bit vector, Q95 File Allocation Table. No inode question.</td></tr>
+      <tr><td>Testbook: File Allocation MCQ quiz; File System MCQ quiz; Bit Vector quiz</td><td>Index block → indexed allocation; FAT in MS-DOS; FAT "as a linked list"; "not a type of file allocation"; journaling = "File saving as transaction"; path; contiguous block address (500 + 25); linked allocation useful bytes (409,200); 256 pointers per 1 KB block; 18 KB file → 5 blocks, 2 KB internal fragmentation; compaction; the GATE 2026 free-list numerical. The Bit Vector page states "If the block is free, the bit is 1".</td></tr>
+      <tr><td>questions.examside.com: GATE CSE "File System IO and Protection" chapter + question pages</td><td>GATE 2004 (i-node max size 2³⁴), 2019 (inode 4.0 GB), 2012 (35 KB), 2014 Set 2 (FAT 99.6), 2017 Set 2 (no external fragmentation → linked, indexed), 2008 (extension of indexed), 2003 (larger blocks), 2002 (what max size depends on), 2026 Set 2 (free list 16417), 1993 (root directory location), and GATE 2022 (contiguous vs linked insert, 153; filed under DBMS on examside). The rest of the chapter is disk timing and disk scheduling (Lesson 33).</td></tr>
+      <tr><td>Adda247: IBPS SO IT Officer Mains memory-based papers (PDFs of the 2022, 2023, 2024 and 2025 exams)</td><td>2024 Q7 "NOT a valid file system format" (FAT84); 2022 Q44 partitioning styles (MBR and GPT); 2023 Q16 HFS maximum file size (2 GB). In the 2025 paper I found no file-system question (it has contiguous memory allocation and Linux commands).</td></tr>
+      <tr><td>OSTEP (file-intro, file-implementation, file-journaling chapters), UIC course notes (Silberschatz chapters 11–12), man7.org (inode(7), symlink(7), ln(1), ls(1)), Microsoft Learn (file system comparison, FAT/HPFS/NTFS overview, ReFS overview), Wikipedia (FAT, exFAT, NTFS, ext4, APFS, HFS)</td><td>Used to check facts: attributes, FCB/inode contents, name kept in the directory, access methods, directory structures, links, allocation pros/cons, FAT, multi-level index, extents, free-space methods, journaling steps and recovery, FAT32 file limit, which file systems journal.</td></tr>
+    </table>
+    <h3>📊 Question analysis: what is asked most</h3>
+    <ol>
+      <li><b>What is a file system / why is it important / examples (NTFS, FAT32, ext4)</b>: the basic opener (Unstop Basic Q13, placementpreparation.io Q29, GeeksforGeeks Q91).</li>
+      <li><b>Journaling and its benefits</b>: asked by Unstop (Advanced), the Cognizant GenC page and GeeksforGeeks Q77; Testbook has an MCQ ("File saving as transaction").</li>
+      <li><b>Inodes, file vs directory, hard vs soft links</b>: placementpreparation.io Q30–Q32 (freshers list).</li>
+      <li><b>Allocation methods and FAT</b>: GeeksforGeeks Q95 and its allocation page, many Testbook MCQs, GATE 2017, 2008, 2022.</li>
+      <li><b>Inode maximum-file-size numericals</b>: the classic GATE numerical (2004, 2012, 2019; 2002 conceptual); Testbook pointer-count MCQs.</li>
+      <li><b>Free space: bit vector, linked list</b>: GeeksforGeeks Q94, Testbook bit-vector page, GATE 2026.</li>
+      <li><b>File operations and direct access</b>: GeeksforGeeks Q93, Q28. <b>Govt exams</b> ask file-system names and limits (IBPS SO: FAT84, MBR/GPT, HFS 2 GB).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) All company information comes from third-party prep sites, not official company material; only the Cognizant GenC page names a file-system question, so only that question carries a company name. (2) Sources disagree on the bit-vector meaning: Silberschatz (UIC notes) and Testbook use 1 = free, OSTEP uses 0 = free. This bank uses 1 = free and says so in each question. (3) Microsoft's tables give different NTFS maximum file sizes (2⁶⁴ − 1 bytes in one table, 256 TB in the ReFS comparison), so the lesson only says "very large". For FAT32, Wikipedia says "4 GB minus 1 byte, or 4,294,967,295 (2³² − 1) bytes" and Microsoft's comparison table rounds it to "4 GiB". (4) The GeeksforGeeks allocation page says the inode stores the file name; OSTEP, man7 and the UIC notes show the name is in the directory, which is what this lesson teaches. (5) GATE answers: examside marks every MCQ option "Correct" on its pages (a display glitch), so the accepted option was taken from examside's written explanation; the numerical keys are examside's "Correct answer is" lines. GATE 2019's text was copied with spacing fixed ("4 kB , and" → "4 kB, and"); GATE 2022's answer 153 depends on the usual counting model (50 reads + 50 writes + 1, and 50 reads + 2 writes), which examside's explanation uses. (6) The IBPS SO papers are memory-based reconstructions by Adda247, not official papers; they have five options, so they are shown as written questions with the options in the text. (7) The Testbook pointer question with duplicate "4 MB" options was not used. (8) Every numerical was checked with a small Node script and by hand. 37 questions are tagged ✅.</p>
+  </div>
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+  <div id="bank"></div>
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://www.placementpreparation.io/cognizant-genc/interview-questions/" target="_blank" rel="noopener">placementpreparation.io: Cognizant GenC interview questions</a> · <a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">OS interview questions for freshers</a> · <a href="https://www.placementpreparation.io/capgemini/interview-questions/" target="_blank" rel="noopener">Capgemini</a> · <a href="https://www.placementpreparation.io/deloitte/interview-questions/" target="_blank" rel="noopener">Deloitte</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a> · <a href="https://www.geeksforgeeks.org/operating-systems/file-allocation-methods/" target="_blank" rel="noopener">File Allocation Methods</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-file-allocation--5eea6a1539140f30f369f312" target="_blank" rel="noopener">Testbook: File Allocation MCQ quiz</a> · <a href="https://testbook.com/objective-questions/mcq-on-file-system--5eea6a1439140f30f369f303" target="_blank" rel="noopener">File System MCQ quiz</a> · <a href="https://testbook.com/objective-questions/mcq-on-bit-vector--5eea6a1539140f30f369f315" target="_blank" rel="noopener">Bit Vector quiz</a></li>
+      <li><a href="https://questions.examside.com/past-years/gate/gate-cse/operating-systems/file-system-io-and-protection" target="_blank" rel="noopener">examside: GATE CSE File System IO and Protection (chapter list)</a></li>
+      <li>examside GATE question pages:
+        <a href="https://questions.examside.com/past-years/gate/question/pa-unix-style-i-node-has-10-direct-pointers-and-one-single-gate-cse-operating-systems-n54wfto3su00gsri" target="_blank" rel="noopener">2004</a> ·
+        <a href="https://questions.examside.com/past-years/gate/question/the-index-node-inode-of-a-unix-like-file-system-has-12-dir-gate-cse-operating-systems-dkvvokeabmm5lo8g" target="_blank" rel="noopener">2019</a> ·
+        <a href="https://questions.examside.com/past-years/gate/question/a-file-system-with-300-g-byte-disk-uses-a-file-descriptor-wi-gate-cse-2012-marks-2-o5o0yclk9u5rmru4.htm" target="_blank" rel="noopener">2012</a> ·
+        <a href="https://questions.examside.com/past-years/gate/question/a-fat-file-allocation-table-based-file-system-is-being-used-gate-cse-2014-set-2-marks-1-4pdyr1y29ojcutgd.htm" target="_blank" rel="noopener">2014 Set 2</a> ·
+        <a href="https://questions.examside.com/past-years/gate/question/pin-a-file-allocation-system-which-of-the-following-alloc-gate-cse-operating-systems-6i0phc8hgd0xi2rr" target="_blank" rel="noopener">2017 Set 2</a> ·
+        <a href="https://questions.examside.com/past-years/gate/question/the-data-blocks-of-a-very-large-file-in-the-unix-file-system-gate-cse-2008-marks-1-7vjbdl0envnfixuj.htm" target="_blank" rel="noopener">2008</a> ·
+        <a href="https://questions.examside.com/past-years/gate/question/using-a-larger-block-size-in-a-fixed-block-size-file-system-gate-cse-2003-marks-1-h2apbcnicglojhwc.htm" target="_blank" rel="noopener">2003</a> ·
+        <a href="https://questions.examside.com/past-years/gate/question/in-the-index-allocation-scheme-of-blocks-to-a-file-the-maxim-gate-cse-2002-marks-2-sxe3tefzvbooatj2.htm" target="_blank" rel="noopener">2002</a> ·
+        <a href="https://questions.examside.com/past-years/gate/question/pconsider-two-files-systems-a-and-b-that-use-contiguous-a-gate-cse-theory-of-computation-finite-automata-and-regular-language-hbislb01y9sg5xtc" target="_blank" rel="noopener">2022</a> ·
+        <a href="https://questions.examside.com/past-years/gate/question/pto-keep-track-of-free-blocks-in-a-file-system-one-of-the-gate-cse-theory-of-computation-finite-automata-and-regular-language-x1zjquuplxnowypx" target="_blank" rel="noopener">2026 Set 2</a> ·
+        <a href="https://questions.examside.com/past-years/gate/question/the-root-directory-of-a-disk-should-be-placed-gate-cse-1993-marks-2-qhax5sfid1oxlkxo.htm" target="_blank" rel="noopener">1993</a></li>
+      <li>Adda247 IBPS SO IT Officer Mains memory-based PDFs:
+        <a href="https://www.adda247.com/jobs/wp-content/uploads/2026/06/23153527/IBPS-SO-IT-Officer-Mains-Memory-Based-2024-Held-on-14-December-2024-1.pdf" target="_blank" rel="noopener">2024 (held 14 Dec 2024)</a> ·
+        <a href="https://www.adda247.com/jobs/wp-content/uploads/2026/05/27151550/IBPS-SO-IT-Officer-Mains-Memory-Based-2023-Held-on-28-January-2024.pdf" target="_blank" rel="noopener">2023 (held 28 Jan 2024)</a> ·
+        <a href="https://www.adda247.com/jobs/wp-content/uploads/2026/06/23153257/IBPS-SO-IT-Officer-Mains-Memory-Based-2022-Held-on-29-January-2023.pdf" target="_blank" rel="noopener">2022 (held 29 Jan 2023)</a></li>
+      <li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf" target="_blank" rel="noopener">OSTEP: Files and Directories (PDF)</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf" target="_blank" rel="noopener">File System Implementation (PDF)</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf" target="_blank" rel="noopener">Crash Consistency: FSCK and Journaling (PDF)</a></li>
+      <li><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/11_FileSystemInterface.html" target="_blank" rel="noopener">UIC course notes: File-System Interface</a> · <a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/12_FileSystemImplementation.html" target="_blank" rel="noopener">File-System Implementation</a> (based on Silberschatz)</li>
+      <li><a href="https://man7.org/linux/man-pages/man7/inode.7.html" target="_blank" rel="noopener">man7.org: inode(7)</a> · <a href="https://man7.org/linux/man-pages/man7/symlink.7.html" target="_blank" rel="noopener">symlink(7)</a> · <a href="https://man7.org/linux/man-pages/man1/ln.1.html" target="_blank" rel="noopener">ln(1)</a> · <a href="https://man7.org/linux/man-pages/man1/ls.1.html" target="_blank" rel="noopener">ls(1)</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows/win32/fileio/filesystem-functionality-comparison" target="_blank" rel="noopener">Microsoft Learn: File System Functionality Comparison</a> · <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/backup-and-storage/fat-hpfs-and-ntfs-file-systems" target="_blank" rel="noopener">Overview of FAT, HPFS, and NTFS</a> · <a href="https://learn.microsoft.com/en-us/windows-server/storage/refs/refs-overview" target="_blank" rel="noopener">ReFS overview</a></li>
+      <li>Wikipedia: <a href="https://en.wikipedia.org/wiki/File_Allocation_Table" target="_blank" rel="noopener">File Allocation Table</a> · <a href="https://en.wikipedia.org/wiki/ExFAT" target="_blank" rel="noopener">exFAT</a> · <a href="https://en.wikipedia.org/wiki/NTFS" target="_blank" rel="noopener">NTFS</a> · <a href="https://en.wikipedia.org/wiki/Ext4" target="_blank" rel="noopener">ext4</a> · <a href="https://en.wikipedia.org/wiki/Apple_File_System" target="_blank" rel="noopener">APFS</a> · <a href="https://en.wikipedia.org/wiki/Hierarchical_File_System_(Apple)" target="_blank" rel="noopener">HFS</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 32 animations</a></p>
+</main>
+<footer>OS Visual Guide · Question bank for Lesson 32</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l32-bank');</script>
+</body>
+</html>

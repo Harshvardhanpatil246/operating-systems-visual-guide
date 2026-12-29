@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 28: Segmentation, Paging vs Segmentation | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 28</h4>
+    <a href="#why">1. Recall + why segmentation</a>
+    <a href="#translate">2. Segment table &amp; translation</a>
+    <a href="#numerical">3. Worked numerical</a>
+    <a href="#protection">4. Protection, sharing, segfault</a>
+    <a href="#fragmentation">5. External fragmentation</a>
+    <a href="#segpaging">6. Segmentation with paging</a>
+    <a href="#differences">7. Paging vs segmentation</a>
+    <a href="#relevance">8. Real world &amp; code</a>
+    <a href="#interview">9. Interview preparation</a>
+    <a href="#gate">10. GATE / Govt corner</a>
+    <a href="#watch">11. Watch more</a>
+    <a href="#revision">12. Quick revision</a>
+    <a href="#practice">13. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Memory Management</span><span class="pill">~40 min</span></div>
+      <h1>Lesson 28: Segmentation, Paging vs Segmentation</h1>
+      <p class="oneliner">In one line: <b>segmentation</b> divides a process into <b>variable-size logical parts called segments</b> (code, data, stack, heap). A logical address is <b>(segment number s, offset d)</b>. A per-process <b>segment table</b> gives a <b>base</b> and a <b>limit</b> for each segment: if <b>d &lt; limit</b>, physical address = <b>base + d</b>; otherwise the hardware <b>traps</b> to the OS.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + why do we need segmentation? <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Paging cuts a program blindly into equal pages. A programmer sees parts.</p>
+      <div data-scene="why-seg"></div>
+      <div class="explain">
+        <p><b>Quick recall (Lessons 25–27):</b> the CPU makes <b>logical (virtual) addresses</b>; the <b>MMU</b> (memory management unit) turns them into <b>physical addresses</b>. With one <b>base (relocation) register</b> and one <b>limit register</b>, the whole process sits in one block: the MMU checks <i>logical address &lt; limit</i>, then adds the base (Lesson 25). One block per process leads to <b>external fragmentation</b> (Lesson 26). <b>Paging</b> (Lesson 27) cuts the process into <b>fixed-size pages</b> placed in any free <b>frames</b>, with a <b>page table</b> and an address <b>(p, d)</b>: no external fragmentation, but some <b>internal fragmentation</b> in the last page.</p>
+        <ul>
+          <li><b>Programmer's view:</b> a program is <b>parts</b>: code (<code>main()</code>, functions), global data, heap, stack (Lesson 7 memory layout). Paging can put the end of the code and the start of the data in the same page.</li>
+          <li><b>One base–limit pair wastes RAM:</b> the unused gap between heap and stack must also sit in memory. OSTEP calls segmentation "generalized base/bounds": <i>"why not have a base and bounds pair per logical segment of the address space?"</i> (bounds = limit).</li>
+          <li><b>Segment</b> = a <b>variable-size logical unit</b>: code, data, stack, heap, even one function or array. Each segment is <b>one block inside</b>; different segments can be <b>anywhere</b> in RAM (GeeksforGeeks: segments "can be stored in non-contiguous physical memory locations").</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="translate">
+      <h2>2. The segment table and address translation <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Logical address = (s, d). Check d &lt; limit, then add the base.</p>
+      <div data-scene="seg-table"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Segment s</th><th>Holds</th><th>Base</th><th>Limit (length)</th><th>Physical addresses</th></tr>
+          <tr><td>0</td><td>Code</td><td>2000</td><td>1200</td><td>2000 – 3199</td></tr>
+          <tr><td>1</td><td>Global data</td><td>5000</td><td>300</td><td>5000 – 5299</td></tr>
+          <tr><td>2</td><td>Stack</td><td>7400</td><td>600</td><td>7400 – 7999</td></tr>
+          <tr><td>3</td><td>Heap</td><td>3500</td><td>800</td><td>3500 – 4299</td></tr>
+        </table>
+<pre>CPU ──(s, d)──▶ MMU: 1. row s of the segment table → base, limit
+                     2. is d &lt; limit ?
+                          YES → physical address = base + d → RAM
+                          NO  → TRAP to the OS → program usually stopped ("segmentation fault")</pre>
+        <ul>
+          <li><b>Base</b> = where the segment starts in RAM. <b>Limit</b> = its <b>length</b> (not the end address). Valid offsets: <b>0 to limit − 1</b>; last valid address = base + limit − 1.</li>
+          <li>OSTEP's hardware check: <i>"if (Offset &gt;= Bounds[Segment]) RaiseException(PROTECTION_FAULT) else PhysAddr = Base[Segment] + Offset"</i>.</li>
+          <li>The OS keeps <b>one segment table per process</b>; on a context switch (Lesson 9) the segment information of the new process is loaded (OSTEP: the segment registers "must be saved and restored").</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="numerical">
+      <h2>3. Worked numerical: segment table translation <span class="pill must">🔴 Placement MCQs + GATE</span></h2>
+      <p class="sub">Method: 1) find row s · 2) check d &lt; limit · 3) only then add the base.</p>
+      <div data-scene="seg-numerical"></div>
+      <div class="explain">
+        <p><b>Solved example (table from section 2):</b></p>
+        <table>
+          <tr><th>Logical (s, d)</th><th>Row s: base, limit</th><th>Check d &lt; limit</th><th>Result</th></tr>
+          <tr><td>(0, 450)</td><td>2000, 1200</td><td>450 &lt; 1200 ✔</td><td>2000 + 450 = <b>2450</b></td></tr>
+          <tr><td>(2, 120)</td><td>7400, 600</td><td>120 &lt; 600 ✔</td><td>7400 + 120 = <b>7520</b></td></tr>
+          <tr><td>(1, 350)</td><td>5000, 300</td><td>350 &lt; 300 ✖</td><td><b>Trap</b></td></tr>
+          <tr><td>(3, 799)</td><td>3500, 800</td><td>799 &lt; 800 ✔</td><td>3500 + 799 = <b>4299</b> (last byte of the heap)</td></tr>
+          <tr><td>(3, 800)</td><td>3500, 800</td><td>800 &lt; 800 ✖</td><td><b>Trap</b> ⚠️ d = limit is already outside</td></tr>
+        </table>
+        <p><b>Exam example (ISRO Scientist CS 2014, Testbook):</b> segment 2 has base 1527 and limit 498; logical address (2, 1000) → 1000 &lt; 498 ✖ → <b>"A trap is generated"</b>. The wrong option "2527" = 1527 + 1000 (the check was skipped).</p>
+        <p><b>Testbook MCQ:</b> segment 1 has base 2200 and length 15; &lt;1, 10&gt; → 10 &lt; 15 ✔ → <b>2210</b>.</p>
+        <p><b>Logical address bits</b> = log₂(number of segments) + log₂(maximum segment size). Example (ISRO 2015): 32 segments of 1 KB → 5 + 10 = <b>15 bits</b>.</p>
+        <p style="color:var(--muted)">Every number on this page and in the animations was checked with a small Node script and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="protection">
+      <h2>4. Protection, sharing, and the segmentation fault <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="protect-share"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Protection bits</b> per segment: read / write / execute. OSTEP's example: Code = Read-Execute, Heap = Read-Write, Stack = Read-Write. Writing to a read-only segment → <i>"the hardware should raise an exception"</i> → trap.</li>
+          <li><b>Sharing:</b> two processes of the same program (Lesson 7) put the <b>same base</b> in their code entries → <b>one copy</b> of the code in RAM. Safe because it is <b>read-only</b>. OSTEP: <i>"code sharing is common and still in use in systems today"</i>.</li>
+          <li><b>Example:</b> 3 users run an editor with a 1200 KB code segment → 3 × 1200 = 3600 KB without sharing, 1200 KB with sharing (2400 KB saved).</li>
+          <li><b>Segmentation fault today:</b> an illegal access traps and the program is killed. On Linux the signal is <b>SIGSEGV</b> (man7.org: "Invalid memory reference", signal 11). On Windows: <b>access violation</b>. On 64-bit x86, segmentation is mostly switched off (Wikipedia: x86-64 "does not use segmentation in long mode"), so <b>paging</b> does the check, but the old name stayed.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="fragmentation">
+      <h2>5. External fragmentation (and no internal) <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="ext-frag"></div>
+      <div class="explain">
+<pre>RAM:  | OS | A 500 | free 300 | B 400 | free 700 | C 400 | free 500 |     (KB)
+Free total = 300 + 700 + 500 = 1500 KB, biggest hole = 700 KB
+New segment of 1000 KB → cannot be loaded   →  EXTERNAL fragmentation
+After compaction: one 1500 KB hole → it fits, 500 KB left</pre>
+        <ul>
+          <li><b>External fragmentation: yes.</b> Variable-size segments leave odd-size holes. OSTEP: <i>"physical memory quickly becomes full of little holes of free space, making it difficult to allocate new segments"</i>.</li>
+          <li><b>Fix 1: compaction</b>: move segments together. OSTEP: <i>"compaction is expensive"</i> (copying takes memory work and CPU time). <b>Fix 2:</b> first fit / best fit (Lesson 26) reduce it, but OSTEP: <i>"external fragmentation will still exist"</i>.</li>
+          <li><b>Internal fragmentation: no.</b> Each segment gets exactly its size (GeeksforGeeks: "Memory is allocated according to the actual size of segments"). Paging: a 10 KB part in 4 KB pages → 3 pages = 12 KB → 2 KB wasted inside.</li>
+          <li>Testbook MCQ: "Which of the following memory allocation scheme suffers from External fragmentation?" → <b>Segmentation</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="segpaging">
+      <h2>6. Segmentation with paging (segmented paging) <span class="pill gate">🎯 Short</span></h2>
+      <div data-scene="seg-paging"></div>
+      <div class="explain">
+        <ul>
+          <li>Each <b>segment is cut into pages</b>. A segment-table entry points to <b>that segment's page table</b>. Logical address = <b>(s, p, d)</b>.</li>
+          <li><b>Translation:</b> s → segment table (limit check) → page table of segment s → p → frame → <b>frame × page size + d</b>.</li>
+        </ul>
+        <table>
+          <tr><th>Step</th><th>Work (page size 1 KB = 1024 bytes; byte 2100 of segment 1; segment 1 limit 3000)</th></tr>
+          <tr><td>Limit check</td><td>2100 &lt; 3000 ✔</td></tr>
+          <tr><td>Split the offset</td><td>2100 = 2 × 1024 + 52 → <b>p = 2, d = 52</b></td></tr>
+          <tr><td>Page table of segment 1</td><td>page 2 → <b>frame 5</b></td></tr>
+          <tr><td>Physical address</td><td>5 × 1024 + 52 = <b>5172</b></td></tr>
+        </table>
+        <ul>
+          <li><b>Why:</b> pages fit any free frame → segments no longer need one big hole; protection and sharing stay per segment. Cost: a little internal fragmentation in the last page of each segment (segment 1 here: 3 pages = 3072 bytes, 72 bytes unused).</li>
+          <li><b>History, one line:</b> Multics (an early OS from the 1960s) combined paging and segmentation (OSTEP); Intel's 32-bit x86 (the processor family in most PCs) offers "both pure segmentation and segmentation with paging" (UIC notes on Silberschatz); 64-bit x86 mostly uses paging alone (Wikipedia).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="differences">
+      <h2>7. Paging vs segmentation <span class="pill must">🔴 Most asked</span></h2>
+      <div data-scene="pg-vs-seg"></div>
+      <table>
+        <tr><th>Point</th><th>Paging</th><th>Segmentation</th></tr>
+        <tr><td>Unit</td><td><b>Page</b>: fixed size</td><td><b>Segment</b>: variable size</td></tr>
+        <tr><td>Size decided by</td><td>Hardware (one page size)</td><td>The program's structure (compiler / programmer)</td></tr>
+        <tr><td>How it cuts</td><td>Blindly, every page-size bytes</td><td>By meaning: code, data, stack, heap</td></tr>
+        <tr><td>Visible to programmer?</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Logical address</td><td>(p, d)</td><td>(s, d)</td></tr>
+        <tr><td>Table</td><td>Page table: page → frame</td><td>Segment table: base + limit</td></tr>
+        <tr><td>Check per access</td><td>Valid page; offset always fits</td><td><b>d &lt; limit</b>, else trap</td></tr>
+        <tr><td>Fragmentation</td><td><b>Internal</b>, no external</td><td><b>External</b>, no internal</td></tr>
+        <tr><td>Finding space</td><td>Any free frame</td><td>A hole big enough; maybe compaction</td></tr>
+        <tr><td>Protection / sharing</td><td>Per page</td><td>Per segment: more natural</td></tr>
+        <tr><td>Speed (GeeksforGeeks' table)</td><td>Faster</td><td>Slower</td></tr>
+      </table>
+      <p><b>Honest note on speed:</b> GeeksforGeeks lists paging as faster without giving a reason; OSTEP says the segmentation arithmetic itself is "fast". The real extra cost of segmentation is managing free memory (finding a big enough hole, compaction). Say that if the interviewer asks "why".</p>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="relevance">
+      <h2>8. Real-world example and practical relevance</h2>
+<pre>#include &lt;stdio.h&gt;
+int main(void) {
+    int *p = NULL;   // p points to address 0: not a valid address for this process
+    *p = 5;          // write there → invalid memory reference
+    printf("after\n");
+}</pre>
+      <ul>
+        <li><b>Run it:</b> the program crashes and the shell prints <b>Segmentation fault</b>. (This exact program was compiled and run for this lesson; Git Bash printed "Segmentation fault".)</li>
+        <li><b>Linux:</b> the kernel sends <b>SIGSEGV</b>, "Invalid memory reference"; default action: end the process and dump core (man7.org signal(7)). <b>Windows:</b> an access violation (<code>STATUS_ACCESS_VIOLATION</code>, Wikipedia).</li>
+        <li><b>Common causes</b> (Wikipedia): dereferencing a NULL pointer, using a freed pointer, a buffer overflow, a <b>stack overflow</b> (recursion without a base case, Lesson 7), writing to read-only memory.</li>
+        <li><b>Historical name:</b> OSTEP: <i>"Humorously, the term persists, even on machines with no support for segmentation at all."</i> Wikipedia: "On systems using only paging, an invalid page fault generally leads to a segmentation fault." (Page faults: Lesson 29.)</li>
+        <li><b>At work:</b> segfault = your bug (bad pointer, out-of-bounds array, deep recursion), not an OS bug. Read-only code means a bad pointer cannot rewrite instructions. Shared read-only code saves RAM when many processes run the same program.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="interview">
+      <h2>9. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Segmentation is a memory-management technique where a process is divided into variable-sized segments that match its logical parts, like code, data, stack and heap. A logical address is a pair: segment number and offset. Each process has a segment table with a base and a limit for every segment. The MMU checks that the offset is less than the limit and adds the base to get the physical address; otherwise it traps to the OS."</p>
+      <h3>🗣️ 30-second answer (paging vs segmentation)</h3>
+      <p class="say">"Both are non-contiguous memory-management techniques, but they cut memory differently. Paging divides a process into fixed-size pages that go into equal-size frames; the size is set by the hardware and is invisible to the programmer. The address is page number plus offset, translated through a page table. It has no external fragmentation but some internal fragmentation in the last page. Segmentation divides a process into variable-size logical segments such as code, data and stack, so it matches the programmer's view. The address is segment number plus offset; the segment table gives a base and a limit, and an offset beyond the limit traps. It has no internal fragmentation but suffers from external fragmentation. Protection and sharing are more natural per segment. Many systems combined both as segmented paging, and today's 64-bit systems rely mainly on paging."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is segmentation in memory management? (placementpreparation.io freshers list, Q22)</summary>Dividing a process into variable-sized logical segments (code, data, stack, heap), each stored as one block but anywhere in RAM, translated with a per-process segment table of base and limit.</details>
+      <details class="qa"><summary>Q2. Explain paging and segmentation. (placementpreparation.io Capgemini page)</summary>Paging: fixed-size pages → frames via a page table, address (p, d), internal fragmentation only. Segmentation: variable-size logical segments, address (s, d), segment table with base and limit, external fragmentation only.</details>
+      <details class="qa"><summary>Q3. What is the difference between paging and segmentation? (placementpreparation.io Q24; GeeksforGeeks Q86)</summary>Fixed vs variable size; hardware vs program decides; invisible vs visible; (p, d) vs (s, d); page table vs segment table; internal vs external fragmentation. See the table in section 7.</details>
+      <details class="qa"><summary>Q4. What is a segment table? What is in each entry?</summary>A per-process table with one entry per segment: base (start in RAM), limit (length), and often protection bits (read / write / execute).</details>
+      <details class="qa"><summary>Q5. How is a logical address translated in segmentation?</summary>Take s → entry s → check d &lt; limit → physical = base + d; otherwise trap to the OS.</details>
+      <details class="qa"><summary>Q6. Which fragmentation does segmentation suffer from, and why?</summary>External: variable-size segments leave odd-size holes, and a segment needs one contiguous hole. No internal: each segment gets exactly its size.</details>
+      <details class="qa"><summary>Q7. What is segmentation with paging?</summary>Each segment is divided into pages; the segment table points to a page table per segment; address (s, p, d). Removes external fragmentation of segments and keeps the logical view.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>What if the offset equals the limit?</summary>Trap. Valid offsets are 0 to limit − 1.</details>
+      <details class="qa"><summary>Is a segment stored contiguously? Is the whole process?</summary>Each segment is one contiguous block; the process as a whole is not (segments can be anywhere).</details>
+      <details class="qa"><summary>Who decides the segments?</summary>The compiler, from the program's structure (ISRO 2023: the compiler assigns segment numbers to code and data segments).</details>
+      <details class="qa"><summary>Can two processes share a segment?</summary>Yes: both segment tables point to the same base; the shared segment is read-only code.</details>
+      <details class="qa"><summary>Which is used more today?</summary>Paging. 64-bit x86 hardly uses segmentation (Wikipedia); paging avoids external fragmentation because any free frame fits.</details>
+      <details class="qa"><summary>Does "segmentation fault" mean Linux uses segmentation?</summary>No, the name is historical (OSTEP). The invalid access is caught by the memory hardware (paging on x86-64) and the kernel sends SIGSEGV.</details>
+      <details class="qa"><summary>Why is the segment table sometimes paged? (GATE 1995)</summary>With many segments it becomes too large to fit in one page; storing it contiguously would bring back external fragmentation, so it is paged too.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"Segmentation has internal fragmentation." It has <b>external</b>; paging has <b>internal</b>.</li>
+          <li>Adding base + d <b>without</b> checking the limit first.</li>
+          <li>Treating the limit as the <b>end address</b>. It is the <b>length</b>; the end is base + limit − 1.</li>
+          <li>Saying d = limit is valid. It traps.</li>
+          <li>"A segment is just a page with another name." Pages are fixed and blind; segments are variable and logical.</li>
+          <li>"Segmentation fault means the OS uses segmentation." Historical name.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="gate">
+      <h2>10. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 1995 (Q1.7):</b> in a paged segmented scheme, the segment table itself must have a page table because → <b>the segment table is often too large to fit in one page</b> (GATE Overflow key A; examside A).</li>
+        <li><b>GATE CS 1999 (part a):</b> segmented paging, 2^16-byte virtual space, 8 equal segments, 2-byte page-table entries; minimum page size so a segment's page table fits in one page → <b>128 bytes</b> (segment = 2^13 B; table = 2^(14−k) B ≤ 2^k → k ≥ 7).</li>
+        <li><b>ISRO Scientist CS 2014:</b> segment 2 (base 1527, limit 498), offset 1000 → <b>a trap is generated</b>.</li>
+        <li><b>ISRO 2015:</b> 32 segments, each 1 KB → logical address = <b>15 bits</b>.</li>
+        <li><b>ISRO Scientist CS 2023:</b> who assigns segment numbers to code and data segments? → <b>Compiler</b>.</li>
+        <li><b>NIELIT 2017 (Dec), Scientific Assistant A:</b> non-contiguous allocation splits a program into blocks called ____ loaded into non-adjacent holes → <b>Segments</b>.</li>
+        <li><b>Testbook MCQs:</b> external fragmentation → <b>Segmentation</b>; "extension of … relocation limit registers" → <b>Segmentation</b>; in segmented paging the NOT-true statement is "<b>Segmentation is applied on Paging</b>".</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block links-list" id="watch">
+      <h2>11. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=dz9Tk6KCMlQ" target="_blank" rel="noopener">Gate Smashers: L-5.17 Segmentation Vs Paging | Segmentation Working (YouTube, Hindi)</a></td><td>Board lecture on how segmentation works and how it differs from paging. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=Nng4G6JKGQo" target="_blank" rel="noopener">5 Minutes Engineering: Segmentation (Detailed Explanation) (YouTube, Hindi)</a></td><td>Segment table and translation, step by step. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=segmentation+vs+paging+operating+system" target="_blank" rel="noopener">YouTube search: segmentation vs paging</a></td><td>This is a <b>search link</b>, not a checked video.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/segmentation-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Segmentation in Operating System</a></td><td>Definition, segment table, translation, advantages and disadvantages.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/difference-between-paging-and-segmentation/" target="_blank" rel="noopener">GeeksforGeeks: Difference between Paging and Segmentation</a></td><td>The full comparison table.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-segmentation.pdf" target="_blank" rel="noopener">OSTEP: Segmentation chapter (PDF)</a></td><td>Free textbook chapter: base/bounds per segment, the limit check, protection bits, sharing, external fragmentation. Optional.</td></tr>
+        <tr><td><a href="https://en.wikipedia.org/wiki/Segmentation_fault" target="_blank" rel="noopener">Wikipedia: Segmentation fault</a></td><td>What a segfault is today, SIGSEGV, common causes in C.</td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="revision">
+      <h2>12. Quick revision</h2>
+      <ol>
+        <li><b>Segmentation</b> = process divided into <b>variable-size logical segments</b> (code, data, stack, heap). Each segment is contiguous; segments can be anywhere.</li>
+        <li>Logical address <b>(s, d)</b>. <b>Segment table</b> per process: <b>base + limit</b> (+ protection bits).</li>
+        <li><b>If d &lt; limit → physical = base + d; else trap.</b> Offsets run 0 to limit − 1.</li>
+        <li><b>External fragmentation yes, internal no</b> (paging: the opposite). Fixes: compaction, first/best fit, or <b>segmented paging</b> (s → page table → frame).</li>
+        <li><b>Paging vs segmentation:</b> fixed vs variable, hardware vs program decides, invisible vs visible, (p, d) vs (s, d). "Segmentation fault" today is a historical name; 64-bit x86 uses paging.</li>
+      </ol>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="practice">
+      <h2>13. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is segmentation? Use the words <i>segment</i>, <i>logical part</i>, <i>segment table</i>, <i>base</i> and <i>limit</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Segmentation divides a process into <b>segments</b>: variable-size <b>logical parts</b> of the program such as code, data, stack and heap. Each segment is one block in RAM, but different segments can be anywhere. The OS keeps a <b>segment table</b> per process; each entry has a <b>base</b> (where the segment starts in RAM) and a <b>limit</b> (its length). A logical address (s, d) is legal only if d &lt; limit; then physical = base + d, otherwise the hardware traps.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Paging already removes external fragmentation. Give <b>two</b> reasons why segmentation was still useful.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(1) It matches the <b>programmer's view</b>: code, data, stack and heap are separate parts, while paging cuts blindly (one page can mix the end of the code and the start of the data). (2) <b>Protection and sharing per part</b>: the code segment can be read-only and shared by many processes, while data and stack stay private and writable. (Also: a base/limit pair per segment means the unused gap between heap and stack takes no RAM.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> Segment table: 0 → base 1000, limit 500; 1 → base 4000, limit 250; 2 → base 2500, limit 1000. Translate (a) (0, 499) (b) (1, 250) (c) (2, 999) (d) (2, 1200) (e) (1, 100), or write "trap". Show the check.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) 499 &lt; 500 ✔ → 1000 + 499 = <b>1499</b>. (b) 250 &lt; 250 ✖ → <b>trap</b> (d = limit). (c) 999 &lt; 1000 ✔ → 2500 + 999 = <b>3499</b>. (d) 1200 &lt; 1000 ✖ → <b>trap</b>. (e) 100 &lt; 250 ✔ → 4000 + 100 = <b>4100</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Compare paging and segmentation on six points: unit size, who decides the size, visibility to the programmer, logical address, table, fragmentation.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Paging: <b>fixed</b> pages · size set by the <b>hardware</b> · <b>invisible</b> · (p, d) · <b>page table</b> (page → frame) · <b>internal</b> fragmentation, no external. Segmentation: <b>variable</b> segments · size from the <b>program/compiler</b> · <b>visible</b> · (s, d) · <b>segment table</b> (base, limit) · <b>external</b> fragmentation, no internal.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> Your C program crashes with "Segmentation fault". What does it mean? Give two causes. Your friend says "so Linux on my 64-bit laptop manages memory with segmentation". Right or wrong?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">It means the program accessed memory it is not allowed to access; the hardware trapped and the OS killed it (Linux sends SIGSEGV, "Invalid memory reference"). Causes: dereferencing a NULL pointer, using a freed pointer, a buffer overflow, a stack overflow from deep recursion, writing to read-only memory. The friend is <b>wrong</b>: on 64-bit x86, segmentation is mostly switched off and memory is managed with paging; the name "segmentation fault" is historical.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="a">
+        <b>M1.</b> Which of the following memory allocation schemes suffers from external fragmentation?
+        <div class="opts"><button data-k="a">(a) Segmentation</button><button data-k="b">(b) Pure demand paging</button><button data-k="c">(c) Swapping</button><button data-k="d">(d) Paging</button></div>
+        <div class="feedback explain">Answer: <b>(a) Segmentation</b>. Variable-size segments leave holes between them. (Testbook MCQ.)</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> A segment has base 4300 and limit 400. The CPU generates offset 400 in this segment. What happens?
+        <div class="opts"><button data-k="a">(a) Physical address 4700 is accessed</button><button data-k="b">(b) Physical address 4699 is accessed</button><button data-k="c">(c) A trap is generated</button><button data-k="d">(d) Physical address 4300 is accessed</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Valid offsets are 0 to 399, and 400 &lt; 400 is false. (Offset 399 would map to 4699.)</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> In pure segmentation, a logical address consists of:
+        <div class="opts"><button data-k="a">(a) A page number and an offset</button><button data-k="b">(b) A segment number and an offset</button><button data-k="c">(c) A frame number and an offset</button><button data-k="d">(d) A base and a limit</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>: (s, d). Base and limit are stored in the segment table, not in the address.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../27-paging-page-table-tlb/">← Lesson 27: Paging, Page Table, TLB</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../29-virtual-memory-demand-paging/">Lesson 29: Virtual Memory, Demand Paging, Page Fault →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

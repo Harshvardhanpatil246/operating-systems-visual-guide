@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 32: File Systems &amp; Allocation Methods | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 32</h4>
+    <a href="#why">1. Recall + why we need it</a>
+    <a href="#what">2. File, attributes, inode</a>
+    <a href="#access">3. Access methods</a>
+    <a href="#directory">4. Directories &amp; links</a>
+    <a href="#allocation">5. Contiguous &amp; linked (FAT)</a>
+    <a href="#indexed">6. Indexed allocation</a>
+    <a href="#inode">7. Inode: max file size</a>
+    <a href="#freespace">8. Free-space management</a>
+    <a href="#journaling">9. Journaling</a>
+    <a href="#filesystems">10. FAT32, NTFS, ext4…</a>
+    <a href="#differences">11. Important differences</a>
+    <a href="#relevance">12. Real world &amp; code</a>
+    <a href="#interview">13. Interview preparation</a>
+    <a href="#gate">14. GATE / Govt corner</a>
+    <a href="#watch">15. Watch more</a>
+    <a href="#revision">16. Quick revision</a>
+    <a href="#practice">17. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill must">🔴 Allocation methods + journaling: MUST LEARN</span><span class="pill">Module 7 · Storage &amp; Files</span><span class="pill">~45 min</span></div>
+      <h1>Lesson 32: File Systems &amp; Allocation Methods</h1>
+      <p class="oneliner">In one line: a <b>file system</b> is the part of the OS that <b>stores, names and finds files</b> on a disk. It keeps each file's record card, the <b>file control block</b> (Unix: <b>inode</b>), arranges names in <b>directories</b>, decides which disk blocks a file gets (<b>contiguous</b>, <b>linked</b> or <b>indexed</b>), tracks <b>free space</b>, and uses a <b>journal</b> to survive crashes.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + why do we need it? <span class="pill imp">🟡 Important</span></h2>
+      <div class="explain">
+        <p><b>Quick recall:</b> Lesson 4: programs never touch the disk directly; they ask the kernel with <b>system calls</b> such as <code>open</code>, <code>read</code>, <code>write</code>, <code>close</code>. Lesson 5: a disk is split into <b>partitions</b> (C:, D:), and the <b>MBR / GPT</b> partition table says where each starts. Module 6: <b>RAM</b> is fast but forgets everything when the power goes off.</p>
+        <p><b>Today's question:</b> inside one partition, when you save <code>resume.pdf</code>, where do its bytes go, and how does the OS find them again tomorrow?</p>
+        <ul>
+          <li>A <b>disk</b> (HDD or SSD) is <b>secondary storage</b>: slower than RAM but <b>non-volatile</b> (keeps data without power).</li>
+          <li>The OS sees a partition as a row of numbered <b>blocks</b> of equal size ("from 512 bytes to 4K or larger", UIC course notes based on Silberschatz). Windows calls them <b>clusters</b>. It always reads or writes a <b>whole block</b>.</li>
+          <li>Without a file system you would have to remember "my resume starts at block 81,245". The file system gives <b>names and folders</b>, finds blocks fast, lets thousands of files <b>share</b> one disk, tracks <b>free space</b>, <b>protects</b> files with permissions and keeps the disk <b>consistent after a crash</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="what">
+      <h2>2. File, attributes, file control block (inode), operations <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">A file is named data. The file system keeps a record card for each file and lets programs use it only through system calls.</p>
+      <div data-scene="what"></div>
+      <div class="explain">
+        <ul>
+          <li><b>File</b> = a named collection of related data on secondary storage. OSTEP (a free OS textbook): "A file is simply a linear array of bytes".</li>
+          <li><b>File system</b>: Unstop: "A file system allows you to store and find data on your hard disk drives, flash memory cards, and other storage media. Examples of file systems are NTFS, FAT32 and ext4."</li>
+        </ul>
+        <table>
+          <tr><th>Attribute (metadata)</th><th>Example for resume.pdf</th></tr>
+          <tr><td><b>Name</b></td><td>resume.pdf (kept in the directory)</td></tr>
+          <tr><td><b>Identifier</b></td><td>inode number 23</td></tr>
+          <tr><td><b>Type</b></td><td>PDF (Windows uses extensions: .pdf, .exe, .txt)</td></tr>
+          <tr><td><b>Location</b></td><td>blocks 3, 4, 5</td></tr>
+          <tr><td><b>Size</b> · <b>Owner</b></td><td>10 KB · asha</td></tr>
+          <tr><td><b>Protection</b></td><td>rw-r--r-- (who may read / write / execute)</td></tr>
+          <tr><td><b>Time and date</b></td><td>created, last modified, last accessed</td></tr>
+        </table>
+        <ul>
+          <li>The <b>file control block (FCB)</b> holds these attributes plus where the blocks are. <b>Unix/Linux: the inode</b> ("index node", OSTEP); <b>NTFS: the Master File Table (MFT)</b>. man7.org: "Each file has an inode containing metadata about the file" (type and mode, owner, group, size, timestamps, <b>link count</b>, block pointers).</li>
+          <li>⚠️ <b>The name is NOT in the inode.</b> A directory stores (name, inode number) pairs (OSTEP).</li>
+        </ul>
+        <table>
+          <tr><th>Operation</th><th>What it does</th><th>Linux system call</th></tr>
+          <tr><td>Create</td><td>New FCB + directory entry</td><td><code>open</code> with O_CREAT (or <code>creat</code>)</td></tr>
+          <tr><td>Open</td><td>Find the file, check permission, copy the FCB into memory, return a <b>file descriptor</b> (Windows: file handle)</td><td><code>open</code></td></tr>
+          <tr><td>Read / Write</td><td>Copy bytes at the current position</td><td><code>read</code> / <code>write</code></td></tr>
+          <tr><td>Seek</td><td>Move the current position</td><td><code>lseek</code></td></tr>
+          <tr><td>Close · Delete · Truncate</td><td>Free the descriptor · remove the name (blocks freed when no name is left) · cut the size</td><td><code>close</code> · <code>unlink</code> · <code>truncate</code></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="access">
+      <h2>3. Access methods: how a program reads a file <span class="pill imp">🟡 Important</span></h2>
+      <div class="explain">
+        <table>
+          <tr><th>Method</th><th>One-line idea</th><th>Example</th></tr>
+          <tr><td><b>Sequential</b></td><td>Read records in order ("read next")</td><td>Reading a log file line by line; a song from the start</td></tr>
+          <tr><td><b>Direct (random)</b></td><td>Jump straight to record n ("read n")</td><td>A database reading record 5000; Java <code>RandomAccessFile.seek()</code></td></tr>
+          <tr><td><b>Indexed</b></td><td>Look the key up in an index, then jump</td><td>A book's index; finding a student by roll number</td></tr>
+        </table>
+        <p>GeeksforGeeks: direct access "allows data to be read or written directly at any location". UIC notes: sequential access is easy to imitate on a direct-access file; the reverse is "complicated and inefficient".</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="directory">
+      <h2>4. Directory structures, hard links and soft links <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="directory"></div>
+      <div class="explain">
+<pre>1) SINGLE-LEVEL         2) TWO-LEVEL                 3) TREE                    4) ACYCLIC GRAPH
+   [ root ]                [ master ]                       /                     tree + links:
+  /  |  |  \               /        \                 home     bin               ravi's folder ALSO
+ a   b  c  notes        [asha]     [ravi]            /    \      |               points to asha's
+                        /   \      /    \         asha    ravi   ls              resume.pdf
+                     notes  cv  notes   a.c        |       |                     (no cycles)
+                                               resume.pdf notes.txt</pre>
+        <table>
+          <tr><th>Structure</th><th>Good</th><th>Problem</th></tr>
+          <tr><td><b>Single-level</b></td><td>Very simple</td><td>Every name must be unique</td></tr>
+          <tr><td><b>Two-level</b> (master + one per user)</td><td>Same name for different users</td><td>No sub-folders, hard to share</td></tr>
+          <tr><td><b>Tree</b> (Windows, Linux)</td><td>Folders in folders; absolute path <code>/home/asha/resume.pdf</code>, relative path <code>resume.pdf</code></td><td>One file can't be in two folders</td></tr>
+          <tr><td><b>Acyclic graph</b></td><td>Sharing through links</td><td>Must prevent cycles</td></tr>
+        </table>
+        <ul>
+          <li><b>Hard link</b> = another name for the <b>same inode</b> (man7: "a reference to the same inode number"). The data is freed only when the <b>link count</b> becomes 0. man7: hard links "may not refer to directories" and "may not refer to files on different filesystems".</li>
+          <li><b>Soft (symbolic) link</b> = a small file whose content is "the pathname of another file" (man7). It breaks ("dangling") if the target is deleted, but "may refer to directories and may cross filesystem boundaries".</li>
+          <li>Linux: <code>ln target name</code> (hard), <code>ln -s target name</code> (soft), <code>ls -i</code> shows inode numbers.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="allocation">
+      <h2>5. Allocation methods (1): contiguous and linked (FAT) <span class="pill must">🔴 Most asked</span></h2>
+      <p class="sub">Silberschatz: "There are three major methods of storing files on disks: contiguous, linked, and indexed."</p>
+      <div data-scene="allocation"></div>
+      <div class="explain">
+        <p>Two words first (same as Lesson 26, for memory): <b>external fragmentation</b> = enough free space in total, but in small gaps, so a big request does not fit; <b>internal fragmentation</b> = space wasted inside an allocated block (an 18 KB file with 4 KB blocks uses 5 blocks and wastes 2 KB). Internal fragmentation happens in <b>all three</b> methods.</p>
+<pre>Contiguous:  block 0  1 [2  3  4][5  6  7  8] 9 10 11 [12 13 14 15]
+                          A (2,3)    B (5,4)              C (12,4)        free: 0, 1, 9, 10, 11
+Linked:      D = 9 ──► 0 ──► 11 ──► 1 ──► end
+FAT:         FAT[9] = 0   FAT[0] = 11   FAT[11] = 1   FAT[1] = end    (directory: D starts at 9)</pre>
+        <table>
+          <tr><th></th><th>Contiguous</th><th>Linked</th></tr>
+          <tr><td>Directory stores</td><td>(start, length)</td><td>first (and last) block</td></tr>
+          <tr><td>Good</td><td>Fast; direct access: block i = start + i (B's block 2 = 5 + 2 = 7)</td><td>No external fragmentation; grows easily</td></tr>
+          <tr><td>Bad</td><td><b>External fragmentation</b> (5 free, no 4 in a row); <b>hard to grow</b> (A is stuck: block 5 is B's). Fix: compaction, slow</td><td><b>Slow random access</b> (UIC: "only efficient for sequential access files"); pointer in every block; a broken pointer loses the rest</td></tr>
+        </table>
+        <p><b>FAT (File Allocation Table)</b> = linked allocation with all the links moved into <b>one table at the start of the disk</b>, one entry per block. Microsoft: each entry "either indicates that this is the last cluster of the file, or points to the next cluster". The table "can be cached in memory, greatly improving random access speeds" (UIC). Used by MS-DOS and by FAT32 today.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="indexed">
+      <h2>6. Allocation methods (2): indexed allocation <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="indexed"></div>
+      <div class="explain">
+<pre>Directory: E → index block 10        Index block 10 = [ 4, 13, 1, 7 ]
+                                      entry:            #0 #1 #2 #3</pre>
+        <ul>
+          <li>✅ <b>Direct access</b>: E's block #2 → read the index block → entry 2 = block 1 → read block 1: <b>2 reads</b> (1 if the index block is cached).</li>
+          <li>✅ <b>No external fragmentation</b>; the file grows until its index block is full.</li>
+          <li>❌ <b>Overhead</b>: a whole index block even for a 1-block file. GeeksforGeeks: "The pointer overhead for indexed allocation is greater than linked allocation."</li>
+          <li>❌ <b>Size limit</b>: one 4 KB index block with 4-byte numbers holds 4096 ÷ 4 = 1024 numbers → max 1024 × 4 KB = <b>4 MB</b>. Bigger files: linked index blocks, multi-level index, or the <b>combined scheme of the Unix inode</b> (next).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="inode">
+      <h2>7. The Unix inode: direct + indirect pointers, maximum file size <span class="pill must">🔴 GATE numerical</span> <span class="pill imp">🟡 Interviews</span></h2>
+      <p class="sub">Pointers per block n = block size ÷ pointer size. Max file size = (direct + n + n² + n³) × block size. Units: K = 2¹⁰, M = 2²⁰, G = 2³⁰, T = 2⁴⁰.</p>
+      <div data-scene="inode"></div>
+      <div class="explain">
+        <p>UIC notes: in UNIX inodes "the first 12 or so data block pointers are stored directly in the inode, and then singly, doubly, and triply indirect pointers provide access to more data blocks as needed". OSTEP: an indirect pointer "points to a block that contains more pointers"; the design fits the finding that "most files are small".</p>
+        <p><b>Solved example 1 (standard):</b> 12 direct + single + double + triple; block 4 KB; pointer 4 bytes.</p>
+        <table>
+          <tr><th>Step</th><th>Work</th><th>Result</th></tr>
+          <tr><td>1. Pointers per block</td><td>4096 ÷ 4</td><td>n = <b>1024</b></td></tr>
+          <tr><td>2. Direct</td><td>12 × 4 KB</td><td>48 KB</td></tr>
+          <tr><td>3. Single indirect</td><td>1024 × 4 KB</td><td>4 MB</td></tr>
+          <tr><td>4. Double indirect</td><td>1024² × 4 KB</td><td>4 GB</td></tr>
+          <tr><td>5. Triple indirect</td><td>1024³ × 4 KB</td><td>4 TB</td></tr>
+          <tr><td>6. Total</td><td>(12 + 1024 + 1024² + 1024³) × 4096 = 4,402,345,721,856 bytes</td><td><b>≈ 4 TB</b></td></tr>
+        </table>
+<pre>Solved example 2 (GATE CS 2019): 12 direct + single + double, 4 kB blocks, 32-bit addresses
+  n = 4096 ÷ 4 = 1024
+  (12 + 1024 + 1024²) × 4096 = 49,152 + 4,194,304 + 4,294,967,296 = 4,299,210,752 bytes
+  ÷ 2³⁰ = 4.004  →  4.0 GB   (accepted answer 4; ÷ 10⁹ would give 4.3: wrong units)
+
+Solved example 3 (GATE CS 2004): 10 direct + single + double + triple, 1 KB blocks, 32-bit addresses
+  n = 1024 ÷ 4 = 256
+  (10 + 256 + 256² + 256³) × 1024 = 17,247,250,432 bytes ≈ 2²⁴ × 2¹⁰ = 2³⁴ bytes   → option (C)
+
+Solved example 4 (GATE CS 2012): 8 direct + 1 indirect + 1 doubly indirect, 128 B blocks, 8 B addresses
+  n = 128 ÷ 8 = 16
+  (8 + 16 + 256) × 128 = 35,840 bytes = 35 KB   → option (B)  (the 300 GB disk is a distractor)</pre>
+        <p>🟢 Newer Linux <b>ext4</b> uses <b>extents</b> (start block + length) instead of one pointer per block (OSTEP; Wikipedia: "Extents replace the traditional block mapping scheme used by ext2 and ext3"). Exam numericals still use the classic scheme.</p>
+        <p style="color:var(--muted)">Every number here was checked with a small Node script and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="freespace">
+      <h2>8. Free-space management <span class="pill imp">🟡 Important</span> <span class="pill gate">🎯 Grouping, counting</span></h2>
+      <div data-scene="freespace"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Method</th><th>Idea</th></tr>
+          <tr><td><b>Bit vector (bitmap)</b></td><td>One bit per block; Silberschatz: "set to 1 if free or 0 if allocated". Fast to find free blocks and runs.</td></tr>
+          <tr><td><b>Linked list</b></td><td>Remember the first free block; each free block points to the next. No extra table; walking it is slow (rarely needed).</td></tr>
+          <tr><td><b>Grouping</b> 🎯</td><td>The first free block stores the numbers of the next n free blocks; the last of those stores the next group.</td></tr>
+          <tr><td><b>Counting</b> 🎯</td><td>Store (first free block, how many in a row). Short when free blocks come in runs.</td></tr>
+        </table>
+<pre>Block: 0 1 2 3   4 5 6 7   8 9 10 11   12 13 14 15        files use 0, 1, 6, 7, 14, 15
+Bit:   0 0 1 1   1 1 0 0   1 1  1  1    1  1  0  0   →  0011 1100 1111 1100
+Free: 2, 3, 4, 5, 8, 9, 10, 11, 12, 13 · first free = 2 · counting: (2, 4) (8, 6)
+
+Bitmap size: 32 GB disk, 4 KB blocks → 2³⁵ ÷ 2¹² = 2²³ blocks → 2²³ bits = 2²⁰ bytes = 1 MB</pre>
+        <p>⚠️ <b>Sources disagree:</b> Silberschatz (UIC notes) and Testbook use 1 = free; OSTEP uses "free (0) or in-use (1)". ✅ This course uses 1 = free unless the question says otherwise.</p>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="journaling">
+      <h2>9. Journaling <span class="pill must">🔴 Asked by Unstop, Cognizant GenC</span></h2>
+      <div data-scene="journaling"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Problem:</b> one update (e.g. adding a block to a file) needs several writes: inode, bitmap, data block (OSTEP). A crash between them leaves the structures disagreeing: a <b>file-system inconsistency</b>.</li>
+          <li><b>Old fix:</b> scan the whole disk after a crash (fsck on Unix/Linux, CHKDSK on Windows); on big disks this "may take many minutes or hours" (OSTEP).</li>
+          <li><b>Journaling = write-ahead logging.</b> OSTEP: "before overwriting the structures in place, first write down a little note (somewhere else on the disk, in a well-known location) describing what you are about to do."</li>
+        </ul>
+<pre>1. Journal write  → transaction (begin record + changes) into the journal
+2. Journal commit → write the commit record: the transaction is now safe
+3. Checkpoint     → write the changes to their real places
+4. Free           → the journal space can be reused
+Recovery: committed → replay (redo) it · not committed → skip it · only the journal is read</pre>
+        <ul>
+          <li><b>Benefits:</b> consistency after crashes, <b>fast recovery</b> (no whole-disk scan), reliability. Unstop: "Journaling ensures file system integrity by recording changes in a log before applying them."</li>
+          <li><b>Cost:</b> extra writes, so most systems journal only <b>metadata</b>: OSTEP says NTFS and XFS "use some form of metadata journaling". ext3 offers data, ordered and unordered modes (OSTEP); for ext4, "data=ordered" is "the default on most Linux distributions" (Wikipedia).</li>
+          <li><b>Who uses it:</b> "Linux ext3 and ext4, reiserfs, IBM's JFS, SGI's XFS, and Windows NTFS" (OSTEP). Microsoft: NTFS keeps "a log of transactions" so recovery only needs to "roll back transactions to the last commit point". The idea came from database write-ahead logging.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="filesystems">
+      <h2>10. Common file systems: FAT32, exFAT, NTFS, ext4, APFS <span class="pill aware">🟢 Awareness</span> <span class="pill gate">🎯 Govt MCQs</span></h2>
+      <div class="explain">
+        <p>Only facts checked on Microsoft Learn and Wikipedia pages are listed.</p>
+        <table>
+          <tr><th>File system</th><th>Where</th><th>Journaling?</th><th>Max size of ONE file</th><th>Remember</th></tr>
+          <tr><td><b>FAT32</b></td><td>USB drives, memory cards, old Windows (most compatible)</td><td>No</td><td><b>4 GB minus 1 byte</b> (2³² − 1 bytes, Wikipedia; Microsoft's table rounds to 4 GiB)</td><td>Linked allocation via the FAT; no file permissions</td></tr>
+          <tr><td><b>exFAT</b></td><td>Microsoft, 2006: "optimized for flash memory such as USB flash drives and SD cards"</td><td>No ("not journaled")</td><td>Very large</td><td>Official file system of SDXC cards</td></tr>
+          <tr><td><b>NTFS</b></td><td>Default file system of the Windows NT family</td><td><b>Yes</b> (metadata, <code>$LogFile</code>)</td><td>Very large</td><td>Permissions (ACLs), encryption, compression, hard + soft links, MFT</td></tr>
+          <tr><td><b>ext4</b></td><td>Linux: default on Debian, Ubuntu and many others</td><td><b>Yes</b></td><td>16 TiB with 4 KiB blocks</td><td>Uses extents</td></tr>
+          <tr><td><b>APFS</b></td><td>Apple macOS / iOS; "optimized for solid-state drive storage"</td><td>Not a classic journal: writes changed metadata to new places</td><td>Very large</td><td>Flash-storage Macs converted to it from macOS 10.13</td></tr>
+        </table>
+        <p>🎯 Govt traps: <b>ReFS</b> (Resilient File System) is also a real Microsoft file system; <b>MBR / GPT</b> are partition styles (Lesson 5), not file systems.</p>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="differences">
+      <h2>11. Important differences <span class="pill must">🔴 Most asked</span></h2>
+      <h3>Contiguous vs linked vs indexed</h3>
+      <table>
+        <tr><th>Point</th><th>Contiguous</th><th>Linked (FAT = variant)</th><th>Indexed</th></tr>
+        <tr><td>Blocks placed</td><td>One run of neighbours</td><td>Anywhere; each points to the next</td><td>Anywhere; an index block lists them</td></tr>
+        <tr><td>Directory stores</td><td>start + length</td><td>first (and last) block</td><td>index block number</td></tr>
+        <tr><td><b>Direct (random) access</b></td><td><b>Fast</b> (start + i)</td><td><b>Slow</b> (follow the chain)</td><td><b>Fast</b> (look up the index)</td></tr>
+        <tr><td><b>External fragmentation</b></td><td><b>Yes</b></td><td><b>No</b></td><td><b>No</b></td></tr>
+        <tr><td>File growth</td><td>Hard</td><td>Easy</td><td>Easy (until the index is full)</td></tr>
+        <tr><td>Space overhead</td><td>None</td><td>A pointer in every block</td><td>An index block per file</td></tr>
+        <tr><td>Reads to reach the 10th block</td><td>1</td><td>10 (FAT cached in RAM: 1)</td><td>2 (1 if the index is cached)</td></tr>
+        <tr><td>Where you see the idea</td><td>Extents in ext4 (contiguous runs)</td><td>FAT / FAT32</td><td>Unix inode (multi-level index)</td></tr>
+      </table>
+      <h3>Hard link vs soft link</h3>
+      <table>
+        <tr><th>Point</th><th>Hard link</th><th>Soft (symbolic) link</th></tr>
+        <tr><td>What it is</td><td>Another name for the same inode</td><td>A small file storing the target's path</td></tr>
+        <tr><td>Original deleted</td><td>Still works (link count &gt; 0)</td><td>Breaks (dangling)</td></tr>
+        <tr><td>Across file systems · to directories</td><td>No · No</td><td>Yes · Yes</td></tr>
+        <tr><td>Command</td><td><code>ln target name</code></td><td><code>ln -s target name</code></td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="relevance">
+      <h2>12. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>A library:</b> books = files, the catalogue card = FCB / inode, sections = directories, shelf space = blocks. Contiguous = a whole series side by side on one shelf; linked = a treasure hunt ("next volume is on shelf 9"); indexed = a list card at the front of the series.</li>
+        <li><b>Pen drive:</b> a 5 GB movie won't copy to a FAT32 drive (4 GB minus 1 byte limit per file). Reformat as <b>exFAT</b> (or NTFS).</li>
+        <li><b>Power cut while saving:</b> journaling replays or skips the half-done change on reboot, so the disk is consistent quickly, without a whole-disk scan.</li>
+        <li><b>Linux servers:</b> ext4 is "the default file system for many Linux distributions including Debian and Ubuntu" (Wikipedia). <code>ls -i</code>, <code>ln</code>, <code>ln -s</code>; a link named <code>current</code> pointing to the newest release folder is a typical soft-link use.</li>
+        <li><b>Code:</b> a log processor reads <b>sequentially</b>; a database or <code>RandomAccessFile.seek()</code> / Python <code>f.seek()</code> uses <b>direct access</b>. Errors like "No such file or directory" or "Permission denied" are the file system refusing a system call (Lesson 4).</li>
+        <li><b>Databases</b> use the same write-ahead logging idea as journaling (OSTEP says file systems borrowed it from databases).</li>
+      </ul>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="interview">
+      <h2>13. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A file system is the part of the operating system that organises, stores, retrieves and protects files on a storage device. It keeps each file's metadata, like size, owner, permissions, timestamps and block locations, in a file control block, called an inode in Unix. It organises names in directories, decides which disk blocks each file gets, and tracks free space. Examples are NTFS on Windows, ext4 on Linux and FAT32 on pen drives."</p>
+      <h3>🗣️ 30-second answer (allocation methods)</h3>
+      <p class="say">"There are three main allocation methods. In contiguous allocation, a file gets consecutive blocks and the directory stores the start and length. It is fast and supports direct access, but suffers from external fragmentation and files are hard to grow. In linked allocation, each block points to the next one, so any free block can be used and there is no external fragmentation, but random access is slow and each block loses space to a pointer. FAT is a variant that keeps all these pointers in one table. In indexed allocation, each file has an index block that lists all its blocks, so it supports direct access without external fragmentation, at the cost of the index block. Unix inodes use a combined scheme with direct, single, double and triple indirect pointers."</p>
+      <h3>🗣️ 30-second answer (journaling, asked on the Cognizant GenC page)</h3>
+      <p class="say">"Journaling means the file system first writes the changes it is about to make into a log, called the journal, commits them, and only then writes them to their real places on disk. If the system crashes, on reboot it replays committed transactions from the journal and ignores uncommitted ones. So the file system stays consistent and recovery is fast, because only the journal is read instead of scanning the whole disk with fsck or CHKDSK. Most systems journal only metadata to save writes. ext4 and NTFS are journaling file systems."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is a file system in an OS? (Unstop, Basic; GeeksforGeeks Q91)</summary>The OS component that stores, organises, finds and protects files on storage media. Examples: NTFS, FAT32, ext4.</details>
+      <details class="qa"><summary>Q2. What are the benefits of journaling in file systems? (Unstop, Advanced; Cognizant GenC page)</summary>Changes are logged before being applied, so after a crash they are replayed or discarded: consistency, fast recovery, reliability.</details>
+      <details class="qa"><summary>Q3. What are inodes, and what information do they store? (placementpreparation.io)</summary>The Unix file control block: type and permissions, owner, group, size, timestamps, link count, block pointers. Not the name.</details>
+      <details class="qa"><summary>Q4. What is the difference between hard links and soft links? (placementpreparation.io)</summary>Hard = another name for the same inode; survives deleting the original; same file system only. Soft = a file holding the path; breaks if the target is deleted; can cross file systems and point to directories.</details>
+      <details class="qa"><summary>Q5. File vs directory? (placementpreparation.io)</summary>A file holds data. A directory is a special file holding a list of names pointing to files or directories.</details>
+      <details class="qa"><summary>Q6. Explain the file allocation methods. (GeeksforGeeks, Testbook, GATE)</summary>Contiguous, linked, indexed: see the 30-second answer and the table in section 11.</details>
+      <details class="qa"><summary>Q7. What is a FAT? (GeeksforGeeks Q95)</summary>A table with one entry per block, each holding the file's next block or an end marker: linked allocation with the links in one table.</details>
+      <details class="qa"><summary>Q8. Define bit vector. (GeeksforGeeks Q94) · Name the file operations. (Q93) · What is direct access? (Q28)</summary>One bit per block for free space (1 = free in Silberschatz). Create, open, read, write, append, rename, delete, truncate, close (+ seek). Direct access = read/write any record by its number.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Is FAT linked or indexed?</summary>Linked: the next-block links are only stored in one table instead of inside the blocks.</details>
+      <details class="qa"><summary>Why can't contiguous files grow easily?</summary>The block after the file may belong to another file; then the whole file must move.</details>
+      <details class="qa"><summary>Where is the file name stored?</summary>In the directory entry (name → inode number), not in the inode. That is what makes hard links possible.</details>
+      <details class="qa"><summary>Why journal only metadata?</summary>Journaling data too writes every data block twice; metadata journaling keeps the structure consistent with fewer writes.</details>
+      <details class="qa"><summary>Larger block size: good or bad? (GATE 2003)</summary>Better throughput, poorer space utilisation (more internal fragmentation).</details>
+      <details class="qa"><summary>Does ext4 use the triple-indirect scheme?</summary>ext2/ext3 do; ext4 uses extents (start + length).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"The inode stores the file name." The directory does. (Some websites, including the GeeksforGeeks allocation page, write this wrongly.)</li>
+          <li>"Linked allocation has no fragmentation at all." No <b>external</b>; the last block still has <b>internal</b> fragmentation.</li>
+          <li>"Indexed allocation has no overhead." It needs a whole index block per file.</li>
+          <li>Mixing up <b>FAT</b> (table inside a FAT file system) with <b>MBR / GPT</b> (partition table of the whole disk).</li>
+          <li>Inode numericals: forgetting n = block size ÷ pointer size, dividing by 10⁹ instead of 2³⁰, or adding a triple-indirect term the question doesn't have.</li>
+          <li>Assuming 1 = free in every bitmap question: OSTEP uses 0 = free.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="gate">
+      <h2>14. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 2004:</b> i-node, 10 direct + single + double + triple, 1 KB blocks, 32-bit addresses → about <b>2³⁴ bytes</b>.</li>
+        <li><b>GATE CS 2019:</b> 12 direct + single + double, 4 kB blocks, 32-bit addresses → <b>4.0 GB</b>.</li>
+        <li><b>GATE CS 2012:</b> 8 direct + 1 indirect + 1 doubly indirect, 128 B blocks, 8 B addresses → <b>35 KB</b>.</li>
+        <li><b>GATE CS 2014 (Set 2):</b> FAT, 4-byte entries, 100 × 10⁶ byte disk, 10³ byte blocks → FAT = 0.4 × 10⁶ bytes → max file <b>99.6</b> (× 10⁶ bytes).</li>
+        <li><b>GATE CS 2017 (Set 2):</b> no external fragmentation allowed → <b>linked and indexed only</b>.</li>
+        <li><b>GATE CS 2008:</b> blocks of a very large Unix file → <b>an extension of indexed allocation</b>.</li>
+        <li><b>GATE CS 2003:</b> larger block size → <b>better throughput, poorer space utilisation</b>.</li>
+        <li><b>GATE CS 2002:</b> max file size in index allocation depends on <b>block size, number of index blocks and address size</b>.</li>
+        <li><b>GATE CS 2022:</b> insert a block between the 50th and 51st of a 100-block file: contiguous 50 reads + 50 writes + 1 = 101; linked 50 reads + 2 writes = 52 → <b>153</b>.</li>
+        <li><b>GATE CS 2026 (Set 2):</b> free-block list, 16 GB disk, 2 KB blocks, 32-bit numbers, 4-byte next pointer → 511 numbers per block; ⌈2²³ ÷ 511⌉ = <b>16417</b>.</li>
+        <li><b>GATE CS 1993:</b> the root directory of a disk should be placed <b>at a fixed location on the disk</b>.</li>
+        <li><b>IBPS SO IT Mains 2024</b> (memory-based, Adda247): NOT a valid file system format: NTFS, exFAT, FAT32, <b>FAT84</b>, ReFS → <b>FAT84</b>.</li>
+        <li><b>IBPS SO IT Mains 2022</b> (memory-based, Adda247): partitioning styles in Windows → <b>MBR and GPT</b>.</li>
+      </ul>
+    </section>
+
+    <!-- 15 -->
+    <section class="block links-list" id="watch">
+      <h2>15. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=0LtuQhNFFe0" target="_blank" rel="noopener">Gate Smashers: L-7.1 File System in Operating System (YouTube)</a></td><td>Overview of file systems in Windows, Linux, Unix, Android. Hindi with English terms. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=J6wVO4pvUCw" target="_blank" rel="noopener">Gate Smashers: L-7.3 Allocation Methods (YouTube)</a></td><td>Contiguous vs non-contiguous allocation. Hindi. Video checked.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=S6lLRz7SQUw" target="_blank" rel="noopener">Gate Smashers: L-7.6 Indexed File Allocation (YouTube)</a></td><td>Index block, direct access, overhead. Hindi. Video checked.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=tMVj22EWg6A" target="_blank" rel="noopener">Udacity: Inode Structure (YouTube)</a></td><td>English, short: direct and indirect pointers in an inode. Video checked.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=ScDv02ff8oc" target="_blank" rel="noopener">You Suck at Programming: what is an inode? (hardlinks, symlinks) (YouTube)</a></td><td>English, Linux terminal demo of inodes, hard links and symlinks. Optional. Video checked.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=journaling+file+system+explained" target="_blank" rel="noopener">YouTube search: journaling file system explained</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short one from a known channel.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/file-allocation-methods/" target="_blank" rel="noopener">GeeksforGeeks: File Allocation Methods</a></td><td>Text + diagrams: contiguous, linked, indexed, multilevel index. ⚠️ It says the inode stores the file name: that part is wrong.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf" target="_blank" rel="noopener">OSTEP: File System Implementation (PDF)</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf" target="_blank" rel="noopener">Crash Consistency: FSCK and Journaling (PDF)</a></td><td>Free textbook chapters: inodes, multi-level index, bitmaps, FAT; journaling step by step. Optional, deeper.</td></tr>
+      </table>
+    </section>
+
+    <!-- 16 -->
+    <section class="block" id="revision">
+      <h2>16. Quick revision</h2>
+      <ol>
+        <li><b>File</b> = named data; <b>file system</b> = the OS part that stores, names, finds and protects files (NTFS, ext4, FAT32). The disk is a row of <b>blocks</b>.</li>
+        <li><b>FCB / inode</b> = the file's record card: type, permissions, owner, size, timestamps, link count, block pointers. <b>Not the name</b>: that is in the <b>directory</b>.</li>
+        <li><b>Contiguous</b> (fast, direct access, external fragmentation, hard to grow) · <b>linked</b> (no external fragmentation, slow random access; <b>FAT</b> = links in one table) · <b>indexed</b> (direct access, no external fragmentation, index block overhead).</li>
+        <li><b>Max file = (direct + n + n² + n³) × block size</b>, n = block size ÷ pointer size. 12 direct + 3 indirect, 4 KB, 4 B → 48 KB + 4 MB + 4 GB + 4 TB.</li>
+        <li><b>Free space:</b> bitmap, linked list, grouping, counting. <b>Journaling</b>: log → commit → checkpoint; after a crash replay or skip → consistent, fast recovery (ext4, NTFS).</li>
+      </ol>
+    </section>
+
+    <!-- 17 -->
+    <section class="block" id="practice">
+      <h2>17. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a file system? Name three things it keeps track of for every file, and give two examples of real file systems.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A file system is the part of the OS that stores, organises, finds and protects files on a storage device. For every file it keeps (any three): the name (in a directory), the size, the location of its blocks, the owner and permissions, and timestamps, in a file control block (Unix: inode). It also tracks free space. Examples: NTFS (Windows), ext4 (Linux), FAT32 / exFAT (pen drives), APFS (Apple).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Explain journaling in file systems and its benefits. What happens on reboot if the crash came (a) after the commit record was written, (b) before it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Journaling (write-ahead logging): before changing the real structures, the file system writes the planned changes into a journal, then writes a commit record, then writes the changes to their real places (checkpoint), then frees the journal space. Benefits: the file system stays consistent after a crash, recovery is fast (only the journal is read, no whole-disk fsck / CHKDSK scan), reliability. (a) After commit: the transaction is <b>replayed</b> from the journal. (b) Before commit: it is <b>skipped</b>; the real structures were never touched, so they are still consistent.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> An inode has 10 direct pointers, one single-indirect and one double-indirect pointer. The block size is 2 KB and a block address is 4 bytes. (a) Pointers per block? (b) Data at each level? (c) Maximum file size?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) n = 2048 ÷ 4 = <b>512</b>. (b) Direct: 10 × 2 KB = 20 KB. Single: 512 × 2 KB = 1 MB. Double: 512² × 2 KB = 262,144 × 2 KB = 512 MB. (c) (10 + 512 + 262,144) × 2048 = 262,666 × 2048 = <b>537,939,968 bytes ≈ 513 MB</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference + scenario)</b> A video player reads a 2 GB movie from start to end, while a database jumps to random records all day. Which allocation method suits each, and why? Also give the disk reads needed to reach the 10th block in each method.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Video: <b>contiguous</b> (reading in order needs almost no disk-arm movement; the file rarely grows). Database: <b>indexed</b> (any block is found through the index in about 2 reads, no external fragmentation, the file can grow); linked would be slow for random jumps. 10th block: contiguous <b>1</b> (start + 9), linked <b>10</b> (FAT cached in RAM: 1), indexed <b>2</b> (1 if the index block is cached).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Free space)</b> A 16-block disk; files use blocks 0, 3, 4, 9, 10, 11 and 15. (a) Bit vector (1 = free)? (b) First free block? (c) Counting method? (d) Bitmap size of an 8 GB disk with 4 KB blocks?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) <b>0110 0111 1000 1110</b>. (b) Block <b>1</b>. (c) <b>(1, 2), (5, 4), (12, 3)</b>. (d) 2³³ ÷ 2¹² = 2²¹ = 2,097,152 blocks → 2²¹ bits = 2¹⁸ bytes = <b>256 KB</b>.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="a">
+        <b>M1.</b> Which file allocation method can suffer from external fragmentation?
+        <div class="opts"><button data-k="a">(a) Contiguous allocation</button><button data-k="b">(b) Linked allocation</button><button data-k="c">(c) Indexed allocation</button><button data-k="d">(d) None of these</button></div>
+        <div class="feedback explain">Answer: <b>(a)</b>. Only contiguous allocation needs one unbroken run of blocks (GATE 2017 asks the same idea).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> You delete the original file report.txt. Which statement is TRUE?
+        <div class="opts"><button data-k="a">(a) Its hard link and its soft link both stop working</button><button data-k="b">(b) Its hard link still works, but its soft link breaks</button><button data-k="c">(c) Its soft link still works, but its hard link breaks</button><button data-k="d">(d) Both keep working, because both store the data again</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. A hard link is another name for the same inode; a soft link only stores the path, which no longer exists.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> A user cannot copy a single 6 GB file to a pen drive, even though the drive has 20 GB free. The pen drive is most likely formatted as:
+        <div class="opts"><button data-k="a">(a) NTFS</button><button data-k="b">(b) exFAT</button><button data-k="c">(c) FAT32</button><button data-k="d">(d) ext4</button></div>
+        <div class="feedback explain">Answer: <b>(c) FAT32</b>: one file can be at most 4 GB minus 1 byte.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../31-thrashing/">← Lesson 31: Thrashing</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../33-disk-scheduling/">Lesson 33: Disk Scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK) →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

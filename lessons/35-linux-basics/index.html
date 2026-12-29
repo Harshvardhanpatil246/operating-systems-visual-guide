@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 35: Linux Basics for Interviews | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 35</h4>
+    <a href="#why">1. Recall + what Linux is</a>
+    <a href="#tree">2. The directory tree &amp; paths</a>
+    <a href="#commands">3. Everyday commands</a>
+    <a href="#permissions">4. File permissions (ls -l)</a>
+    <a href="#octal">5. Numbers: 755, 644, chmod</a>
+    <a href="#pipes">6. Processes, pipes, redirection</a>
+    <a href="#script">7. root, sudo, shell scripts</a>
+    <a href="#differences">8. Differences</a>
+    <a href="#relevance">9. Real world</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (66)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill must">🔴 File permissions: must learn</span><span class="pill">Module 8 · Practical &amp; Revision</span><span class="pill">~45 min</span></div>
+      <h1>Lesson 35: Linux Basics for Interviews</h1>
+      <p class="oneliner">In one line: <b>Linux</b> is a free, open-source <b>kernel</b>; a <b>distribution</b> (Ubuntu, Debian, Fedora, RHEL) packs it into a full OS. You use it from a <b>terminal</b> with commands like <code>ls</code>, <code>cd</code>, <code>grep</code>, <code>ps</code> and <code>chmod</code>, and every file has <b>read / write / execute</b> permissions for its <b>user, group and others</b>, written as letters (<code>rwxr-xr-x</code>) or a number (<code>755</code>).</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 66 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + what Linux is <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">Linux = the kernel. A distribution = the kernel + shell + tools + apps.</p>
+      <div data-scene="linux-kernel"></div>
+      <div class="explain">
+        <p><b>Quick recall:</b> the <b>kernel</b> is the core of the OS that controls the hardware; the <b>shell</b> (like <b>bash</b>) takes your typed command and asks the kernel to do it; the <b>terminal</b> is just the window (<a href="../03-kernel-shell-user-kernel-mode/#shell">Lesson 3</a>). A running program is a <b>process</b> with a <b>PID</b> (<a href="../07-program-vs-process/">Lesson 7</a>); the shell starts each command with <b>fork + exec</b> (<a href="../11-fork-zombie-orphan/#exec">Lesson 11</a>); a <b>pipe</b> joins two processes and a <b>signal</b> notifies one (<a href="../12-inter-process-communication/#pipe">Lesson 12</a>).</p>
+        <ul>
+          <li><b>Linux is strictly a kernel.</b> Kernel docs: "Linux is a clone of the operating system Unix, written from scratch by Linus Torvalds." Red Hat: "created by Linus Torvalds in 1991". kernel.org: the kernel is "just a component in a working Linux system"; a <b>distribution</b> is "a complete Linux system".</li>
+          <li><b>Open source</b> (anyone can read, change and share the code): released under the GNU GPL; "Anyone can run, study, modify, and redistribute the source code" (Red Hat).</li>
+        </ul>
+        <table>
+          <tr><th>Distribution</th><th>One line (from the project's or company's own site)</th></tr>
+          <tr><td><b>Ubuntu</b></td><td>"based on Debian"; "Canonical leads the Ubuntu ecosystem". Also what Windows' <code>wsl --install</code> installs by default.</td></tr>
+          <tr><td><b>Debian</b></td><td>"Debian is the rock on which Ubuntu is built".</td></tr>
+          <tr><td><b>Fedora → CentOS Stream → RHEL</b></td><td>CentOS Stream is "a midstream between Fedora Linux and RHEL" and "tracks just ahead of" Red Hat Enterprise Linux.</td></tr>
+          <tr><td>⚠️ <b>CentOS Linux</b></td><td>Ended (CentOS Linux 8: end of life 31 December 2021; "Legacy versions of CentOS are no longer maintained"). Current: CentOS Stream 9 and 10.</td></tr>
+          <tr><td><b>Android</b></td><td>Built on the Linux kernel (<a href="../01-introduction-to-operating-systems/">Lesson 1</a>).</td></tr>
+        </table>
+        <p><b>Why servers and the cloud use Linux</b> (only reasons stated on opened pages): free and open source (GPL); "versatility and security capabilities" and "designed to handle the most demanding business applications" (Red Hat); "used in the world's 500 most powerful supercomputers" (Red Hat); multitasking and multi-user (an official NVS 2022 question marks this TRUE); managed remotely over <b>SSH</b> (<a href="https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/05-network-protocols/" target="_blank" rel="noopener">CN Lesson 5</a>).</p>
+        <p>💻 <b>Practise on Windows:</b> <code>wsl --install</code> (Microsoft Learn) installs Ubuntu by default and gives you a real bash terminal.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="tree">
+      <h2>2. The directory tree and paths <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">One tree, starting at the root directory <code>/</code>. No C: or D: drives.</p>
+      <div data-scene="dir-tree"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Directory</th><th>One line (Linux manual page hier(7), simplified)</th></tr>
+          <tr><td><code>/</code></td><td>The root directory: "where the whole tree starts".</td></tr>
+          <tr><td><code>/bin</code></td><td>Executable programs needed to start or repair the system (<code>ls</code>, <code>cp</code>, <code>mkdir</code>).</td></tr>
+          <tr><td><code>/usr</code></td><td>Most programs and libraries; <code>/usr/bin</code> is "the primary directory for executable programs".</td></tr>
+          <tr><td><code>/etc</code></td><td>"Configuration files which are local to the machine".</td></tr>
+          <tr><td><code>/home</code></td><td>Users' home directories, e.g. <code>/home/riya</code>.</td></tr>
+          <tr><td><code>/root</code></td><td>Usually the home directory of the <b>root user</b> (not the same as the root directory <code>/</code>).</td></tr>
+          <tr><td><code>/tmp</code></td><td>Temporary files that "may be deleted with no notice".</td></tr>
+          <tr><td><code>/var</code></td><td>"Files which may change in size, such as spool and log files"; logs in <code>/var/log</code>.</td></tr>
+          <tr><td><code>/dev</code></td><td>"Special or device files, which refer to physical devices".</td></tr>
+          <tr><td><code>/proc</code></td><td>"Information about running processes and the kernel".</td></tr>
+        </table>
+        <table>
+          <tr><th>Path</th><th>Rule (path_resolution(7))</th><th>Example, from <code>/home/riya</code></th></tr>
+          <tr><td><b>Absolute</b></td><td>Starts with <code>/</code> → lookup starts at the root directory</td><td><code>/home/riya/projects/app.py</code></td></tr>
+          <tr><td><b>Relative</b></td><td>No <code>/</code> at the start → starts at the current working directory</td><td><code>projects/app.py</code></td></tr>
+        </table>
+        <ul>
+          <li><code>.</code> = this directory · <code>..</code> = the parent directory ("refer to the directory itself and to its parent directory") · <code>~</code> = your home (bash replaces it with <code>HOME</code>). "/.." is the same as "/".</li>
+          <li><code>cd ..</code> from <code>/home/riya/projects</code> → <code>/home/riya</code>. <code>cd</code> alone (or <code>cd ~</code>) → home.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="commands">
+      <h2>3. Everyday commands <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">command + options (start with -) + arguments. Meanings are from each command's manual page, simplified.</p>
+      <div data-scene="terminal"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Group</th><th>Command</th><th>What it does</th><th>Example</th></tr>
+          <tr><td rowspan="3">Navigate</td><td><code>pwd</code></td><td>Print the current (working) directory</td><td><code>pwd</code></td></tr>
+          <tr><td><code>ls</code></td><td>List directory contents (<code>-l</code> long, <code>-a</code> hidden too)</td><td><code>ls -la</code></td></tr>
+          <tr><td><code>cd</code></td><td>Change directory</td><td><code>cd projects</code>, <code>cd ..</code></td></tr>
+          <tr><td rowspan="5">Files</td><td><code>mkdir</code></td><td>Make directories</td><td><code>mkdir logs</code></td></tr>
+          <tr><td><code>touch</code></td><td>Create an empty file (or update its time)</td><td><code>touch app.log</code></td></tr>
+          <tr><td><code>cp</code></td><td>Copy (<code>-r</code> for a folder)</td><td><code>cp a.txt b.txt</code></td></tr>
+          <tr><td><code>mv</code></td><td>Move or rename</td><td><code>mv old.txt new.txt</code></td></tr>
+          <tr><td><code>rm</code></td><td>Remove files; <code>-r</code> a folder and everything in it</td><td><code>rm b.txt</code></td></tr>
+          <tr><td rowspan="4">View</td><td><code>cat</code></td><td>Print the whole file</td><td><code>cat notes.txt</code></td></tr>
+          <tr><td><code>less</code></td><td>One screen at a time, scroll both ways, <code>q</code> quits</td><td><code>less big.log</code></td></tr>
+          <tr><td><code>head</code></td><td>First 10 lines (default)</td><td><code>head -n 5 app.log</code></td></tr>
+          <tr><td><code>tail</code></td><td>Last 10 lines; <code>-f</code> keeps showing new lines</td><td><code>tail -f app.log</code></td></tr>
+          <tr><td rowspan="2">Search</td><td><code>grep</code></td><td>Print lines that match a pattern (inside files); <code>-i</code> ignore case</td><td><code>grep "ERROR" app.log</code></td></tr>
+          <tr><td><code>find</code></td><td>Search for files in a directory tree</td><td><code>find /home -name "*.py"</code></td></tr>
+          <tr><td rowspan="2">Disk</td><td><code>df</code></td><td>Free and used space of each disk (each mounted file system; <code>-h</code> readable)</td><td><code>df -h</code></td></tr>
+          <tr><td><code>du</code></td><td>Space used by files / folders</td><td><code>du -sh logs</code></td></tr>
+          <tr><td rowspan="3">Network</td><td><code>ping</code></td><td>ICMP echo: is the host reachable? (<a href="https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/24-icmp-ping-traceroute/" target="_blank" rel="noopener">CN Lesson 24</a>)</td><td><code>ping google.com</code></td></tr>
+          <tr><td><code>curl</code></td><td>Transfer data from or to a server using a URL</td><td><code>curl https://example.com</code></td></tr>
+          <tr><td><code>ssh</code></td><td>Log in to a remote machine, encrypted (port 22)</td><td><code>ssh riya@203.0.113.5</code></td></tr>
+          <tr><td>Help</td><td><code>man</code></td><td>The manual page of a command</td><td><code>man chmod</code></td></tr>
+        </table>
+        <p>⚠️ <code>rm -rf folder</code> deletes recursively (<code>-r</code>) without asking (<code>-f</code>). GeeksforGeeks: "Use with caution because deletion is permanent." Process commands (<code>ps</code>, <code>top</code>, <code>kill</code>) are in section 6; <code>chmod</code> and <code>chown</code> in section 5.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="permissions">
+      <h2>4. File permissions: reading <code>ls -l</code> <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Type + three groups of rwx: user (owner), group, others.</p>
+      <div data-scene="ls-l"></div>
+      <div class="explain">
+<pre>-rwxr-xr--  1  riya  dev  2048  Dec 29 10:30  deploy.sh
+│└┬┘└┬┘└┬┘  │   │     │    │        │            └ name
+│ │  │  │   │   │     │    │        └ last modified
+│ │  │  │   │   │     │    └ size (bytes)
+│ │  │  │   │   │     └ group
+│ │  │  │   │   └ owner
+│ │  │  │   └ number of hard links
+│ │  │  └ others: r--   read only
+│ │  └ group:  r-x   read + execute
+│ └ user:  rwx   read + write + execute
+└ type: - file · d directory · l symbolic link (a shortcut)</pre>
+        <p>GNU coreutils manual: <code>ls -l</code> prints "the file type, file mode bits, number of hard links, owner name, group name, size, and timestamp".</p>
+        <table>
+          <tr><th>Letter</th><th>On a file</th><th>On a directory</th></tr>
+          <tr><td><b>r</b></td><td>Read it</td><td><b>List</b> the names inside</td></tr>
+          <tr><td><b>w</b></td><td>Change it</td><td><b>Create and remove</b> files inside</td></tr>
+          <tr><td><b>x</b></td><td>Run it as a program</td><td><b>Enter</b> it, reach files inside (<code>cd</code>)</td></tr>
+          <tr><td><b>-</b></td><td colspan="2">That permission is not given</td></tr>
+        </table>
+        <ul>
+          <li>Who: <b>u</b> = the user who owns it, <b>g</b> = other users in its group, <b>o</b> = everyone else (chmod manual).</li>
+          <li>The <b>kernel</b> checks these bits when a process opens or runs a file. The <b>superuser (root, user ID 0)</b> "bypasses all permissions restrictions when accessing files" (path_resolution(7)).</li>
+          <li>Scenario: you can see a folder but <code>cd</code> fails → no <b>x</b> on it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="octal">
+      <h2>5. Permission numbers (755, 644…) and <code>chmod</code> / <code>chown</code> <span class="pill must">🔴 Numericals</span></h2>
+      <p class="sub">r = 4, w = 2, x = 1, - = 0. Add inside each group of three; each group gives one digit.</p>
+      <div data-scene="octal-calc"></div>
+      <div class="explain">
+        <p>chmod manual: each digit is "derived by adding up the bits with values 4, 2, and 1"; the digits are for the user who owns the file, then the group, then others.</p>
+        <p><b>Solved example 1: <code>rwxr-xr-x</code> → number</b></p>
+        <table>
+          <tr><th>Group</th><th>Letters</th><th>Sum</th><th>Digit</th></tr>
+          <tr><td>user</td><td>r w x</td><td>4 + 2 + 1</td><td><b>7</b></td></tr>
+          <tr><td>group</td><td>r - x</td><td>4 + 0 + 1</td><td><b>5</b></td></tr>
+          <tr><td>others</td><td>r - x</td><td>4 + 0 + 1</td><td><b>5</b></td></tr>
+          <tr><td colspan="3"><b>Answer</b></td><td><b>755</b></td></tr>
+        </table>
+        <p><b>Solved example 2: <code>644</code> → letters</b></p>
+        <table>
+          <tr><th>Digit</th><th>Split into 4, 2, 1</th><th>Letters</th></tr>
+          <tr><td>6 (user)</td><td>4 + 2 → r, w</td><td><b>rw-</b></td></tr>
+          <tr><td>4 (group)</td><td>4 → r</td><td><b>r--</b></td></tr>
+          <tr><td>4 (others)</td><td>4 → r</td><td><b>r--</b></td></tr>
+          <tr><td colspan="2"><b>Answer</b></td><td><b>rw-r--r--</b></td></tr>
+        </table>
+        <p><b>Solved example 3:</b> <code>rwxr-x---</code> → 7, 5, 0 → <b>750</b>. <b>Solved example 4 (UGC NET 2016):</b> <code>641</code> → rw-, r--, --x → <b>rw-r----x</b>; <code>100</code> → <b>--x------</b>.</p>
+        <table>
+          <tr><th>Number</th><th>Letters</th><th>Typical use</th></tr>
+          <tr><td><b>755</b></td><td><code>rwxr-xr-x</code></td><td>Scripts, programs, folders</td></tr>
+          <tr><td><b>644</b></td><td><code>rw-r--r--</code></td><td>Normal files</td></tr>
+          <tr><td><b>700</b></td><td><code>rwx------</code></td><td>Private folder or script</td></tr>
+          <tr><td><b>600</b></td><td><code>rw-------</code></td><td>Private files: SSH keys (ssh "will simply ignore a private key file if it is accessible by others")</td></tr>
+          <tr><td><b>777</b></td><td><code>rwxrwxrwx</code></td><td>⚠️ Everyone can do everything: avoid</td></tr>
+        </table>
+        <table>
+          <tr><th>chmod form</th><th>Example</th><th>Meaning</th></tr>
+          <tr><td>Numeric</td><td><code>chmod 755 deploy.sh</code></td><td>Set all three groups at once</td></tr>
+          <tr><td rowspan="4">Symbolic: who (u, g, o, a) + how (+, -, =) + what (r, w, x)</td><td><code>chmod u+x notes.sh</code></td><td>Add execute for the user</td></tr>
+          <tr><td><code>chmod go-w report.txt</code></td><td>Remove write from group and others</td></tr>
+          <tr><td><code>chmod +x script.sh</code></td><td>Add execute (no u/g/o given = as if <code>a</code>, except bits blocked by the <b>umask</b>: the default bits taken away from new files, usually 022)</td></tr>
+          <tr><td><code>chmod -R a+x progs</code></td><td><code>-R</code>: every file and sub-folder too (UGC NET 2018)</td></tr>
+        </table>
+        <p><b>Solved example 5 (symbolic):</b> a file is <code>644</code> = rw-r--r--. <code>chmod u+x file</code> → rwxr--r-- = 4+2+1, 4, 4 = <b>744</b>.</p>
+        <p><b><code>chown</code></b> changes the owner and group: <code>sudo chown riya:dev report.txt</code>. "Only a privileged process … may change the owner of a file" (chown(2)). <b>chmod = what is allowed; chown = who owns it.</b></p>
+        <p style="color:var(--muted)">Every conversion on this page, in the animation and in the question bank was checked with a small script and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="pipes">
+      <h2>6. Processes, pipes and redirection: a stuck app <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">ps → find the PID · | → filter with grep · kill → SIGTERM · &gt; and &gt;&gt; → files.</p>
+      <div data-scene="pipe-flow"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Command</th><th>What it does</th></tr>
+          <tr><td><code>ps aux</code></td><td>"Report a snapshot of the current processes" with PIDs (<a href="../07-program-vs-process/">Lesson 7</a>)</td></tr>
+          <tr><td><code>top</code></td><td>"A dynamic real-time view of a running system": keeps refreshing</td></tr>
+          <tr><td><code>kill 4321</code></td><td>"If no signal is specified, the TERM signal is sent": SIGTERM, can be caught, clean exit (<a href="../12-inter-process-communication/#signals">Lesson 12</a>)</td></tr>
+          <tr><td><code>kill -9 4321</code></td><td>SIGKILL: "cannot be caught", no clean-up. Use only if TERM fails</td></tr>
+          <tr><td><code>cmd &amp;</code></td><td>Background: "The shell does not wait for the command to finish"; prints e.g. <code>[1] 25647</code> (job 1, PID 25647)</td></tr>
+          <tr><td><code>jobs</code>, <code>fg %1</code></td><td>List background jobs; bring job 1 to the foreground</td></tr>
+        </table>
+        <table>
+          <tr><th>Symbol</th><th>Meaning (bash manual)</th><th>Example</th></tr>
+          <tr><td><code>|</code></td><td>"The standard output of command1 is connected via a pipe to the standard input of command2"</td><td><code>ps aux | grep java</code></td></tr>
+          <tr><td><code>&gt;</code></td><td>Output to a file: created, or "truncated to zero size" if it exists</td><td><code>ls &gt; files.txt</code></td></tr>
+          <tr><td><code>&gt;&gt;</code></td><td>Append output to the end of the file</td><td><code>echo "done" &gt;&gt; log.txt</code></td></tr>
+          <tr><td><code>&lt;</code></td><td>Read input from a file</td><td><code>sort &lt; names.txt</code></td></tr>
+        </table>
+        <ul>
+          <li><b>stdin</b> = a program's normal input (keyboard); <b>stdout</b> = its normal output (screen).</li>
+          <li>Pipe = two processes joined by a kernel pipe (<a href="../12-inter-process-communication/#pipe">Lesson 12</a>). Redirection = one process joined to a file.</li>
+          <li>You cannot kill a zombie: it is already dead; its parent must call <code>wait()</code> (<a href="../11-fork-zombie-orphan/#zombie">Lesson 11</a>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="script">
+      <h2>7. root, sudo and your first shell script <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="first-script"></div>
+      <div class="explain">
+        <ul>
+          <li><b>root</b> = the superuser, <b>user ID 0</b>. bash prompt: "If the effective UID is 0, a #, otherwise a $".</li>
+          <li><b>sudo</b> "allows a permitted user to execute a command as the superuser or another user, as specified by the security policy" (default policy: sudoers); it may ask for a password. <b>su</b> with no user "defaults to running an interactive shell as root".</li>
+        </ul>
+<pre>#!/bin/bash
+# hello.sh: my first script
+name="Riya"
+echo "Hello, $name"
+
+if [ -f notes.txt ]; then
+  echo "notes.txt found"
+else
+  echo "notes.txt missing"
+fi
+
+for f in a.txt b.txt; do
+  echo "Backing up $f"
+done</pre>
+        <table>
+          <tr><th>Part</th><th>Meaning</th></tr>
+          <tr><td><code>#!/bin/bash</code></td><td><b>Shebang</b>: names the interpreter that runs the file (execve(2): "#!interpreter")</td></tr>
+          <tr><td><code># …</code></td><td>Comment, ignored</td></tr>
+          <tr><td><code>name="Riya"</code> / <code>$name</code></td><td>Set a variable (no spaces around =) / use it</td></tr>
+          <tr><td><code>if [ -f notes.txt ]</code></td><td>"True if file exists and is a regular file"</td></tr>
+          <tr><td><code>for f in a.txt b.txt</code></td><td>Repeat once per item</td></tr>
+        </table>
+<pre>$ ./hello.sh          → Permission denied (no x yet)
+$ chmod +x hello.sh
+$ ./hello.sh
+Hello, Riya
+notes.txt found
+Backing up a.txt
+Backing up b.txt</pre>
+        <p style="color:var(--muted)">Output checked by running this exact script in bash 5.</p>
+        <ul>
+          <li><b>Exit status:</b> 0 = success (bash: "an exit status of zero indicates success"); <code>a &amp;&amp; b</code> runs b only if a succeeded.</li>
+          <li><b>Environment variables:</b> HOME, USER, PATH; <code>export NAME=value</code> passes one to programs you start.</li>
+          <li><b>PATH</b> = "a colon-separated list of directories in which the shell looks for commands" (common value: <code>/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin</code>). A name with a slash, like <code>./hello.sh</code>, is run directly, with no PATH search.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="differences">
+      <h2>8. Important differences <span class="pill must">🔴 Often asked</span></h2>
+      <table>
+        <tr><th>Pair</th><th>Difference</th></tr>
+        <tr><td>Absolute vs relative path</td><td>Starts with <code>/</code> (from the root, same everywhere) vs starts from the current directory</td></tr>
+        <tr><td><code>chmod</code> vs <code>chown</code></td><td>Changes <b>permissions</b> vs changes <b>owner / group</b></td></tr>
+        <tr><td><code>&gt;</code> vs <code>&gt;&gt;</code></td><td><b>Overwrite</b> (empties the file first) vs <b>append</b></td></tr>
+        <tr><td><code>|</code> vs <code>&gt;</code></td><td>Output to another <b>command</b> vs output to a <b>file</b></td></tr>
+        <tr><td><code>grep</code> vs <code>find</code></td><td>Text <b>inside</b> files vs <b>files</b> by name / size / type</td></tr>
+        <tr><td><code>df</code> vs <code>du</code></td><td>Whole <b>file system</b> space vs space used by <b>given files / folders</b></td></tr>
+        <tr><td><code>ps</code> vs <code>top</code></td><td>A <b>snapshot</b> vs a <b>live</b> view</td></tr>
+        <tr><td><code>kill</code> vs <code>kill -9</code></td><td>SIGTERM (can be caught, clean exit) vs SIGKILL (forced, cannot be caught)</td></tr>
+        <tr><td><code>cp</code> vs <code>mv</code></td><td>Copy (original stays) vs move / rename</td></tr>
+        <tr><td><code>cat</code> vs <code>less</code></td><td>Whole file at once vs one screen at a time, scroll both ways</td></tr>
+        <tr><td><code>head</code> vs <code>tail</code></td><td>First 10 lines vs last 10 lines (<code>tail -f</code> follows a log)</td></tr>
+        <tr><td><code>sudo</code> vs <code>su</code></td><td>One command as root vs a whole shell as another user (root by default)</td></tr>
+        <tr><td><code>/</code> vs <code>/root</code> vs root user</td><td>The root directory vs root's home folder vs the superuser</td></tr>
+      </table>
+      <h3>Linux vs Unix <span class="pill aware">🟢 Awareness</span></h3>
+      <table>
+        <tr><th>Linux</th><th>Unix</th></tr>
+        <tr><td>Open source, free</td><td>Mostly proprietary, usually commercial</td></tr>
+        <tr><td>Community-developed (a Unix clone written from scratch)</td><td>Vendor-developed</td></tr>
+        <tr><td>Ubuntu, Debian, Fedora, RHEL</td><td>AIX, HP-UX, Solaris</td></tr>
+      </table>
+      <p style="color:var(--muted)">(GeeksforGeeks Linux Q2.) Windows vs Linux vs macOS comes in <a href="../37-os-comparison-32-64-bit/">Lesson 37</a>.</p>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="relevance">
+      <h2>9. Real-world example and practical relevance</h2>
+      <p><b>"The shop website is slow."</b> A typical first 5 minutes on the server:</p>
+<pre>$ ssh riya@203.0.113.5                 # log in (CN Lesson 5)
+$ top                                  # live CPU / memory per process
+$ df -h                                # is a disk full?
+$ du -sh /var/log/*                    # which log folder is big?
+$ tail -f /var/log/shop/app.log        # watch the log live
+$ grep -i "error" /var/log/shop/app.log | tail -n 20
+$ ps aux | grep java                   # find the PID
+$ kill 4321                            # SIGTERM; kill -9 only if needed
+$ chmod +x restart.sh &amp;&amp; ./restart.sh   # run the team's restart script</pre>
+      <p style="color:var(--muted)">(Folder names and the PID are made-up examples.)</p>
+      <ul>
+        <li><b>At work:</b> SSH into servers, read logs in <code>/var/log</code>, check disks, restart apps; containers and cloud servers use the same commands (<a href="../36-virtualization-vm-container/">Lesson 36</a>).</li>
+        <li><b>Permission bugs:</b> "Permission denied" on a script → <code>chmod +x</code>; an SSH key ignored → <code>chmod 600 key</code>; never "fix" with <code>chmod 777</code>.</li>
+        <li><b>Automation:</b> shell scripts run backups and reports without a human.</li>
+      </ul>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Linux is a free, open-source, Unix-like operating system kernel created by Linus Torvalds in 1991. A Linux distribution such as Ubuntu or Red Hat Enterprise Linux combines the kernel with a shell, tools and applications. We use it through a shell like bash. Every file has read, write and execute permissions for three classes: the user who owns it, the group, and others, shown as letters like rwxr-xr-x or as an octal number like 755."</p>
+      <h3>🗣️ 30-second answer ("Which Linux commands do you use? What does chmod 755 mean?")</h3>
+      <p class="say">"Daily I use pwd, ls and cd to move around; mkdir, touch, cp, mv and rm for files; cat, less, head and tail to read files, especially tail -f for logs; grep to search inside files and find to search for files; ps, top and kill for processes; df and du for disk space; and ssh, ping and curl for servers and APIs. For permissions I use chmod. In chmod 755, each digit is a sum of read 4, write 2 and execute 1. Seven is read, write and execute for the owner, and five is read and execute for the group and for others. So the owner can modify and run the file, and everyone else can only read and run it. That's typical for scripts and directories; normal files are usually 644."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is the Linux kernel? (GeeksforGeeks Q1)</summary>The core of Linux: it manages CPU scheduling, memory, devices, processes and file systems. A free, open-source Unix clone by Linus Torvalds (1991). A distribution adds the shell, tools and apps.</details>
+      <details class="qa"><summary>Q2. What does chmod 755 mean? (Wipro example on heynatively.com; the page says its questions are its own examples, not leaked Wipro questions)</summary>Owner rwx (7 = 4+2+1), group r-x (5 = 4+1), others r-x (5).</details>
+      <details class="qa"><summary>Q3. What do the permissions rwxr-xr-- mean? (GeeksforGeeks Q38)</summary>Owner read, write, execute; group read and execute; others read only. Number: 754.</details>
+      <details class="qa"><summary>Q4. What are file permissions? chmod vs chown? (GeeksforGeeks Q37, Q39)</summary>r, w, x for user, group, others. chmod changes permissions; chown changes owner and group.</details>
+      <details class="qa"><summary>Q5. Absolute vs relative path? (GeeksforGeeks Q6)</summary>Absolute starts at <code>/</code>; relative starts from the current working directory.</details>
+      <details class="qa"><summary>Q6. What is the root user? (GeeksforGeeks Q3)</summary>The superuser, user ID 0, unrestricted access; bypasses file permission checks; prompt #.</details>
+      <details class="qa"><summary>Q7. How do you terminate a running process? (Testbook interview Q15; GeeksforGeeks Q27)</summary>Find the PID (<code>ps aux | grep name</code> or <code>top</code>), then <code>kill PID</code> (SIGTERM); if it ignores that, <code>kill -9 PID</code> (SIGKILL).</details>
+      <details class="qa"><summary>Q8. df vs du? (GeeksforGeeks Q20; Unstop advanced Q7)</summary><code>df -h</code>: space of each file system. <code>du -sh folder</code>: space used by that folder.</details>
+      <details class="qa"><summary>Q9. grep vs find? (GeeksforGeeks Q14, Q21; Testbook Q18, Q19)</summary>grep prints matching lines inside files; find searches for files by name, type, size.</details>
+      <details class="qa"><summary>Q10. Explain the purpose and functionality of shell scripts. (Cognizant GenC, placementpreparation.io)</summary>A text file of shell commands run in order, to automate tasks. Shebang <code>#!/bin/bash</code>, variables, if, loops; <code>chmod +x</code>, then <code>./script.sh</code>.</details>
+      <details class="qa"><summary>Q11. What is a pipe? &gt; vs &gt;&gt;? (GeeksforGeeks OS Q37)</summary><code>|</code> sends one command's output into the next command's input. <code>&gt;</code> overwrites a file; <code>&gt;&gt;</code> appends.</details>
+      <details class="qa"><summary>Q12. head and tail? cat, more, less? (GeeksforGeeks Q22, Q23)</summary>head/tail: first/last 10 lines. cat: whole file; more: pages forward only; less: pages forward and backward.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Why do servers prefer Linux?</summary>Free and open source (GPL), versatile and secure (Red Hat), multi-user and multitasking, managed remotely over SSH.</details>
+      <details class="qa"><summary>Is Linux an OS or a kernel?</summary>Strictly a kernel; in daily speech "Linux" means a distribution built on it.</details>
+      <details class="qa"><summary>Why ./script.sh and not script.sh?</summary>bash searches only the PATH folders for a plain name; <code>./</code> gives the exact place.</details>
+      <details class="qa"><summary>You can see a folder but cannot cd into it. Why?</summary>No execute (x) permission on that folder.</details>
+      <details class="qa"><summary>sudo vs su?</summary>sudo runs one command as root if the sudoers policy allows; su starts a shell as another user (root by default).</details>
+      <details class="qa"><summary>Default permission of a new file? (Unstop advanced Q8)</summary>Usually 644 for files and 755 for folders, because the usual umask is 022 (umask(2): "0666 &amp; ~022 = 0644").</details>
+      <details class="qa"><summary>How do you run a command in the background? (GeeksforGeeks Q44)</summary>End it with <code>&amp;</code>; <code>jobs</code> lists jobs; <code>fg</code> brings one back.</details>
+      <details class="qa"><summary>How do you connect securely to a remote server? (Unstop basic Q24)</summary><code>ssh user@host</code>: encrypted remote login (port 22).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>"Linux is a distribution" or "Ubuntu is a kernel". Linux is the kernel; Ubuntu is a distribution.</li>
+          <li>Reading 755 as one number. It is <b>three digits</b>: user 7, group 5, others 5.</li>
+          <li>Adding across groups (rwxr-x--- = 12). Add <b>inside each group</b>: 750.</li>
+          <li>Treating the first character of <code>ls -l</code> as a permission. It is the file type.</li>
+          <li>Thinking x on a folder means "run the folder". It means you can <b>enter</b> it.</li>
+          <li>Using <code>&gt;</code> when you meant <code>&gt;&gt;</code>: <code>&gt;</code> wipes the file first.</li>
+          <li>Fixing "Permission denied" with <code>chmod 777</code>.</li>
+          <li>Mixing up <code>/</code> (root directory), <code>/root</code> (root's home) and the root user.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <p class="sub">Official-paper questions seen on Testbook and GATE Overflow, with the accepted answers shown there.</p>
+      <ul>
+        <li><b>UGC NET CS Nov 2017:</b> UNIX has three types of permission (read, write, execute) and three sets (owner, group, others) → <b>both true</b>.</li>
+        <li><b>UGC NET CS June 2016:</b> mode 641 = owner read+write, group read, others execute only; mode 100 = owner execute only → <b>both true</b>.</li>
+        <li><b>UGC NET CS July 2018:</b> make everything in <code>progs</code> executable by all users → <b><code>chmod -R a+x progs</code></b>.</li>
+        <li><b>MP ITI Training Officer 2016:</b> change access permissions → <b>chmod</b>. <b>MP Patwari 2022:</b> create a directory → <b>mkdir</b>. <b>MPPSC 2022:</b> current working directory → <b>pwd</b>.</li>
+        <li><b>RRB NTPC 2025:</b> create an empty file → <b>touch</b>. <b>RRB Technician 2024:</b> grep → <b>search for a pattern in a file</b>.</li>
+        <li><b>SSC Scientific Assistant 2017:</b> a directory's attributes, not its contents → <b><code>ls -l -d</code></b>.</li>
+        <li><b>NVS JSA 2022:</b> "Linux is open source" and "multitasking and multiuser" → <b>both true</b>.</li>
+        <li><b>GATE CSE 1997:</b> I/O redirection "can be employed to use an existing file as input file for a program".</li>
+        <li>🎯 <code>ls -l</code> type letters (GNU coreutils): <code>-</code> regular, <code>d</code> directory, <code>l</code> symbolic link, <code>c</code> character device, <code>b</code> block device, <code>p</code> FIFO (named pipe), <code>s</code> socket.</li>
+        <li>🎯 umask 022 → new files 644, new directories 755.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=ngJG6Ix5FR4" target="_blank" rel="noopener">Akamai Developers: How to use chmod, Manage File Permissions in Linux (YouTube)</a></td><td>Reading and changing file and folder permissions with chmod. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=gd7BXuUQ91w" target="_blank" rel="noopener">NetworkChuck: 60 Linux Commands you NEED to know (in 10 minutes)</a></td><td>A fast tour of common commands; good for revision. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=ZtqBQ68cfJc" target="_blank" rel="noopener">freeCodeCamp: The 50 Most Popular Linux &amp; Terminal Commands, Full Course</a></td><td>A long course. Optional; much more than interviews need. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://chmod-calculator.com/" target="_blank" rel="noopener">Chmod Calculator (interactive)</a></td><td>Tick read / write / execute for owner, group and public and see the number and letters. Practise section 5 here.</td></tr>
+        <tr><td><a href="https://linuxcommand.org/lc3_learning_the_shell.php" target="_blank" rel="noopener">LinuxCommand.org: Learning the Shell</a></td><td>Free text tutorial: navigation, files, I/O redirection, permissions, job control.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/linux-unix/linux-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Linux Interview Questions</a></td><td>71 questions; the beginner and intermediate parts match this lesson.</td></tr>
+        <tr><td><a href="https://man7.org/linux/man-pages/man7/hier.7.html" target="_blank" rel="noopener">Linux manual page: hier(7)</a></td><td>The official description of each top-level folder. Optional.</td></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/windows/wsl/install" target="_blank" rel="noopener">Microsoft Learn: Install WSL</a></td><td>A real Ubuntu terminal on Windows with <code>wsl --install</code>, to practise every command.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Linux = the kernel</b> (Torvalds, 1991, GPL). A <b>distribution</b> (Ubuntu, Debian, Fedora, RHEL, CentOS Stream) = kernel + shell + tools + apps. Terminal = window; shell (bash) = reads commands; kernel = does the work.</li>
+        <li><b>One tree from <code>/</code></b>: /home, /root, /etc, /bin and /usr/bin, /var/log, /tmp, /dev, /proc. <b>Absolute</b> starts with <code>/</code>; <b>relative</b> starts from pwd; <code>.</code> here, <code>..</code> up, <code>~</code> home.</li>
+        <li><b>Commands:</b> pwd, ls, cd · mkdir, touch, cp, mv, rm · cat, less, head, tail · grep, find · chmod, chown · ps, top, kill · df, du · ping, curl, ssh · man.</li>
+        <li><b>Permissions:</b> type + user + group + others. <b>r 4, w 2, x 1</b>, add inside each group: <b>755 rwxr-xr-x, 644 rw-r--r--, 700, 600, 777 (avoid)</b>. On a folder, x = enter.</li>
+        <li><b>root</b> = user ID 0 (#), <b>sudo</b> = one command as root. <b>|</b> to a command, <b>&gt;</b> overwrite, <b>&gt;&gt;</b> append, <b>&lt;</b> input, <b>&amp;</b> background. Script: shebang, <code>chmod +x</code>, <code>./script.sh</code>; <b>PATH</b> = where commands are searched.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 66 interview, numerical, MCQ and govt-exam questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words: is Linux a kernel or a full operating system? What is a <i>distribution</i>? Name three distributions.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Strictly, Linux is the <b>kernel</b>: the core that controls the hardware (Linus Torvalds, 1991, free and open source). A <b>distribution</b> is a complete OS built on it: kernel + shell + tools + a package manager + apps. Examples: Ubuntu, Debian, Fedora, Red Hat Enterprise Linux, CentOS Stream.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Numerical)</b> Convert: (a) <code>rwxr-x---</code> → number, (b) <code>rw-rw-r--</code> → number, (c) <code>640</code> → letters, (d) <code>711</code> → letters, (e) a file is <code>644</code>; after <code>chmod u+x file</code>, what is it as letters and as a number?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) 4+2+1, 4+0+1, 0 → <b>750</b>. (b) 4+2, 4+2, 4 → <b>664</b>. (c) 6 = rw-, 4 = r--, 0 = --- → <b>rw-r-----</b>. (d) 7 = rwx, 1 = --x, 1 = --x → <b>rwx--x--x</b>. (e) rw-r--r-- plus x for the user → <b>rwxr--r--</b> = <b>744</b>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You are in <code>/home/riya/projects</code>. Write the command to: (a) print the folder you are in; (b) go up to <code>/home/riya</code> with a relative path; (c) make a folder <code>logs</code> and an empty file <code>logs/app.log</code>; (d) show only the lines with "ERROR" in <code>logs/app.log</code>; (e) save the file list into <code>files.txt</code>, then add the line <code>done</code> at its end without deleting what is there.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) <code>pwd</code>. (b) <code>cd ..</code>. (c) <code>mkdir logs</code> then <code>touch logs/app.log</code>. (d) <code>grep "ERROR" logs/app.log</code>. (e) <code>ls &gt; files.txt</code> then <code>echo "done" &gt;&gt; files.txt</code> (<code>&gt;&gt;</code> appends; a second <code>&gt;</code> would wipe the list).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Explain each pair with one example: (a) absolute vs relative path, (b) <code>chmod</code> vs <code>chown</code>, (c) <code>grep</code> vs <code>find</code>, (d) <code>df</code> vs <code>du</code>, (e) <code>kill</code> vs <code>kill -9</code>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Absolute starts at <code>/</code> (<code>/home/riya/notes.txt</code>); relative starts from the current folder (<code>notes.txt</code>). (b) chmod changes permissions (<code>chmod 644 f</code>); chown changes owner/group (<code>sudo chown riya:dev f</code>). (c) grep searches text inside files (<code>grep ERROR app.log</code>); find searches for files (<code>find /home -name "*.py"</code>). (d) df: space of each whole file system (<code>df -h</code>); du: space used by a folder (<code>du -sh logs</code>). (e) kill sends SIGTERM (can be caught, clean exit); kill -9 sends SIGKILL (forced, cannot be caught).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Script + why)</b> Write a tiny script <code>hello.sh</code> that stores your name in a variable and prints "Hello, &lt;name&gt;". (a) What is the first line <code>#!/bin/bash</code> for? (b) <code>./hello.sh</code> says "Permission denied": why, and what one command fixes it? (c) Why <code>./hello.sh</code> and not just <code>hello.sh</code>?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><code>#!/bin/bash</code> / <code>name="Riya"</code> / <code>echo "Hello, $name"</code>. (a) The <b>shebang</b> names the interpreter (bash) that runs the file. (b) The file has no execute permission: <code>chmod +x hello.sh</code>. (c) For a plain name the shell only searches the folders in <b>PATH</b>, and the current folder is not in the usual PATH; <code>./</code> gives the exact location.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> What does <code>chmod 755 deploy.sh</code> do?
+        <div class="opts"><button data-k="a">(a) Owner: read and write only; group and others: read only</button><button data-k="b">(b) Owner: read, write and execute; group and others: read and execute</button><button data-k="c">(c) Everyone: read, write and execute</button><button data-k="d">(d) Owner: execute only; group and others: no access</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. 7 = 4+2+1 = rwx for the owner; 5 = 4+1 = r-x for group and others. (a) is 644, (c) is 777, (d) is 100.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which command is used to display the current working directory in Linux?
+        <div class="opts"><button data-k="a">(a) cd</button><button data-k="b">(b) ls</button><button data-k="c">(c) pwd</button><button data-k="d">(d) dir</button></div>
+        <div class="feedback explain">Answer: <b>(c) pwd</b> (print working directory). Asked in MPPSC 2022 in this form.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> In <code>ps aux | grep java</code>, the <code>|</code> symbol:
+        <div class="opts"><button data-k="a">(a) Saves the output of ps aux into a file named grep</button><button data-k="b">(b) Sends the output of ps aux as the input of grep java</button><button data-k="c">(c) Runs both commands one after the other, unconnected</button><button data-k="d">(d) Runs ps aux in the background</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. A pipe connects the stdout of the first command to the stdin of the second. Saving to a file is <code>&gt;</code>; background is <code>&amp;</code>.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../34-raid/">← Lesson 34: RAID Levels</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../36-virtualization-vm-container/">Lesson 36: Virtualization: VM vs Container →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

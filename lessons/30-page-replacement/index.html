@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 30: Page Replacement: FIFO, LRU, Optimal | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+<style>
+  .tblwrap { overflow-x: auto; margin: 10px 0; }
+  table.pr th, table.pr td { padding: 4px 7px; text-align: center; font-variant-numeric: tabular-nums; }
+  table.pr th:first-child, table.pr td:first-child { text-align: left; white-space: nowrap; color: var(--muted); }
+  table.pr td.nw { background: #2e1065; font-weight: 800; }
+  table.pr td.hc { background: #0c2416; font-weight: 800; }
+  table.pr td.f { color: #f87171; font-weight: 800; }
+  table.pr td.h { color: #4ade80; font-weight: 800; }
+  .checker label { display: inline-block; margin: 6px 12px 6px 0; color: var(--muted); }
+  .checker input, .checker select { background: var(--bg2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; }
+  .checker input#ck-refs { width: min(520px, 100%); }
+  .checker input#ck-n { width: 64px; }
+  .checker button { background: var(--accent); color: #fff; border: 0; border-radius: 9px; padding: 7px 16px; cursor: pointer; font-weight: 700; }
+  .checker .res { margin-top: 6px; font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 30</h4>
+    <a href="#why">1. Recall + why replacement</a>
+    <a href="#fifo">2. FIFO (worked table)</a>
+    <a href="#belady">3. Belady's anomaly</a>
+    <a href="#optimal">4. Optimal (OPT)</a>
+    <a href="#lru">5. LRU</a>
+    <a href="#compare">6. Compare + check your answer</a>
+    <a href="#approx">7. Real OS: clock, dirty bit</a>
+    <a href="#differences">8. FIFO vs LRU vs Optimal</a>
+    <a href="#relevance">9. Real world &amp; code</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (66)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Memory Management</span><span class="pill">~50 min</span></div>
+      <h1>Lesson 30: Page Replacement: FIFO, LRU, Optimal</h1>
+      <p class="oneliner">In one line: when a <b>page fault</b> happens and <b>every frame is full</b>, the OS must throw out one page (the <b>victim</b>) to make room. <b>FIFO</b> throws out the page that came in <b>first</b>, <b>Optimal</b> the page that will be needed <b>farthest in the future</b> (fewest faults, but it needs the future), and <b>LRU</b> the page used <b>longest ago</b>. The goal: the <b>fewest page faults</b>.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 66 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + why do we need page replacement? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">RAM has only a few frames. A page fault needs a frame. If none is free, some page must go.</p>
+      <div data-scene="replace-why"></div>
+      <div class="explain">
+        <p><b>Quick recall (Lesson 29):</b> with <b>virtual memory</b>, a process can run with only some of its <b>pages</b> in RAM (a <b>page</b> is a fixed-size block of the process; a <b>frame</b> is a same-size slot in RAM, Lesson 27). <b>Demand paging</b> loads a page only when it is first needed. If the CPU asks for a page whose page-table entry is marked <b>invalid</b> (valid–invalid bit), a <b>page fault</b> happens and the OS loads the page from disk. Faults are slow (a disk read), so the <b>effective access time</b> grows quickly with the page fault rate p.</p>
+        <p><b>Today's question:</b> the OS must load the page, but <b>all frames are full</b>. Which page should it throw out?</p>
+        <h3>What the OS does on a page fault when no frame is free</h3>
+        <ol>
+          <li>Find the needed page on the disk.</li>
+          <li>Look for a free frame. <b>None?</b> Run the <b>page replacement algorithm</b> to choose a <b>victim</b> page.</li>
+          <li>If the victim was <b>modified</b> (its <b>dirty bit</b> is 1), write it back to the disk first. A clean victim is just dropped.</li>
+          <li>Read the needed page into the freed frame and update the page table (the victim is now marked invalid).</li>
+          <li>Restart the instruction that caused the fault.</li>
+        </ol>
+        <p style="color:var(--muted)">Steps as in the UIC course notes (based on Silberschatz). GeeksforGeeks: a replacement algorithm is needed when "a page fault occurs and no free page frame is available".</p>
+        <h3>The words used in every numerical</h3>
+        <table>
+          <tr><th>Term</th><th>Meaning</th></tr>
+          <tr><td><b>Reference string</b></td><td>The pages the process asks for, in order. Example: 7, 0, 1, 2, 0, 3, …</td></tr>
+          <tr><td><b>Frames</b> (allocated to the process)</td><td>How many pages of this process can be in RAM at once. Usually 3 or 4 in questions.</td></tr>
+          <tr><td><b>Page hit</b></td><td>The requested page is already in a frame. Nothing moves.</td></tr>
+          <tr><td><b>Page fault</b></td><td>The requested page is not in a frame, so it must be loaded.</td></tr>
+          <tr><td><b>Victim</b></td><td>The page thrown out to make room.</td></tr>
+          <tr><td><b>Hit ratio</b> / <b>page fault rate</b></td><td>hits ÷ total requests / faults ÷ total requests. Hits + faults = total.</td></tr>
+        </table>
+        <p>✅ <b>Counting rule used in this course:</b> the frames start <b>empty</b>, and loading a page into an empty frame <b>counts as a page fault</b>. GeeksforGeeks, Testbook and the GATE answers all count these. OSTEP calls them <b>compulsory</b> (cold-start) misses. ⚠️ If a question says some pages are already in memory, or says "excluding the initial loads", follow the question.</p>
+        <p><b>Why the choice matters:</b> OSTEP's example assumes about <b>100 ns</b> for a memory access and about <b>10 ms</b> for a disk access: a fault is about 100,000 times slower. A bad victim is needed again soon and causes another fault. So every algorithm tries to make the <b>fewest page faults</b>.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="fifo">
+      <h2>2. FIFO: throw out the oldest page <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The textbook reference string (Silberschatz), 20 requests, 3 frames. Watch the yellow pointer move along the string.</p>
+      <div data-scene="fifo-table"></div>
+      <div class="explain">
+        <h3>How to solve ANY page replacement numerical (5 steps)</h3>
+        <ol>
+          <li>Draw a table: one <b>column per request</b>, one <b>row per frame</b>, plus a Hit/Fault row (and an "Out" row for the victim).</li>
+          <li>Go left to right. Page already in a frame → <b>H</b> (copy the column as it is).</li>
+          <li>Not in a frame → <b>F</b>. If a frame is empty, put the page there.</li>
+          <li>All frames full → choose the victim by the rule: <b>FIFO</b> = loaded earliest · <b>LRU</b> = used longest ago (look back) · <b>Optimal</b> = next use farthest away, or never used again (look ahead). The new page takes the victim's frame.</li>
+          <li>Count the F's. Fault rate = faults ÷ total; hit ratio = hits ÷ total. Check: hits + faults = total.</li>
+        </ol>
+        <p><b>FIFO rule:</b> keep the pages in a <b>queue</b> in the order they were loaded. The victim is the page at the front (the oldest). A <b>hit does not change the queue</b>.</p>
+        <p><b>Solved example:</b> 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1 with 3 frames. Purple = page loaded in this column, green = the page that was hit.</p>
+<div class="tblwrap"><table class="pr">
+<tr><th>Request</th><th>7</th><th>0</th><th>1</th><th>2</th><th>0</th><th>3</th><th>0</th><th>4</th><th>2</th><th>3</th><th>0</th><th>3</th><th>2</th><th>1</th><th>2</th><th>0</th><th>1</th><th>7</th><th>0</th><th>1</th></tr>
+<tr><td>F1</td><td class="nw">7</td><td>7</td><td>7</td><td class="nw">2</td><td>2</td><td>2</td><td>2</td><td class="nw">4</td><td>4</td><td>4</td><td class="nw">0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="hc">0</td><td>0</td><td class="nw">7</td><td>7</td><td>7</td></tr>
+<tr><td>F2</td><td></td><td class="nw">0</td><td>0</td><td>0</td><td class="hc">0</td><td class="nw">3</td><td>3</td><td>3</td><td class="nw">2</td><td>2</td><td>2</td><td>2</td><td class="hc">2</td><td class="nw">1</td><td>1</td><td>1</td><td class="hc">1</td><td>1</td><td class="nw">0</td><td>0</td></tr>
+<tr><td>F3</td><td></td><td></td><td class="nw">1</td><td>1</td><td>1</td><td>1</td><td class="nw">0</td><td>0</td><td>0</td><td class="nw">3</td><td>3</td><td class="hc">3</td><td>3</td><td>3</td><td class="nw">2</td><td>2</td><td>2</td><td>2</td><td>2</td><td class="nw">1</td></tr>
+<tr><td>Hit/Fault</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="h">H</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="h">H</td><td class="h">H</td><td class="f">F</td><td class="f">F</td><td class="h">H</td><td class="h">H</td><td class="f">F</td><td class="f">F</td><td class="f">F</td></tr>
+<tr><td>Out</td><td></td><td></td><td></td><td>7</td><td></td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td><td>4</td><td></td><td></td><td>2</td><td>3</td><td></td><td></td><td>0</td><td>1</td><td>2</td></tr>
+</table></div>
+        <p><b>Result: 15 page faults, 5 hits.</b> Fault rate = 15/20 = 0.75 (75%). Hit ratio = 5/20 = 0.25.</p>
+        <ul>
+          <li>Look at request 6 (page 3): the oldest page is 0, so FIFO throws out 0, and the very next request is 0 again: a fault. FIFO only knows <b>when</b> a page came in, not <b>how often</b> it is used.</li>
+          <li>✅ Simple and cheap (just a queue). ❌ Can throw out a heavily used page. ❌ Suffers from <b>Belady's anomaly</b> (next section).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="belady">
+      <h2>3. Belady's anomaly: more frames, more faults <span class="pill must">🔴 Most asked</span></h2>
+      <p class="sub">The classic string 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 with FIFO: 3 frames vs 4 frames.</p>
+      <div data-scene="belady-anomaly"></div>
+      <div class="explain">
+        <p><b>Belady's anomaly</b> = for some reference strings, <b>increasing the number of frames increases the number of page faults</b> (GeeksforGeeks: "increasing the number of page frames can unexpectedly increase the number of page faults"). It was found by László Bélády and colleagues in 1969 (OSTEP cites it as BNS69).</p>
+        <p><b>FIFO, 3 frames → 9 faults</b></p>
+<div class="tblwrap"><table class="pr">
+<tr><th>Request</th><th>1</th><th>2</th><th>3</th><th>4</th><th>1</th><th>2</th><th>5</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+<tr><td>F1</td><td class="nw">1</td><td>1</td><td>1</td><td class="nw">4</td><td>4</td><td>4</td><td class="nw">5</td><td>5</td><td>5</td><td>5</td><td>5</td><td class="hc">5</td></tr>
+<tr><td>F2</td><td></td><td class="nw">2</td><td>2</td><td>2</td><td class="nw">1</td><td>1</td><td>1</td><td class="hc">1</td><td>1</td><td class="nw">3</td><td>3</td><td>3</td></tr>
+<tr><td>F3</td><td></td><td></td><td class="nw">3</td><td>3</td><td>3</td><td class="nw">2</td><td>2</td><td>2</td><td class="hc">2</td><td>2</td><td class="nw">4</td><td>4</td></tr>
+<tr><td>Hit/Fault</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="h">H</td><td class="h">H</td><td class="f">F</td><td class="f">F</td><td class="h">H</td></tr>
+<tr><td>Out</td><td></td><td></td><td></td><td>1</td><td>2</td><td>3</td><td>4</td><td></td><td></td><td>1</td><td>2</td><td></td></tr>
+</table></div>
+        <p><b>FIFO, 4 frames → 10 faults</b> (one frame more, one fault more!)</p>
+<div class="tblwrap"><table class="pr">
+<tr><th>Request</th><th>1</th><th>2</th><th>3</th><th>4</th><th>1</th><th>2</th><th>5</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+<tr><td>F1</td><td class="nw">1</td><td>1</td><td>1</td><td>1</td><td class="hc">1</td><td>1</td><td class="nw">5</td><td>5</td><td>5</td><td>5</td><td class="nw">4</td><td>4</td></tr>
+<tr><td>F2</td><td></td><td class="nw">2</td><td>2</td><td>2</td><td>2</td><td class="hc">2</td><td>2</td><td class="nw">1</td><td>1</td><td>1</td><td>1</td><td class="nw">5</td></tr>
+<tr><td>F3</td><td></td><td></td><td class="nw">3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td class="nw">2</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>F4</td><td></td><td></td><td></td><td class="nw">4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td class="nw">3</td><td>3</td><td>3</td></tr>
+<tr><td>Hit/Fault</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="h">H</td><td class="h">H</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td></tr>
+<tr><td>Out</td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>1</td></tr>
+</table></div>
+        <ul>
+          <li><b>Why?</b> After the 7th request, the 3-frame memory holds {1, 2, 5}, but the 4-frame memory holds {2, 3, 4, 5}. Page 1 is <b>missing from the bigger memory</b>, so the next request for 1 is a hit with 3 frames and a fault with 4. FIFO decides only by arrival order, so the bigger memory does not always contain the smaller one.</li>
+          <li><b>Who suffers:</b> FIFO, and also Second Chance and Random (GeeksforGeeks; GATE 2017 says Random does). <b>Never:</b> LRU and Optimal, because they are <b>stack algorithms</b> (section 6).</li>
+          <li>⚠️ Not every string shows it. It means more frames <b>can</b> give more faults with FIFO. For most strings more frames still help.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="optimal">
+      <h2>4. Optimal (OPT): look into the future <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Replace the page that will not be used for the longest time in the future.</p>
+      <div data-scene="optimal-table"></div>
+      <div class="explain">
+        <p><b>Rule:</b> for every page in memory, find its <b>next use</b> in the rest of the string. The victim is the page whose next use is <b>farthest away</b>. A page that is <b>never used again</b> is the best victim. Also called <b>OPT</b>, <b>MIN</b> or <b>Belady's algorithm</b> (OSTEP: Belady "originally called it MIN").</p>
+<div class="tblwrap"><table class="pr">
+<tr><th>Request</th><th>7</th><th>0</th><th>1</th><th>2</th><th>0</th><th>3</th><th>0</th><th>4</th><th>2</th><th>3</th><th>0</th><th>3</th><th>2</th><th>1</th><th>2</th><th>0</th><th>1</th><th>7</th><th>0</th><th>1</th></tr>
+<tr><td>F1</td><td class="nw">7</td><td>7</td><td>7</td><td class="nw">2</td><td>2</td><td>2</td><td>2</td><td>2</td><td class="hc">2</td><td>2</td><td>2</td><td>2</td><td class="hc">2</td><td>2</td><td class="hc">2</td><td>2</td><td>2</td><td class="nw">7</td><td>7</td><td>7</td></tr>
+<tr><td>F2</td><td></td><td class="nw">0</td><td>0</td><td>0</td><td class="hc">0</td><td>0</td><td class="hc">0</td><td class="nw">4</td><td>4</td><td>4</td><td class="nw">0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="hc">0</td><td>0</td><td>0</td><td class="hc">0</td><td>0</td></tr>
+<tr><td>F3</td><td></td><td></td><td class="nw">1</td><td>1</td><td>1</td><td class="nw">3</td><td>3</td><td>3</td><td>3</td><td class="hc">3</td><td>3</td><td class="hc">3</td><td>3</td><td class="nw">1</td><td>1</td><td>1</td><td class="hc">1</td><td>1</td><td>1</td><td class="hc">1</td></tr>
+<tr><td>Hit/Fault</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="h">H</td><td class="f">F</td><td class="h">H</td><td class="f">F</td><td class="h">H</td><td class="h">H</td><td class="f">F</td><td class="h">H</td><td class="h">H</td><td class="f">F</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="f">F</td><td class="h">H</td><td class="h">H</td></tr>
+<tr><td>Out</td><td></td><td></td><td></td><td>7</td><td></td><td>1</td><td></td><td>0</td><td></td><td></td><td>4</td><td></td><td></td><td>3</td><td></td><td></td><td></td><td>2</td><td></td><td></td></tr>
+</table></div>
+        <p><b>Result: 9 page faults, 11 hits</b> on the same string (FIFO made 15). Hit ratio = 11/20.</p>
+        <ul>
+          <li><b>Lowest possible:</b> no algorithm can make fewer faults on any reference string (OSTEP: it "leads to the fewest number of misses overall").</li>
+          <li><b>Cannot be built:</b> the OS would need to know the future requests (UIC notes: "OPT cannot be implemented in practice, because it requires foretelling the future"). So it is used as a <b>benchmark</b> to judge real algorithms.</li>
+          <li><b>Tie rule (this course):</b> if two or more pages are never used again, removing any of them gives the same fault count; we remove the one loaded earliest. Your table may show different frame contents, but the same total.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="lru">
+      <h2>5. LRU: Least Recently Used, look into the past <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Replace the page that has not been used for the longest time.</p>
+      <div data-scene="lru-table"></div>
+      <div class="explain">
+        <p><b>Rule:</b> for every page in memory, find its <b>last use</b>. The victim is the page used <b>longest ago</b>. Every hit updates that page's last use. <b>Idea:</b> programs tend to reuse pages they used recently (this is called <b>locality of reference</b>), so the recent past is a good guess for the near future. LRU is Optimal "looking backwards".</p>
+<div class="tblwrap"><table class="pr">
+<tr><th>Request</th><th>7</th><th>0</th><th>1</th><th>2</th><th>0</th><th>3</th><th>0</th><th>4</th><th>2</th><th>3</th><th>0</th><th>3</th><th>2</th><th>1</th><th>2</th><th>0</th><th>1</th><th>7</th><th>0</th><th>1</th></tr>
+<tr><td>F1</td><td class="nw">7</td><td>7</td><td>7</td><td class="nw">2</td><td>2</td><td>2</td><td>2</td><td class="nw">4</td><td>4</td><td>4</td><td class="nw">0</td><td>0</td><td>0</td><td class="nw">1</td><td>1</td><td>1</td><td class="hc">1</td><td>1</td><td>1</td><td class="hc">1</td></tr>
+<tr><td>F2</td><td></td><td class="nw">0</td><td>0</td><td>0</td><td class="hc">0</td><td>0</td><td class="hc">0</td><td>0</td><td>0</td><td class="nw">3</td><td>3</td><td class="hc">3</td><td>3</td><td>3</td><td>3</td><td class="nw">0</td><td>0</td><td>0</td><td class="hc">0</td><td>0</td></tr>
+<tr><td>F3</td><td></td><td></td><td class="nw">1</td><td>1</td><td>1</td><td class="nw">3</td><td>3</td><td>3</td><td class="nw">2</td><td>2</td><td>2</td><td>2</td><td class="hc">2</td><td>2</td><td class="hc">2</td><td>2</td><td>2</td><td class="nw">7</td><td>7</td><td>7</td></tr>
+<tr><td>Hit/Fault</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="h">H</td><td class="f">F</td><td class="h">H</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="h">H</td><td class="h">H</td><td class="f">F</td><td class="h">H</td><td class="f">F</td><td class="h">H</td><td class="f">F</td><td class="h">H</td><td class="h">H</td></tr>
+<tr><td>Out</td><td></td><td></td><td></td><td>7</td><td></td><td>1</td><td></td><td>2</td><td>3</td><td>0</td><td>4</td><td></td><td></td><td>0</td><td></td><td>3</td><td></td><td>2</td><td></td><td></td></tr>
+</table></div>
+        <p><b>Result: 12 page faults, 8 hits</b>. Between FIFO (15) and Optimal (9). The UIC notes give the same three totals for this string: 15, 12 and 9.</p>
+        <ul>
+          <li>⚠️ Most common mistake: using the <b>load time</b> instead of the <b>last-use time</b>. That turns LRU into FIFO.</li>
+          <li>✅ Usually close to Optimal; no Belady's anomaly. ❌ Exact LRU is costly to run (section 7).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="compare">
+      <h2>6. Compare: same string, three algorithms <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="compare-all"></div>
+      <div class="explain">
+        <table>
+          <tr><th>String (3 frames, empty at start)</th><th>FIFO</th><th>LRU</th><th>Optimal</th><th>Source</th></tr>
+          <tr><td>7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</td><td>15</td><td>12</td><td><b>9</b></td><td>UIC notes / Silberschatz; Testbook</td></tr>
+          <tr><td>1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5</td><td>9</td><td><b>10</b> ⚠️</td><td><b>7</b></td><td>Testbook comprehension</td></tr>
+          <tr><td>1, 2, 3, 2, 4, 1, 3, 2, 4, 1</td><td>6</td><td><b>9</b> ⚠️</td><td><b>5</b></td><td>GATE 2012</td></tr>
+        </table>
+        <ul>
+          <li><b>Optimal ≤ every other algorithm</b>, always. That is the only rule that never fails.</li>
+          <li><b>LRU is usually better than FIFO, but not always</b> (rows 2 and 3). Never write "LRU always gives fewer faults than FIFO".</li>
+          <li>🎯 <b>Stack algorithms</b> (LRU, Optimal): the pages kept with N frames are always also kept with N + 1 frames (GeeksforGeeks: "a subset of those with N+1 frames"). So a hit with N frames is also a hit with N + 1 frames, and more frames can <b>never</b> mean more faults → <b>no Belady's anomaly</b>. UIC notes: stack algorithms "can never exhibit Belady's anomaly". Check: LRU on Belady's string after the 7th request: 3 frames {1, 2, 5} ⊂ 4 frames {1, 2, 4, 5}. LRU there: 10 faults (3 frames) → 8 (4 frames); Optimal: 7 → 6.</li>
+        </ul>
+        <div class="checker explain" id="checker" style="margin-top:14px">
+          <h3>🧪 Check your own answer</h3>
+          <p style="color:var(--muted)">Solve on paper first. Then type any reference string (numbers or letters, separated by spaces or commas) and the number of frames. It uses the same rules as the animations: frames start empty, the first loads count as faults, Optimal tie → the page loaded earliest.</p>
+          <label>Reference string <input id="ck-refs" value="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1"></label>
+          <label>Frames <input id="ck-n" type="number" min="1" max="8" value="3"></label>
+          <label>Algorithm <select id="ck-a"><option value="FIFO">FIFO</option><option value="LRU">LRU</option><option value="OPT">Optimal</option></select></label>
+          <button id="ck-go">Solve</button>
+          <div id="ck-out"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="approx">
+      <h2>7. LRU in a real OS: reference bit, clock (second chance), dirty bit <span class="pill imp">🟡 Important</span> <span class="pill gate">🎯</span></h2>
+      <div data-scene="clock-dirty"></div>
+      <div class="explain">
+        <h3>Exact LRU: two textbook ways (and why real systems avoid them)</h3>
+        <ul>
+          <li><b>Counters / time stamps:</b> every memory access stores the current time in that page's entry; the victim is the page with the smallest time.</li>
+          <li><b>Stack (doubly linked list):</b> every time a page is used, move it to the top; the page at the bottom is the LRU page.</li>
+          <li>Both need work on <b>every memory access</b>, not just on faults. OSTEP: "the system has to do some accounting work on every memory reference". So real systems <b>approximate</b> LRU.</li>
+        </ul>
+        <h3>Reference bit and the clock (second chance) algorithm 🎯</h3>
+        <ul>
+          <li>The hardware keeps a <b>reference bit</b> (use bit) per page and sets it to <b>1</b> whenever the page is used; the OS clears it.</li>
+          <li><b>Clock / second chance</b> (UIC notes: "essentially a FIFO, except the reference bit is used to give pages a second chance"): pages sit in a circle, and a hand points at one. Bit 1 → clear it to 0 and move on (a second chance). Bit 0 → that page is the victim.</li>
+          <li>If every bit is 1, the hand goes all the way round, clearing all bits, and then acts like FIFO. ⚠️ Numerical versions of clock use different conventions (bit set on load or not, where the hand stops), so follow the question.</li>
+        </ul>
+        <h3>Dirty (modify) bit <span class="pill imp">🟡</span></h3>
+        <p>Set to 1 when a page is <b>written</b>. When the victim is <b>clean</b>, the disk already has the same copy, so the frame is simply reused. When it is <b>dirty</b>, it must be written back first: an extra slow disk write. So <b>only dirty pages are written back</b> (GATE 1997: the dirty bit "helps avoid unnecessary writes on a paging device"). OSTEP: some systems prefer to evict clean pages over dirty ones.</p>
+        <h3>One-liners for MCQs 🎯</h3>
+        <ul>
+          <li><b>LFU</b> (Least Frequently Used): replace the page with the <b>lowest</b> use count. <b>MFU</b> (Most Frequently Used): replace the page with the <b>highest</b> count. (UIC notes)</li>
+          <li><b>MRU</b> (Most Recently Used), <b>LIFO</b> (Last In First Out) and <b>Random</b> also appear as MCQ options. GATE 2017: Random can show Belady's anomaly.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="differences">
+      <h2>8. FIFO vs LRU vs Optimal <span class="pill must">🔴 Most asked</span></h2>
+      <table>
+        <tr><th>Point</th><th>FIFO</th><th>LRU</th><th>Optimal (OPT)</th></tr>
+        <tr><td>Victim</td><td>Page loaded <b>earliest</b></td><td>Page used <b>longest ago</b></td><td>Page needed <b>farthest in the future</b> (or never)</td></tr>
+        <tr><td>Looks at</td><td>Arrival order</td><td>The past</td><td>The future</td></tr>
+        <tr><td>Can a real OS run it?</td><td>Yes (a queue)</td><td>Yes, but costly → approximated (clock)</td><td><b>No</b> (needs the future)</td></tr>
+        <tr><td>Page faults</td><td>Usually the most</td><td>Usually close to Optimal</td><td><b>The minimum possible</b></td></tr>
+        <tr><td>Belady's anomaly?</td><td><b>Possible</b></td><td>Never (stack algorithm)</td><td>Never (stack algorithm)</td></tr>
+        <tr><td>Our 20-request string, 3 frames</td><td>15</td><td>12</td><td>9</td></tr>
+        <tr><td>Used for</td><td>Simplicity</td><td>Real systems (as clock / LRU lists), caches</td><td>Benchmark for comparison</td></tr>
+      </table>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="relevance">
+      <h2>9. Real-world example and practical relevance</h2>
+      <ul>
+        <li><b>Study desk with room for 3 books:</b> the shelf is the disk. To bring a 4th book, one goes back. FIFO returns the book you brought first; LRU returns the book you have not opened for the longest time; Optimal returns the book you will not need for the longest time (you would need to know your future study plan).</li>
+        <li><b>Linux:</b> the page cache is divided into "active" and "inactive" LRU-ordered lists (Wikipedia), and the kernel documentation describes a "multi-gen LRU", "an alternative LRU implementation that optimizes page reclaim". Real systems use <b>LRU approximations</b>.</li>
+        <li><b>Your own code: the LRU cache.</b> A classic coding problem: a cache with fixed capacity where <code>get</code> and <code>put</code> both run in O(1). Use a <b>hash map</b> (key → node) plus a <b>doubly linked list</b> in recency order; evict from the tail (GeeksforGeeks LRU cache page). Same rule as LRU page replacement.</li>
+        <li><b>Anywhere a small fast store sits in front of a big slow store</b> (RAM in front of disk, a cache in front of a database), someone must decide what to evict. The same three ideas (oldest, least recent, needed latest) come back.</li>
+        <li><b>More RAM usually helps</b> because more frames → fewer page faults (a Testbook MCQ asks exactly this). Belady's anomaly is the rare FIFO exception. Too few frames for a process can make it fault all the time: that is <b>thrashing</b>, Lesson 31.</li>
+      </ul>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Page replacement is what the OS does when a page fault occurs and no frame is free: it chooses a victim page in memory, writes it back to disk if it is dirty, and loads the needed page into that frame. The goal is the fewest page faults. FIFO replaces the oldest page, LRU replaces the page not used for the longest time, and Optimal replaces the page that will not be used for the longest time in the future."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"When RAM is full and a process needs a page that is not in memory, the OS must evict a page. FIFO evicts the page that came in first; it is simple but can throw out a heavily used page, and it suffers from Belady's anomaly, where giving more frames can increase page faults, for example 9 faults with 3 frames but 10 with 4 frames. Optimal evicts the page needed farthest in the future; it gives the minimum faults but needs future knowledge, so it is only a benchmark. LRU evicts the least recently used page; it uses the past to predict the future, is usually close to optimal and has no Belady's anomaly, because it is a stack algorithm. Exact LRU is costly, so real systems approximate it with a reference bit, as in the clock or second-chance algorithm."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What do you mean by page replacement? (BosscoderAcademy list)</summary>On a page fault with no free frame, the OS picks a victim page, writes it back if dirty, and loads the needed page into its frame. The algorithm that picks the victim should minimise page faults.</details>
+      <details class="qa"><summary>Q2. What is Belady's anomaly? (GeeksforGeeks Q98; BosscoderAcademy)</summary>More frames can cause more page faults for some reference strings. Seen in FIFO (also Second Chance, Random), never in LRU or Optimal. Example: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 → 9 faults with 3 frames, 10 with 4.</details>
+      <details class="qa"><summary>Q3. What is FIFO page replacement? Give an example. (BosscoderAcademy)</summary>Replace the oldest page (loaded first), using a queue. Example: 1, 3, 0, 3, 5, 6, 3 with 3 frames → 6 faults (GeeksforGeeks example).</details>
+      <details class="qa"><summary>Q4. Why is LRU better than FIFO? (BosscoderAcademy)</summary>LRU considers how recently a page was used, so it keeps pages that are in active use; FIFO may evict a page used all the time. Usually fewer faults (15 vs 12 on the textbook string), but not always: on Belady's string with 3 frames FIFO makes 9 and LRU 10.</details>
+      <details class="qa"><summary>Q5. Why does Optimal page replacement not find use in any OS? (BosscoderAcademy)</summary>It needs to know future page requests, which the OS cannot know. It is used as a benchmark: the minimum possible faults.</details>
+      <details class="qa"><summary>Q6. What is the clock (second chance) algorithm? (BosscoderAcademy)</summary>FIFO plus a reference bit. Bit 1 → clear it and skip the page (second chance); bit 0 → replace it. An LRU approximation that is cheap to run.</details>
+      <details class="qa"><summary>Q7. Which page replacement algorithm do modern operating systems use? (BosscoderAcademy)</summary>LRU approximations: clock / second chance (BosscoderAcademy), and in Linux, active and inactive LRU lists plus the newer multi-gen LRU.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>How would you implement LRU?</summary>Counters / time stamps (evict the smallest), or a stack / doubly linked list (move to top on use, evict the bottom). In software: hash map + doubly linked list gives O(1) get and put.</details>
+      <details class="qa"><summary>What is a stack algorithm?</summary>One where the pages kept with N frames are always a subset of the pages kept with N + 1 frames. LRU and Optimal are stack algorithms, so they never show Belady's anomaly.</details>
+      <details class="qa"><summary>Does adding RAM always reduce page faults?</summary>Usually, because more frames hold more pages. Not always for FIFO (Belady's anomaly). For LRU and Optimal, more frames never increase faults.</details>
+      <details class="qa"><summary>What is the dirty bit, and why does it matter for replacement?</summary>It is set when a page is modified. Only dirty victims are written back to disk; clean victims are just dropped, which saves a disk write.</details>
+      <details class="qa"><summary>Do the first loads into empty frames count as faults?</summary>Yes, by the standard convention (compulsory misses), unless the question says pages are already loaded.</details>
+      <details class="qa"><summary>LRU vs LFU?</summary>LRU looks at when a page was last used; LFU looks at how many times it was used and removes the lowest count.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Not counting the first loads into empty frames as faults (unless the question says so).</li>
+          <li>In FIFO, changing the queue order on a hit. A hit changes nothing in FIFO.</li>
+          <li>In LRU, using the load time instead of the last-use time (that is FIFO).</li>
+          <li>In Optimal, looking backwards, or forgetting that "never used again" is the farthest.</li>
+          <li>Saying LRU or Optimal suffer from Belady's anomaly, or that more frames <i>always</i> reduce faults.</li>
+          <li>Saying "LRU always beats FIFO". Only Optimal always wins.</li>
+          <li>Computing hit ratio as hits ÷ number of distinct pages. It is hits ÷ <b>total requests</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Which policy can show Belady's anomaly?</b> FIFO: GATE CS 1992, 2009 (also ISRO 2016), 2016 Set 2. GATE 2001: increasing frames with FIFO will "sometimes increase" faults. GATE 2007: P (FIFO sometimes increases the fault rate) and Q (some programs lack locality) are both true, but Q is <b>not</b> the reason for P. GATE 2017: Random suffers, LRU does not.</li>
+        <li><b>GATE CS 2002:</b> Optimal selects the page that "will not be used for the longest time in the future".</li>
+        <li><b>GATE CS 1997:</b> the dirty bit "helps avoid unnecessary writes on a paging device".</li>
+        <li><b>GATE CS 2007:</b> 3 frames, 1, 2, 1, 3, 7, 4, 5, 6, 3, 1 → Optimal <b>7</b> faults; LRU makes <b>2</b> more (9).</li>
+        <li><b>GATE CS 2010:</b> FIFO, 4 frames, 100 distinct pages then the same 100 in reverse → <b>196</b> (100 + 96).</li>
+        <li><b>GATE CS 2012:</b> 3 frames, 1, 2, 3, 2, 4, 1, 3, 2, 4, 1 → OPTIMAL (5) &lt; FIFO (6) &lt; LRU (9).</li>
+        <li><b>GATE CS 2014 Set 1:</b> 3 frames, Optimal, 1, 2, 3, 4, 2, 1, 5, 3, 2, 4, 6 → <b>7</b>. <b>Set 3:</b> 3 frames, LRU, 4, 7, 6, 1, 7, 6, 1, 2, 7, 2 → <b>6</b>.</li>
+        <li><b>GATE CS 2015 Set 1:</b> 5 frames, 3, 8, 2, 3, 9, 1, 6, 3, 8, 9, 3, 6, 2, 1, 3 → FIFO and LRU <b>both 9</b>.</li>
+        <li><b>GATE CS 2022:</b> 4 frames, LRU, 7, 2, 7, 3, 2, 5, 3, 4, 6, 7, 7, 1, 5, 6, 1 → fault rate 9/15 = <b>0.6</b>.</li>
+        <li><b>ISRO CSE 2025:</b> 3 frames, Optimal, 6, 0, 5, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 5, 2 → <b>8</b>. <b>UGC NET CSE June 2026:</b> Optimal hit ratio on the textbook string with 3 frames → <b>11/20</b>.</li>
+        <li>Harder GATE variants (not needed for placements): LIFO vs Optimal (2016 Set 1), MRU matching Optimal for a cyclic pattern (2014 Set 2), LRU on a 2-D array walked column-wise (2023), a "modified optimal" that sees only 4 requests ahead (2025 Set 1).</li>
+      </ul>
+      <p style="color:var(--muted)">All PYQs were opened on examside (answer shown in each explanation), Testbook or GATE Overflow, and every number was re-checked with our own simulator and by hand. Full question text is in the question bank.</p>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=8rcUs5RutX0" target="_blank" rel="noopener">Gate Smashers: L-5.22: Page Replacement Introduction | FIFO Page Replacement algorithm (YouTube, Hindi)</a></td><td>What page replacement is, then a FIFO numerical solved frame by frame. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=dYIoWkCvd6A" target="_blank" rel="noopener">Gate Smashers: L-5.25: Least Recently Used Page Replacement Algorithm (YouTube, Hindi)</a></td><td>An LRU numerical solved step by step, exam style. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=optimal+page+replacement+algorithm+belady%27s+anomaly" target="_blank" rel="noopener">YouTube search: Optimal page replacement and Belady's anomaly</a></td><td>This is a <b>search link</b>, not a checked video. Pick a short video from a known channel.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/beladys-anomaly-in-page-replacement-algorithms/" target="_blank" rel="noopener">GeeksforGeeks: Belady's Anomaly in Page Replacement Algorithms</a></td><td>The 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 example (9 vs 10 faults) and the stack property.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/page-replacement-algorithms-in-operating-systems/" target="_blank" rel="noopener">GeeksforGeeks: Page Replacement Algorithms</a></td><td>FIFO, Optimal and LRU with small examples. (Its LRU example text is mixed up; use our tables for LRU.)</td></tr>
+        <tr><td><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/9_VirtualMemory.html" target="_blank" rel="noopener">UIC course notes: Virtual Memory (based on Silberschatz)</a></td><td>The textbook string (FIFO 15, Optimal 9, LRU 12), LRU counters and stack, second chance, LFU/MFU. Optional.</td></tr>
+        <tr><td><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf" target="_blank" rel="noopener">OSTEP: Beyond Physical Memory: Policies (PDF)</a></td><td>Free textbook chapter: optimal, FIFO, random, LRU, Belady's anomaly, clock and dirty pages. Optional.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li>Page fault + <b>no free frame</b> → choose a <b>victim</b>; write it back only if <b>dirty</b>; load the needed page. Goal: <b>fewest faults</b>. First loads into empty frames <b>count</b>.</li>
+        <li><b>FIFO</b> = oldest page out (queue; a hit changes nothing). Textbook string, 3 frames: <b>15</b> faults.</li>
+        <li><b>Belady's anomaly</b> = more frames → more faults, in <b>FIFO</b> (also Second Chance, Random). 1,2,3,4,1,2,5,1,2,3,4,5: <b>9</b> (3 frames) vs <b>10</b> (4 frames).</li>
+        <li><b>Optimal</b> = page needed farthest in the future out: the <b>minimum</b> (<b>9</b>), but needs the future → <b>benchmark</b>. <b>LRU</b> = page used longest ago out (<b>12</b>): usually close to Optimal, not always better than FIFO.</li>
+        <li>LRU and Optimal are <b>stack algorithms</b> → no Belady's anomaly. Real OS: LRU approximations with a <b>reference bit</b> (clock / second chance). LFU = lowest count, MFU = highest count.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something. For numericals, draw the table on paper.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 66 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is page replacement? When does the OS need it, and what is its goal? Use the words <i>page fault</i>, <i>frame</i> and <i>victim</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">When a process asks for a page that is not in RAM, a <b>page fault</b> happens and the OS must load that page into a <b>frame</b>. If no frame is free, the OS chooses a <b>victim</b> page already in memory, writes it back to disk if it was modified (dirty), and loads the needed page into the victim's frame. The rule that picks the victim is the page replacement algorithm. Its goal is the <b>fewest page faults</b>, because each fault needs a slow disk access.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Numerical)</b> Reference string <b>2, 3, 5, 2, 3, 4, 2, 3, 1, 4, 2, 4</b>, 3 frames, initially empty. Find the number of page faults with <b>FIFO</b>, <b>Optimal</b> and <b>LRU</b>. Draw the frame table for each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><b>FIFO = 9</b> faults (hits: 2, 3, last 4). Victims: 2, 3, 5, 4, 2, 3.<br><b>LRU = 7</b> faults (hits: 2, 3, 2, 3, last 4). Victims: 5 (for 4), 4 (for 1), 2 (for 4), 3 (for 2).<br><b>Optimal = 5</b> faults: 2, 3, 5 fill the frames; 4 replaces 5 (never used again); 1 replaces 3 (never used again); everything else hits.<br>Here LRU keeps the busy pages 2 and 3, so it beats FIFO. Optimal is the minimum. You can check each table with the "Check your own answer" box in section 6.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Belady's anomaly)</b> For <b>1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5</b>: (a) count the FIFO faults with 3 frames and with 4 frames. (b) What is this effect called? (c) Count the LRU faults with 3 and with 4 frames. Does LRU show the effect? Why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) FIFO: <b>9</b> faults with 3 frames, <b>10</b> with 4 frames. (b) <b>Belady's anomaly</b>: more frames gave more faults. (c) LRU: <b>10</b> with 3 frames, <b>8</b> with 4 frames, so no anomaly. LRU is a <b>stack algorithm</b>: the pages it keeps with 3 frames are always also kept with 4 frames (after the 7th request: {1, 2, 5} ⊂ {1, 2, 4, 5}), so more frames can never cause more faults. FIFO breaks this ({1, 2, 5} vs {2, 3, 4, 5}).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Why)</b> Optimal gives the fewest page faults. Why can't a real OS use it, and why do we still study it? And why do real systems use the clock algorithm instead of exact LRU?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Optimal must know which pages will be requested in the <b>future</b>; the OS cannot know that. We study it because it gives the <b>minimum possible</b> faults, so it is the <b>benchmark</b> for judging real algorithms. Exact LRU must update a counter or a stack on <b>every memory access</b>, which is too costly. Clock only needs a hardware <b>reference bit</b> per page and checks the bits at replacement time, giving an approximation of LRU cheaply.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> Two pages are equally good victims. Page A was only <b>read</b> while in RAM; page B was <b>written to</b>. Which one should the OS replace, and why? Which bit tells the OS the difference?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Replace <b>A</b>. A is <b>clean</b>: the disk already has the same copy, so its frame can be reused at once. B is <b>dirty</b>: it would have to be written back to disk first, which adds an extra slow disk write to the page fault. The <b>dirty (modify) bit</b> tells the OS: hardware sets it to 1 when the page is written. (GATE 1997: it "helps avoid unnecessary writes on a paging device".)</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which page replacement algorithm suffers from Belady's anomaly?
+        <div class="opts"><button data-k="a">(a) LRU</button><button data-k="b">(b) Optimal</button><button data-k="c">(c) FIFO</button><button data-k="d">(d) Both LRU and Optimal</button></div>
+        <div class="feedback explain">Answer: <b>(c) FIFO</b>. LRU and Optimal are stack algorithms and never show it.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> A process has 3 frames, initially empty, and uses LRU. Reference string: 1, 2, 3, 1, 4, 5. How many page faults occur?
+        <div class="opts"><button data-k="a">(a) 3</button><button data-k="b">(b) 4</button><button data-k="c">(c) 5</button><button data-k="d">(d) 6</button></div>
+        <div class="feedback explain">Answer: <b>(c) 5</b>. 1, 2, 3 fault (empty frames count); 1 hit; 4 replaces 2 (used longest ago, since 1 was just used); 5 replaces 3. Faults: 1, 2, 3, 4, 5.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> The dirty (modify) bit of a page is used to:
+        <div class="opts"><button data-k="a">(a) Mark the page as read-only</button><button data-k="b">(b) Avoid writing a clean page back to disk when it is replaced</button><button data-k="c">(c) Record the time of the page's last use</button><button data-k="d">(d) Count how many times the page was used</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Only modified (dirty) pages need to be written back. Read-only is a protection bit; last-use time is for LRU; use counts are for LFU/MFU.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../29-virtual-memory-demand-paging/">← Lesson 29: Virtual Memory, Demand Paging, Page Fault</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../31-thrashing/">Lesson 31: Thrashing →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+<script>
+/* "Check your own answer": uses prSim() from scenes.js (the same rules as the animations) */
+(function () {
+  const out = document.getElementById('ck-out');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('ck-go').onclick = () => {
+    const refs = document.getElementById('ck-refs').value.split(/[\s,;]+/).filter(Boolean).map(t => t.slice(0, 4));
+    const n = Math.max(1, Math.min(8, parseInt(document.getElementById('ck-n').value, 10) || 3));
+    const algo = document.getElementById('ck-a').value;
+    if (!refs.length) { out.innerHTML = '<p class="res">Type a reference string first.</p>'; return; }
+    if (refs.length > 40) { out.innerHTML = '<p class="res">Please use at most 40 requests.</p>'; return; }
+    const r = prSim(refs, n, algo);
+    let h = '<div class="tblwrap"><table class="pr"><tr><th>Request</th>' + refs.map(p => '<th>' + esc(p) + '</th>').join('') + '</tr>';
+    for (let f = 0; f < n; f++) h += '<tr><td>F' + (f + 1) + '</td>' + r.rows.map(x => { const v = x.frames[f]; const c = f === x.slot ? (x.hit ? ' class="hc"' : ' class="nw"') : ''; return '<td' + c + '>' + (v == null ? '' : esc(v)) + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>Hit/Fault</td>' + r.rows.map(x => x.hit ? '<td class="h">H</td>' : '<td class="f">F</td>').join('') + '</tr>';
+    h += '<tr><td>Out</td>' + r.rows.map(x => '<td>' + (x.victim == null ? '' : esc(x.victim)) + '</td>').join('') + '</tr></table></div>';
+    h += '<p class="res">' + ({ FIFO: 'FIFO', LRU: 'LRU', OPT: 'Optimal' }[algo]) + ', ' + n + ' frame' + (n > 1 ? 's' : '') + ': ' + r.faults + ' page faults, ' + r.hits + ' hits · fault rate ' + r.faults + '/' + refs.length + ' · hit ratio ' + r.hits + '/' + refs.length + '</p>';
+    out.innerHTML = h;
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 24: Banker's Algorithm | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 24</h4>
+    <a href="#why">1. Recall + why we need it</a>
+    <a href="#bank">2. The bank story: safe vs unsafe</a>
+    <a href="#structures">3. The 4 tables and Need</a>
+    <a href="#safety">4. Safety algorithm (solved)</a>
+    <a href="#sequences">5. Many safe sequences</a>
+    <a href="#request">6. Resource-request algorithm</a>
+    <a href="#numerical">7. GATE numerical + MCQ patterns</a>
+    <a href="#limits">8. Limitations and real use</a>
+    <a href="#differences">9. Important differences</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (62)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill gate">🎯 Numericals</span><span class="pill">Module 5 · Deadlock</span><span class="pill">~45 min</span></div>
+      <h1>Lesson 24: Banker's Algorithm</h1>
+      <p class="oneliner">In one line: the <b>Banker's algorithm</b> is a <b>deadlock avoidance</b> algorithm for resources with <b>many instances</b>. Before giving resources to a process, the OS <b>pretends</b> to give them and checks: "Can <b>every</b> process still finish in <b>some order</b>?" Yes → the state is <b>safe</b> and the request is granted. No → the process <b>waits</b>.</p>
+      <p style="color:var(--muted)">Each animation below works like a video with voice. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 62 questions</a>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="why">
+      <h2>1. Recall + why do we need it? <span class="pill imp">🟡 Important</span></h2>
+      <div class="explain">
+        <p><b>Quick recall (Lessons 22–23):</b> a <b>deadlock</b> is when a set of processes each wait for a resource held by another, so none can continue. It needs all 4 conditions: <b>Mutual exclusion</b>, <b>Hold and wait</b>, <b>No preemption</b>, <b>Circular wait</b>. A <b>resource</b> (printer, memory, a lock) can have several <b>instances</b>, and a process uses it as <b>request → use → release</b>. <b>Deadlock avoidance</b> grants a request only if the system stays in a <b>safe state</b>.</p>
+        <ul>
+          <li><b>Prevention</b> breaks one of the 4 conditions, but puts strict rules on every request (Silberschatz slides: "poor utilization and throughput"). <b>Avoidance</b> lets requests happen, but looks ahead and refuses only the dangerous ones.</li>
+          <li>With <b>one instance</b> per resource type, a cycle check on the Resource Allocation Graph (RAG) is enough. With <b>many instances</b>, a cycle does not always mean deadlock, so we must count: Silberschatz slides: "Multiple instances of a resource type → Use the Banker's Algorithm".</li>
+          <li><b>Who and why the name?</b> Edsger <b>Dijkstra</b> (the inventor of semaphores, Lesson 19) made it while designing the THE operating system (Wikipedia). A bank never lends its money in a way that it can no longer satisfy all its customers (Wikipedia; UIC course notes based on Silberschatz).</li>
+        </ul>
+        <table>
+          <tr><th>Word</th><th>Meaning</th></tr>
+          <tr><td><b>Safe state</b></td><td>There is <b>at least one order</b> in which all processes can get what they still need, finish and give everything back. GeeksforGeeks: "A system is said to be in a safe state if there exists at least one sequence in which all processes can execute and complete without causing a deadlock."</td></tr>
+          <tr><td><b>Safe sequence</b></td><td>That order, e.g. ⟨P1, P3, P4, P0, P2⟩. Each process can be satisfied by what is free now plus what the processes before it give back.</td></tr>
+          <tr><td><b>Unsafe state</b></td><td>No safe sequence exists. ⚠️ <b>Not the same as deadlock</b>: it only means deadlock is <b>possible</b>. UIC notes: "All safe states are deadlock free, but not all unsafe states lead to deadlocks."</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="bank">
+      <h2>2. The bank story: safe and unsafe <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">One resource type (money). Never lend so that you can no longer serve everyone.</p>
+      <div data-scene="bank"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Customer</th><th>Limit (Max)</th><th>Already borrowed (Allocation)</th><th>May still ask (Need)</th></tr>
+          <tr><td>Ravi (P0)</td><td>10</td><td>5</td><td>5</td></tr>
+          <tr><td>Meena (P1)</td><td>4</td><td>2</td><td>2</td></tr>
+          <tr><td>Arjun (P2)</td><td>9</td><td>2</td><td>7</td></tr>
+        </table>
+        <ul>
+          <li>Total ₹12 lakh; cash in hand (<b>Available</b>) = 12 − (5 + 2 + 2) = <b>3</b>.</li>
+          <li>Meena needs 2 ≤ 3 → lend 2, she repays 4 → cash 3 − 2 + 4 = 5. Ravi needs 5 ≤ 5 → lend 5, he repays 10 → cash 10. Arjun needs 7 ≤ 10 → lend 7, he repays 9 → cash 12. (Shortcut: cash + what the customer had already borrowed.) Safe sequence ⟨P1, P0, P2⟩ → <b>SAFE</b>.</li>
+          <li>Arjun asks for 1 more lakh → pretend: cash 2, Arjun needs 6. Meena finishes → cash 4. Ravi needs 5, Arjun needs 6 → <b>UNSAFE</b> → Arjun <b>waits</b>.</li>
+          <li>This is the Silberschatz "12 tape drives" example, with tape drives as money.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="structures">
+      <h2>3. The 4 tables: Available, Max, Allocation, Need <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">n = number of processes, m = number of resource types (definitions from the Silberschatz slides).</p>
+      <div data-scene="tables"></div>
+      <div class="explain">
+        <table>
+          <tr><th>Name</th><th>Size</th><th>Meaning</th></tr>
+          <tr><td><b>Available</b></td><td>1 row of m</td><td>Instances of each type that are <b>free right now</b></td></tr>
+          <tr><td><b>Max</b></td><td>n × m</td><td>The <b>most</b> each process may ever hold (declared in advance)</td></tr>
+          <tr><td><b>Allocation</b></td><td>n × m</td><td>What each process <b>holds now</b></td></tr>
+          <tr><td><b>Need</b></td><td>n × m</td><td>What each process <b>may still ask for</b> = <b>Max − Allocation</b></td></tr>
+        </table>
+        <ul>
+          <li>🔴 <b>Total instances of a type = Available + column sum of Allocation.</b> So Available = Total − column sum.</li>
+          <li>⚠️ "Maximum Need" or "Maximum Requirement" in a question (GATE 1996 says "Maximum Need") means <b>Max</b>. You still compute Need = Max − Allocation.</li>
+          <li><b>Comparing rows:</b> "Need ≤ Work" means <b>every</b> entry is ≤. (1, 2, 2) ≤ (3, 3, 2) ✔. (6, 0, 0) ≤ (5, 3, 2) ✖, because 6 &gt; 5. Never compare totals.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="safety">
+      <h2>4. The safety algorithm, fully solved <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">THE classic textbook example: 5 processes, A = 10, B = 5, C = 7 (Silberschatz slides, 10th edition).</p>
+      <div data-scene="safety"></div>
+      <div class="explain">
+<pre>1. Work = Available;  Finish[i] = false for every process
+2. Find i with Finish[i] = false AND Need[i] ≤ Work.   None? → go to step 4
+3. Work = Work + Allocation[i];  Finish[i] = true;  (write i in the safe sequence)  → go to step 2
+4. All Finish[i] = true → SAFE.  Otherwise → UNSAFE.</pre>
+        <table>
+          <tr><th>Process</th><th>Allocation (A B C)</th><th>Max (A B C)</th><th>Need = Max − Allocation</th></tr>
+          <tr><td>P0</td><td>0 1 0</td><td>7 5 3</td><td><b>7 4 3</b></td></tr>
+          <tr><td>P1</td><td>2 0 0</td><td>3 2 2</td><td><b>1 2 2</b></td></tr>
+          <tr><td>P2</td><td>3 0 2</td><td>9 0 2</td><td><b>6 0 0</b></td></tr>
+          <tr><td>P3</td><td>2 1 1</td><td>2 2 2</td><td><b>0 1 1</b></td></tr>
+          <tr><td>P4</td><td>0 0 2</td><td>4 3 3</td><td><b>4 3 1</b></td></tr>
+        </table>
+        <p><b>Available = (3, 3, 2).</b> Check: Allocation column sums (7, 2, 5) + (3, 3, 2) = (10, 5, 7) ✔.</p>
+        <table>
+          <tr><th>Step</th><th>Check</th><th>Need ≤ Work?</th><th>Work after</th><th>Safe sequence so far</th></tr>
+          <tr><td>1</td><td>P0: (7,4,3) ≤ (3,3,2)?</td><td>✖ 7 &gt; 3</td><td>(3, 3, 2)</td><td>–</td></tr>
+          <tr><td>2</td><td>P1: (1,2,2) ≤ (3,3,2)?</td><td>✔</td><td>(3,3,2) + (2,0,0) = <b>(5, 3, 2)</b></td><td>P1</td></tr>
+          <tr><td>3</td><td>P2: (6,0,0) ≤ (5,3,2)?</td><td>✖ 6 &gt; 5</td><td>(5, 3, 2)</td><td>P1</td></tr>
+          <tr><td>4</td><td>P3: (0,1,1) ≤ (5,3,2)?</td><td>✔</td><td>(5,3,2) + (2,1,1) = <b>(7, 4, 3)</b></td><td>P1, P3</td></tr>
+          <tr><td>5</td><td>P4: (4,3,1) ≤ (7,4,3)?</td><td>✔</td><td>(7,4,3) + (0,0,2) = <b>(7, 4, 5)</b></td><td>P1, P3, P4</td></tr>
+          <tr><td>6</td><td>back to P0: (7,4,3) ≤ (7,4,5)?</td><td>✔</td><td>(7,4,5) + (0,1,0) = <b>(7, 5, 5)</b></td><td>P1, P3, P4, P0</td></tr>
+          <tr><td>7</td><td>P2: (6,0,0) ≤ (7,5,5)?</td><td>✔</td><td>(7,5,5) + (3,0,2) = <b>(10, 5, 7)</b></td><td>P1, P3, P4, P0, P2</td></tr>
+        </table>
+        <ul>
+          <li>All finished → <b>SAFE</b>, safe sequence <b>⟨P1, P3, P4, P0, P2⟩</b>. Final Work = (10, 5, 7) = the totals ✔.</li>
+          <li><b>Why add Allocation, not Need?</b> A finished process gives back <b>everything it holds</b>.</li>
+          <li>✅ <b>Scan order used in this course</b> (the same as GeeksforGeeks' program): P0, P1, P2 … in turn; after a pick, continue with the <b>next</b> process; after the last one, go back to P0. Stop when all finish (safe) or a full pass finds nobody (unsafe).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="sequences">
+      <h2>5. More than one safe sequence <span class="pill must">🔴 MCQ trap</span></h2>
+      <div data-scene="sequences"></div>
+      <div class="explain">
+        <ul>
+          <li>The Silberschatz slide prints <b>⟨P1, P3, P4, P2, P0⟩</b>; we got ⟨P1, P3, P4, P0, P2⟩. <b>Both are right</b>: at Work (7, 4, 5) both P0 and P2 fit.</li>
+          <li>Restarting from P0 after every pick gives ⟨P1, P3, P0, P2, P4⟩: also right. Our checker program found <b>16</b> safe sequences for this table; even P3 can go first.</li>
+          <li>UIC notes: the algorithm finds "one safe sequence ( of possibly many. )".</li>
+          <li>✅ <b>Rule:</b> unless the question says otherwise, <b>any valid safe sequence is accepted</b>. In an MCQ, <b>test each option</b> with Work: ⟨P1, P2, …⟩ fails (after P1, Work (5,3,2) &lt; P2's (6,0,0)); ⟨P4, …⟩ fails (needs 4 A, only 3 free).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="request">
+      <h2>6. The resource-request algorithm <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">P1 requests (1, 0, 2): the textbook example, then two follow-up requests from the same slide.</p>
+      <div data-scene="request"></div>
+      <div class="explain">
+<pre>1. Request ≤ Need[i]?      No → ERROR (the process asked for more than its declared Max)
+2. Request ≤ Available?    No → Pi must WAIT
+3. PRETEND:  Available = Available − Request
+             Allocation[i] = Allocation[i] + Request
+             Need[i] = Need[i] − Request
+   Run the safety algorithm:  safe → GRANT;  unsafe → ROLL BACK, Pi must WAIT</pre>
+        <p><b>Solved example: P1 requests (1, 0, 2).</b> (1,0,2) ≤ Need (1,2,2) ✔ and ≤ Available (3,3,2) ✔. Pretend: Available = <b>(2, 3, 0)</b>, Allocation[P1] = (3, 0, 2), Need[P1] = (0, 2, 0).</p>
+        <table>
+          <tr><th>Step</th><th>Check (Work starts at (2, 3, 0))</th><th>Fits?</th><th>Work after</th></tr>
+          <tr><td>1</td><td>P0 (7,4,3)</td><td>✖</td><td>(2, 3, 0)</td></tr>
+          <tr><td>2</td><td>P1 (0,2,0)</td><td>✔</td><td>(2,3,0) + (3,0,2) = (5, 3, 2)</td></tr>
+          <tr><td>3</td><td>P2 (6,0,0)</td><td>✖</td><td>(5, 3, 2)</td></tr>
+          <tr><td>4</td><td>P3 (0,1,1)</td><td>✔</td><td>(7, 4, 3)</td></tr>
+          <tr><td>5</td><td>P4 (4,3,1)</td><td>✔</td><td>(7, 4, 5)</td></tr>
+          <tr><td>6</td><td>P0 (7,4,3)</td><td>✔</td><td>(7, 5, 5)</td></tr>
+          <tr><td>7</td><td>P2 (6,0,0)</td><td>✔</td><td>(10, 5, 7)</td></tr>
+        </table>
+        <p>Safe: ⟨P1, P3, P4, P0, P2⟩ (the same as the slide) → <b>GRANT</b>.</p>
+        <p><b>Then, in that new state (Available = (2, 3, 0)):</b></p>
+        <ul>
+          <li><b>P4 requests (3, 3, 0)?</b> ≤ Need (4,3,1) ✔, but ≤ Available (2,3,0)? ✖ (3 &gt; 2 of A) → <b>P4 waits</b>.</li>
+          <li><b>P0 requests (0, 2, 0)?</b> ≤ Need (7,4,3) ✔, ≤ Available ✔. Pretend: Available = <b>(2, 1, 0)</b>, Need[P0] = (7, 2, 3). Nobody fits (P0 needs 7 A, P1 needs 2 B, P2 needs 6 A, P3 needs 1 C, P4 needs 4 A) → <b>UNSAFE</b> → roll back, <b>P0 waits</b>, even though the resources were free. ⚠️ That is the key idea of avoidance.</li>
+        </ul>
+        <p style="color:var(--muted)">Every number on this page was checked with a small Banker's-algorithm program (Need, both scan orders, every safe sequence, requests) and by hand.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="numerical">
+      <h2>7. Solved GATE numerical + the MCQ patterns <span class="pill gate">🎯 GATE + placement MCQs</span></h2>
+      <div data-scene="gate2014"></div>
+      <div class="explain">
+        <p><b>GATE CSE 2014 (Set 1)</b> (asked again in NIELIT 2022 Scientist B). Allocation P0 (0,0,1), P1 (3,2,0), P2 (2,1,1); Max P0 (8,4,3), P1 (6,2,0), P2 (3,3,3); Available (3,2,2). REQ1: P0 asks (0,0,2). REQ2: P1 asks (2,0,0).</p>
+<pre>Need: P0 (8,4,2)  P1 (3,0,0)  P2 (1,2,2)
+REQ1: checks pass → Available (3,2,0) → P1 → (6,4,0) → P0 needs 8 X, P2 needs 2 Z → UNSAFE
+REQ2: checks pass → Available (1,2,2), Need[P1] = (1,0,0)
+      → P1 → (6,4,2) → P2 → (8,5,3) → P0 → (8,5,4) → SAFE
+Answer: (B) Only REQ2 can be permitted.</pre>
+        <table>
+          <tr><th>MCQ pattern</th><th>What to do</th></tr>
+          <tr><td>"Find the Need matrix"</td><td>Max − Allocation, row by row.</td></tr>
+          <tr><td>"Total instances?" / "Find Available"</td><td>Total = Available + column sum of Allocation.</td></tr>
+          <tr><td>"Is the system in a safe state?"</td><td>Run the safety algorithm; safe only if <b>everyone</b> finishes.</td></tr>
+          <tr><td>"Which is a safe sequence?"</td><td>Test each option with Work.</td></tr>
+          <tr><td>"Can request X by Pi be granted?"</td><td>≤ Need, ≤ Available, then pretend + safety.</td></tr>
+          <tr><td>"Safe / deadlocked?" (GATE 2017)</td><td>Safe → not deadlocked. Unsafe → may or may not be deadlocked.</td></tr>
+          <tr><td>One resource type (tape drives)</td><td>Same method with single numbers: free = total − sum of allocations.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="limits">
+      <h2>8. Limitations, and where it is really used <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="limits"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Needs Max in advance.</b> Wikipedia: "In most systems, this information is unavailable, making it impossible to implement the Banker's algorithm."</li>
+          <li><b>Fixed number of processes and resources.</b> Wikipedia: it is "unrealistic to assume that the number of processes is static".</li>
+          <li><b>Resources must be returned in finite time.</b> Silberschatz slides: "When a process gets all its resources it must return them in a finite amount of time." Wikipedia: waiting hours or days is not acceptable in practice.</li>
+          <li><b>Cost:</b> the safety check runs on every request: about <b>m × n²</b> steps (up to n passes × n processes × m comparisons).</li>
+          <li><b>Real OSes:</b> UIC notes: ignoring deadlocks and rebooting when needed "is the approach that both Windows and UNIX take". So Banker's is mainly a <b>textbook and exam</b> algorithm. <span class="pill aware">🟢</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="differences">
+      <h2>9. Important differences</h2>
+      <h3>Safe vs unsafe vs deadlocked <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th></th><th>Safe</th><th>Unsafe</th><th>Deadlocked</th></tr>
+        <tr><td>Safe sequence exists?</td><td><b>Yes</b> (at least one)</td><td>No</td><td>No</td></tr>
+        <tr><td>Deadlock now?</td><td>No</td><td><b>Not necessarily</b></td><td>Yes</td></tr>
+        <tr><td>Deadlock later?</td><td>No, if only safe requests are granted</td><td>Possible</td><td>Already happened</td></tr>
+      </table>
+      <h3>Safety algorithm vs resource-request algorithm <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th></th><th>Safety algorithm</th><th>Resource-request algorithm</th></tr>
+        <tr><td>Answers</td><td>"Is this state safe?"</td><td>"Can this request be granted?"</td></tr>
+        <tr><td>Output</td><td>Safe / unsafe (+ a safe sequence)</td><td>Error / wait / grant</td></tr>
+        <tr><td>Uses the other?</td><td>No</td><td>Yes: runs the safety algorithm on the pretend state</td></tr>
+      </table>
+      <h3>Banker's vs RAG algorithm, and the 3 approaches <span class="pill gate">🎯</span></h3>
+      <table>
+        <tr><th></th><th>RAG (claim-edge) algorithm</th><th>Banker's algorithm</th></tr>
+        <tr><td>Instances per resource type</td><td><b>One</b></td><td><b>Many</b></td></tr>
+        <tr><td>Grant if…</td><td>no <b>cycle</b> appears</td><td>the state stays <b>safe</b></td></tr>
+      </table>
+      <ul>
+        <li><b>Prevention:</b> make one of the 4 conditions impossible. <b>Avoidance:</b> check each request and stay safe (Banker's). <b>Detection:</b> let it happen, find it, recover (Lesson 23).</li>
+        <li>The detection algorithm looks almost the same as the safety algorithm, but uses each process's current <b>Request</b> instead of Need (Silberschatz slides; UIC notes call it "essentially the same as the Banker's algorithm").</li>
+      </ul>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Banker's algorithm is a deadlock avoidance algorithm by Dijkstra for resources with multiple instances. Every process declares its maximum need in advance. When a process requests resources, the OS pretends to allocate them and runs a safety check: if all processes can still finish in some order, called a safe sequence, the request is granted; otherwise the process waits."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"Banker's algorithm avoids deadlock the way a careful bank lends money: it never lends in a way that it can't satisfy all customers. The OS keeps four tables: Available, Max, Allocation, and Need, which is Max minus Allocation. The safety algorithm sets Work to Available, then repeatedly finds a process whose Need fits in Work, pretends it finishes, and adds its Allocation back to Work. If every process can finish, the state is safe. For a request, the OS checks it is within the process's Need and within Available, pretends to grant it, and runs the safety check; it grants only if the new state is safe. Its limits are that processes must know their maximum needs in advance and the number of processes and resources must be fixed, so real OSes like Windows and Linux don't use it for everyday resources."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is Banker's algorithm? (GeeksforGeeks interview list, Q20)</summary>A deadlock <b>avoidance</b> algorithm for multiple-instance resources: grant a request only if the system stays in a safe state.</details>
+      <details class="qa"><summary>Q2. When is a system in a safe state? (GeeksforGeeks, Q51)</summary>When at least one safe sequence exists: an order in which all processes can get what they still need, finish, and release their resources.</details>
+      <details class="qa"><summary>Q3. How can deadlocks be prevented or avoided? (placementpreparation.io freshers list, Q14)</summary>Prevent: make one of the 4 conditions impossible. Avoid: check each request in advance and stay safe, e.g. with Banker's algorithm (the page's answer names it).</details>
+      <details class="qa"><summary>Q4. What data structures does it use?</summary>Available (m), Max (n × m), Allocation (n × m), Need (n × m), with Need = Max − Allocation.</details>
+      <details class="qa"><summary>Q5. Why is it called the Banker's algorithm?</summary>A bank never lends its money in a way that it can no longer satisfy all its customers (Wikipedia; UIC notes).</details>
+      <details class="qa"><summary>Q6. Is an unsafe state a deadlock?</summary>No. Unsafe means deadlock is possible; the OS can no longer guarantee to avoid it. Every deadlocked state is unsafe, but not every unsafe state is deadlocked.</details>
+      <details class="qa"><summary>Q7. What are its limitations?</summary>Max needed in advance; fixed number of processes and resources; resources must be returned in finite time; it runs on every request (about m × n² per check).</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>Can a request be refused even if the resources are free?</summary>Yes, if granting it makes the state unsafe. Textbook: after P1's request is granted, P0's request (0, 2, 0) leaves Available (2, 1, 0) and nobody can finish.</details>
+      <details class="qa"><summary>What if a process asks for more than its Max?</summary>Error: Request &gt; Need means it broke its declared maximum claim.</details>
+      <details class="qa"><summary>Is there only one safe sequence?</summary>No. There can be many (16 for the classic table). Any one proves the state is safe.</details>
+      <details class="qa"><summary>Why do we add Allocation (not Need) to Work?</summary>A finished process gives back everything it holds.</details>
+      <details class="qa"><summary>Is it prevention or avoidance?</summary>Avoidance. GATE CSE 2026 marked "Banker's algorithm is used to prevent deadlocks" as FALSE.</details>
+      <details class="qa"><summary>Why don't Linux and Windows use it?</summary>Maximum needs are unknown, processes come and go, and the check costs time on every request. They mostly ignore deadlocks (UIC notes).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Using <b>Max</b> instead of <b>Need</b> in the "≤ Work" check.</li>
+          <li>Adding <b>Need</b> instead of <b>Allocation</b> to Work when a process finishes.</li>
+          <li>"Unsafe = deadlock." Not necessarily.</li>
+          <li>Thinking only one safe sequence is correct. In MCQs, test each option.</li>
+          <li>Skipping check 1 (≤ Need) or check 2 (≤ Available), or forgetting to <b>roll back</b> after an unsafe result.</li>
+          <li>Reading "Maximum Need" as Need. It is Max.</li>
+          <li>Comparing totals instead of comparing <b>each</b> resource type.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CSE 2014 (Set 1)</b>, asked again in <b>NIELIT 2022 Scientist B</b>: REQ1 (P0 asks (0,0,2)) unsafe, REQ2 (P1 asks (2,0,0)) safe → <b>(B) Only REQ2 can be permitted</b> (section 7).</li>
+        <li><b>GATE CSE 2018:</b> E, F, G; Allocation P0 (1,0,1), P1 (1,1,2), P2 (1,0,3), P3 (2,0,0); Max P0 (4,3,1), P1 (2,1,4), P2 (1,3,3), P3 (5,4,1); Available (3,3,0). Need (3,3,0), (1,0,2), (0,3,0), (3,4,1). P0 → (4,3,1) → P2 → (5,3,4) → P1 → (6,4,6) → P3 → <b>(A) safe</b>.</li>
+        <li><b>GATE CSE 2017 (Set 2):</b> 9 tape drives; P1 3/7, P2 1/6, P3 3/5 (allocation/maximum). Free 2; needs 4, 5, 2 → P3 → 5 → P1 → 8 → P2 → <b>Safe, Not Deadlocked</b>.</li>
+        <li><b>GATE CSE 1996 (descriptive):</b> Max P0 (4,1,2), P1 (1,5,1), P2 (1,2,3); Allocation (1,0,2), (0,3,1), (1,0,2); Available (2,2,0). (a) Safe ⟨P1, P2, P0⟩. (b) P0 asks one R1 → Available (2,1,0) → unsafe → <b>request delayed</b>.</li>
+        <li><b>GATE CSE 2007:</b> 5 units each of X, Y, Z; "which process will finish LAST?" Same Work method with "request" in place of Need: Available (0,1,2) → P1 → (2,1,3) → P0 → (3,3,4) → P2 → <b>P2</b>.</li>
+        <li><b>GATE CSE 2026 (Set 1):</b> FALSE statements: "Banker's algorithm is used to prevent deadlocks" and "An assignment edge … is marked from a process to a resource" → <b>A and C</b>.</li>
+        <li><b>ISRO CSE 2017:</b> Banker's algorithm solves <b>deadlock avoidance</b>. <b>NIELIT 2016 Scientist B:</b> "The Banker's algorithm is used:" → keyed <b>"to prevent deadlock"</b>, because "avoid" was not an option. ✅ If "avoidance" is an option, pick it.</li>
+        <li><b>UGC NET June 2013:</b> 10 devices, max 4, 5, 8. State 1 holds 2, 3, 4 → free 1, nobody fits → <b>unsafe</b>. State 2 holds 0, 2, 4 → free 4 → P1 → P2 → P3 → <b>safe</b>.</li>
+        <li><b>Complexity:</b> the safety check takes about <b>m × n²</b> (asked in UGC NET Aug 2016; see the note on the question bank page).</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more (external resources, checked)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=7gMLNiEz3nw" target="_blank" rel="noopener">Gate Smashers: L-4.5 Deadlock Avoidance Banker's Algorithm with Example (YouTube)</a></td><td>A full worked numerical in the GATE style. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=bYFVbzLLxfY" target="_blank" rel="noopener">Jenny's Lectures CS IT: Lec23 Deadlock Avoidance: Banker's Algorithm with example (YouTube)</a></td><td>The safety algorithm on a full table. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=Or40J_f2RHo" target="_blank" rel="noopener">Jenny's Lectures CS IT: Lec24 Deadlock Avoidance: Bankers(Resource Request Algorithm) with example (YouTube)</a></td><td>The request part: the 3 checks and the pretend allocation. Video checked: YouTube confirms this title and channel.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=bankers+algorithm+deadlock+avoidance+example" target="_blank" rel="noopener">YouTube search: Banker's algorithm example</a></td><td>This is a <b>search link</b>, not a checked video.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/operating-systems/bankers-algorithm-in-operating-system-2/" target="_blank" rel="noopener">GeeksforGeeks: Banker's Algorithm in Operating System</a></td><td>Text page with code in C, Java and Python. ⚠️ The numbers inside its program don't add up to the 10, 5, 7 totals the page states (and one Need comes out negative), so practise with the table on this page.</td></tr>
+        <tr><td><a href="https://www.cs.hunter.cuny.edu/~sweiss/course_materials/csci340/slides/chapter08.pdf" target="_blank" rel="noopener">Silberschatz slides, Chapter 8 Deadlocks (Hunter College copy, PDF)</a></td><td>The original classic example (slides 8.29–8.35). Optional.</td></tr>
+      </table>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Banker's = deadlock avoidance for multiple instances</b> (Dijkstra). Never lend so that you can't satisfy everyone.</li>
+        <li>Tables: <b>Available, Max, Allocation, Need = Max − Allocation</b>. Total = Available + column sums of Allocation.</li>
+        <li><b>Safety:</b> Work = Available → find Need ≤ Work → Work += <b>Allocation</b> → repeat → all finished = <b>safe</b> (gives a safe sequence).</li>
+        <li><b>Request:</b> ≤ Need? (else error) → ≤ Available? (else wait) → pretend + safety → safe = grant, unsafe = roll back and wait.</li>
+        <li><b>Many safe sequences</b> can exist; any valid one is fine. <b>Unsafe ≠ deadlock.</b> Limits: Max in advance, fixed processes and resources, about m × n² per check.</li>
+      </ol>
+    </section>
+
+    <!-- 14 -->
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 62 interview, numerical, MCQ and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is Banker's algorithm? Use the words <i>Max</i>, <i>Available</i>, <i>safe state</i> and <i>safe sequence</i>, and say why it is called the "Banker's" algorithm.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Banker's algorithm is a <b>deadlock avoidance</b> algorithm for resources with many instances. Each process declares its <b>Max</b> in advance. When a process asks for resources, the OS pretends to give them (Available goes down) and checks whether the new state is <b>safe</b>: whether there is a <b>safe sequence</b>, an order in which every process can get what it still needs, finish and give everything back. If yes, it grants the request; if not, the process waits. The name: a bank never lends its money in a way that it can no longer satisfy all its customers.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Banker's algorithm can refuse a request even when enough resources are free right now. Why? Use the textbook example: after P1's request (1, 0, 2) is granted, Available = (2, 3, 0), and P0 asks for (0, 2, 0).
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Because "free now" is not enough: the OS must still be able to finish <b>everyone</b>. P0's request passes check 1 ((0,2,0) ≤ Need (7,4,3)) and check 2 ((0,2,0) ≤ (2,3,0)). Pretend to grant it: Available = <b>(2, 1, 0)</b>, Need[P0] = (7, 2, 3). Now P0 needs 7 A, P1 needs 2 B (only 1 free), P2 needs 6 A, P3 needs 1 C (0 free), P4 needs 4 A. Nobody can finish → <b>unsafe</b> → roll back, P0 waits. Refusing a dangerous request in advance is what <b>avoidance</b> means.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Numerical)</b> 4 processes, A, B, C with 6, 4, 5 instances. Allocation: P0 (1,0,1), P1 (2,1,0), P2 (1,1,2), P3 (0,1,1). Max: P0 (3,2,2), P1 (2,2,1), P2 (4,1,3), P3 (2,3,1). (a) Need? (b) Available? (c) Safe? Give a safe sequence with Work after each step. (d) P0 requests (1, 1, 0): can it be granted?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Need = P0 (2,2,1), P1 (0,1,1), P2 (3,0,1), P3 (2,2,0). (b) Allocation sums (4,3,4) → Available = (6,4,5) − (4,3,4) = <b>(2, 1, 1)</b>. (c) P0 (2,2,1) ✖ (B 2 &gt; 1); P1 ✔ → (4,2,1); P2 ✔ → (5,3,3); P3 ✔ → (5,4,4); back to P0 ✔ → (6,4,5). <b>Safe</b>, ⟨P1, P2, P3, P0⟩ (other orders also work, e.g. ⟨P1, P0, P2, P3⟩). (d) (1,1,0) ≤ Need (2,2,1) ✔, ≤ Available (2,1,1) ✔. Pretend: Available = <b>(1, 0, 1)</b>, Need[P0] = (1,1,1). Nobody fits: P0 and P1 need 1 B (0 free), P2 needs 3 A, P3 needs 2 A → <b>unsafe</b> → P0 must wait.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Numerical, one resource type)</b> 10 printers. P0: max 8, holds 4. P1: max 3, holds 1. P2: max 5, holds 2. (a) How many are free? Safe? A safe sequence? (b) P0 asks for 2 more: grant? (c) Instead, P1 asks for 2 more: grant?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Free = 10 − 7 = <b>3</b>. Needs: 4, 2, 3. P1 (2 ≤ 3) → free 4 → P2 (3 ≤ 4) → free 6 → P0 (4 ≤ 6) → free 10. <b>Safe</b>, ⟨P1, P2, P0⟩ (⟨P2, P0, P1⟩ etc. also work). (b) Pretend: free 1, P0 needs 2. P1 needs 2 ✖, P2 needs 3 ✖, P0 needs 2 ✖ → <b>unsafe</b> → P0 waits. (c) Pretend: free 1, P1 holds 3 and needs 0 → finishes → free 4 → P2 → free 6 → P0 → <b>safe</b> → grant.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference / scenario)</b> Your friend says: "The system is in an unsafe state, so it is deadlocked." Is that right? Explain safe, unsafe and deadlocked, then give two reasons why Windows and Linux do not run Banker's algorithm for everyday resources.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Not right. <b>Safe</b>: at least one safe sequence exists, so deadlock can be avoided. <b>Unsafe</b>: no safe sequence, so deadlock is <b>possible</b> but has not necessarily happened (processes may release resources early or ask for less than their Max). <b>Deadlocked</b>: processes are already stuck waiting for each other. Every deadlocked state is unsafe, but not every unsafe state is deadlocked. Why real OSes don't use it: (1) programs rarely know their maximum needs in advance; (2) processes start and stop all the time, but the algorithm assumes a fixed set; also (3) the check costs time on every request. They mostly ignore deadlocks instead (UIC notes).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> In Banker's algorithm, the Need matrix is calculated as:
+        <div class="opts"><button data-k="a">(a) Need = Max + Allocation</button><button data-k="b">(b) Need = Max − Allocation</button><button data-k="c">(c) Need = Available − Allocation</button><button data-k="d">(d) Need = Allocation − Max</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Need is what a process may still ask for: its maximum minus what it already holds.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Classic table (Available (3,3,2); Need P0 (7,4,3), P1 (1,2,2), P2 (6,0,0), P3 (0,1,1), P4 (4,3,1); Allocation P0 (0,1,0), P1 (2,0,0), P2 (3,0,2), P3 (2,1,1), P4 (0,0,2)). Which is <b>NOT</b> a safe sequence?
+        <div class="opts"><button data-k="a">(a) P1, P3, P4, P0, P2</button><button data-k="b">(b) P3, P1, P4, P2, P0</button><button data-k="c">(c) P1, P2, P3, P4, P0</button><button data-k="d">(d) P1, P3, P0, P2, P4</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. After P1, Work = (5, 3, 2), but P2 needs (6, 0, 0): 6 &gt; 5. The other three are all valid (checked with our program).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Banker's algorithm is mainly used for:
+        <div class="opts"><button data-k="a">(a) Deadlock prevention</button><button data-k="b">(b) Deadlock avoidance</button><button data-k="c">(c) Deadlock detection</button><button data-k="d">(d) Deadlock recovery</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. It checks each request in advance and keeps the system in a safe state. (ISRO CSE 2017 asked this; GATE CSE 2026 marked "used to prevent deadlocks" as false.)</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../23-deadlock-handling/">← Lesson 23: Deadlock Prevention, Avoidance, Detection, Recovery</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../25-memory-basics/">Lesson 25: Logical vs Physical Address, MMU, Memory Hierarchy →</a></p>
+  </main>
+</div>
+
+<footer>OS Visual Guide · Learn Operating Systems step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

@@ -85,7 +85,7 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 |---|---|---|---|
 | 22 | Deadlock and its 4 necessary conditions | 🔴 | ✅ Lesson ready |
 | 23 | Handling deadlock: prevention, avoidance, detection, recovery | 🔴 | ✅ Lesson ready |
-| 24 | Banker's algorithm | 🟡 (🎯 numericals) | ⬜ |
+| 24 | Banker's algorithm | 🟡 (🎯 numericals) | ✅ Lesson ready |
 
 ### Module 6: Memory Management
 | # | Topic | Priority | Status |
@@ -93,22 +93,22 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | 25 | Memory basics: logical vs physical address, MMU, memory hierarchy | 🔴 | ✅ Lesson ready |
 | 26 | Contiguous allocation: first/best/worst fit, internal vs external fragmentation | 🔴 | ✅ Lesson ready |
 | 27 | Paging, page table, TLB | 🔴 | ✅ Lesson ready |
-| 28 | Segmentation, Paging vs Segmentation | 🔴 | ⬜ |
+| 28 | Segmentation, Paging vs Segmentation | 🔴 | ✅ Lesson ready |
 | 29 | Virtual memory, demand paging, page fault | 🔴 | ✅ Lesson ready |
-| 30 | Page replacement: FIFO, LRU, Optimal, Belady's anomaly | 🔴 | ⬜ |
+| 30 | Page replacement: FIFO, LRU, Optimal, Belady's anomaly | 🔴 | ✅ Lesson ready |
 | 31 | Thrashing | 🟡 | ✅ Lesson ready |
 
 ### Module 7: Storage & Files
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 32 | File systems: files, directories, allocation methods | 🟡 | ⬜ |
+| 32 | File systems: files, directories, allocation methods | 🟡 | ✅ Lesson ready |
 | 33 | Disk structure and disk scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK) | 🟡 (🎯) | ✅ Lesson ready |
 | 34 | RAID levels | 🟢 | ✅ Lesson ready |
 
 ### Module 8: Practical & Revision
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 35 | Linux basics for interviews: commands, permissions, `ps`, `top`, `kill` | 🟡 | ⬜ |
+| 35 | Linux basics for interviews: commands, permissions, `ps`, `top`, `kill` | 🟡 | ✅ Lesson ready |
 | 36 | Virtualization: VM vs container, hypervisor | 🟢 | ⬜ |
 | 37 | Windows vs Linux vs macOS, 32-bit vs 64-bit OS | 🟢 | ⬜ |
 | 38 | Final revision: top OS interview Q&A | 🔴 | ⬜ |

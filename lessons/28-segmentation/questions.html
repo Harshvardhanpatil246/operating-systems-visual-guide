@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 28 Question Bank | OS Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🖥️ OS <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="index.html">▶ Lesson 28 animations</a>
+  </nav>
+</header>
+
+<main class="bank-page">
+  <a class="back" href="index.html">← Back to Lesson 28 (animations)</a>
+  <h1>Lesson 28 Question Bank: Segmentation, Paging vs Segmentation</h1>
+  <p class="sub">Every interview, numerical, MCQ and GATE question for this lesson in one place. Each question has a <b>▶ Watch the animation</b> link to the section that explains it.</p>
+
+  <div class="explain">
+    <h3>How to use this page</h3>
+    <ul>
+      <li><b>Written questions:</b> type your own answer first. The model answer opens only after you write something.</li>
+      <li><b>Numericals:</b> a logical address is <b>(s, d)</b>. It is valid only if <b>d &lt; limit</b> of segment s (offsets run from 0 to limit − 1); then <b>physical = base + d</b>. Otherwise the hardware <b>traps</b>. For address length: <b>bits = log₂(number of segments) + log₂(maximum segment size)</b>.</li>
+      <li><b>MCQ:</b> click an option; the correct answer is shown.</li>
+      <li>Your progress is saved in this browser. Use <b>"Not attempted yet"</b> to see what is left.</li>
+    </ul>
+    <h3>What the tags mean</h3>
+    <ul>
+      <li><span class="pill must">✅ Seen in a prep list</span> was found on an interview or exam question page that was opened and read. The source is shown under the question.</li>
+      <li><span class="pill imp">📚 Core basic</span> is a standard definition or concept. It is not tied to one source.</li>
+      <li><span class="pill imp">📝 MCQ practice</span> is a multiple-choice question in the standard pattern used in placement tests.</li>
+      <li><span class="pill aware">✨ New practice question</span> is a relevant question written for this lesson: numericals, scenarios, follow-ups and misconceptions.</li>
+      <li><span class="pill gate">🎯 GATE / Govt</span> is mainly for GATE / ISRO / NIELIT / IBPS SO / RBI / NABARD / SEBI. Read once.</li>
+    </ul>
+  </div>
+  <div class="explain company">
+    <h3>🏢 Where these questions come from: research note and question analysis (Dec 2026)</h3>
+    <p>I opened each page below and recorded only what it actually says.</p>
+    <table>
+      <tr><th>Page</th><th>What it has on segmentation</th></tr>
+      <tr><td>placementpreparation.io: Capgemini interview questions</td><td>Technical Round, Topic 4 (Operating Systems), sample question: "Explain paging and segmentation."</td></tr>
+      <tr><td>placementpreparation.io: Deloitte interview questions</td><td>Operating Systems topic: "Learn about process scheduling, synchronization, memory management, paging, and segmentation." (a topic list, not a question)</td></tr>
+      <tr><td>placementpreparation.io: OS interview questions for freshers</td><td>Q22 "What is segmentation in memory management?", Q24 "What is the difference between paging and segmentation?" (answer: fixed-size pages vs variable-sized segments), Q27 internal vs external fragmentation.</td></tr>
+      <tr><td>GeeksforGeeks: OS interview questions</td><td>Q86 "Write a difference between paging and segmentation?" (segmentation "may cause external fragmentation", paging internal), Q82 internal vs external fragmentation, Q24 fragmentation.</td></tr>
+      <tr><td>Unstop: Top 50 OS interview questions</td><td>Paging, fragmentation, swapping, demand paging, overlays. <b>No segmentation question.</b></td></tr>
+      <tr><td>placementpreparation.io: Cognizant GenC, Infosys, Accenture pages</td><td>Virtual memory and page table (Cognizant), "memory management" in general (Infosys, Accenture). <b>No segmentation question.</b></td></tr>
+      <tr><td>Testbook: Segmentation MCQ quiz</td><td>Segment-table translation (&lt;1, 10&gt; → 2210), ISRO 2014 trap question, "suffers from External fragmentation" → Segmentation, "extension of … relocation limit registers" → Segmentation, segmented paging "NOT true" statement, paged-segmented table question. No exam named for most of them.</td></tr>
+      <tr><td>Testbook single-question pages</td><td>ISRO Scientist CS 2014 (segment 2, offset 1000 → "A trap is generated"); ISRO Scientist CS 2023 (the <b>compiler</b> assigns segment numbers).</td></tr>
+      <tr><td>GATE Overflow, questions.examside.com</td><td>GATE CS 1995 Q1.7 (segment table itself paged because it is too large: A), GATE CS 1999 (segmented paging, minimum page size 128 bytes), ISRO 2015-31 (32 segments × 1 KB → 15 bits), NIELIT 2017 Dec (blocks called "Segments"), a "64 segments, 512 words → ? bits" question. examside's GATE CSE memory-management list has only these two questions that mention segments; GATE IT 2006 Q56 (storage overhead of paging vs segmentation) was left out as too deep for this course.</td></tr>
+      <tr><td>University course sheet (UMass Lowell EECE.4810, Spring 2018, Lecture 16)</td><td>"Explain how segmentation can be used to manage address spaces", "What information is included in a typical segment table?", and the classic segment-table exercise (219/600, 2300/14, 90/100, 1327/580, 1952/96).</td></tr>
+      <tr><td>OSTEP (Segmentation; Paging: Smaller Tables), GeeksforGeeks segmentation and paging-vs-segmentation pages, UIC course notes (Silberschatz), Wikipedia (Segmentation fault, x86 memory segmentation), man7.org signal(7)</td><td>Used to check facts: base/bounds per segment, the "Offset &gt;= Bounds → exception" check, protection bits and code sharing, external fragmentation and compaction, segmented paging (Multics), x86-64 "does not use segmentation in long mode", SIGSEGV = "Invalid memory reference" (signal 11), the historical name "segmentation fault".</td></tr>
+    </table>
+    <h3>📊 Question analysis: what is asked most</h3>
+    <ol>
+      <li><b>Paging vs segmentation</b> ("explain paging and segmentation", "difference between paging and segmentation"): the main interview question (Capgemini page, placementpreparation.io Q24, GeeksforGeeks Q86, Deloitte topic list, our roadmap).</li>
+      <li><b>What is segmentation?</b> (placementpreparation.io Q22), with the segment table (base, limit) and the logical address (s, d) as follow-ups.</li>
+      <li><b>Segment-table translation numericals</b>: base + d after the d &lt; limit check, and "what happens if the offset exceeds the limit" → trap (Testbook MCQ, ISRO 2014, the classic textbook exercise).</li>
+      <li><b>Fragmentation type</b>: segmentation → external, paging → internal (Testbook MCQ, GeeksforGeeks Q82/Q86, placementpreparation.io Q27).</li>
+      <li><b>Segmented paging</b> (GATE / govt): why the segment table is paged (GATE 1995), page-size numerical (GATE 1999), "paging is applied on segments" (Testbook).</li>
+      <li><b>Govt-style one-liners</b>: address bits (ISRO 2015), compiler assigns segment numbers (ISRO 2023), "blocks called segments" (NIELIT 2017).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.9rem">Honest notes: (1) Only the Capgemini page (and Deloitte's topic list) name segmentation for a company; they are third-party prep pages, not official material. Unstop and the Cognizant, Infosys and Accenture pages do not ask about segmentation. (2) "Paging is faster than segmentation" comes from GeeksforGeeks' table, which gives no reason; OSTEP says the segmentation address arithmetic itself is fast. The lesson explains that the real extra cost is managing free memory (holes, compaction). (3) The ISRO 2014 table: Testbook shows segment 1 as 5000 / 1210, the GeeksforGeeks copy shows 500 / 12510; the question is about segment 2, so the answer does not change. The bank uses Testbook's copy, which shows the accepted answer. (4) The UMass Lowell sheet gives no answers; ours were computed and checked with a script. (5) Some Testbook items appear several times on the quiz page with no exam named; they are tagged as Testbook questions, not as company or exam questions. (6) The NIELIT question's answer (Segments) is the GATE Overflow answer key; pages are also non-contiguous blocks, but the question describes program blocks placed in holes, which is segmentation. (7) Our own segment table (2000/1200, 5000/300, 7400/600, 3500/800) and every number in the animations, bank and practice were checked with a small Node script and by hand. 17 questions are tagged ✅.</p>
+  </div>
+  <div class="bank-bar">
+    <span id="progress-count"></span>
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="todo">Not attempted yet</button>
+      <button data-f="verified">✅ Seen in list</button>
+      <button data-f="core">📚 Core basic</button>
+      <button data-f="mcq">📝 MCQ</button>
+      <button data-f="new">✨ New</button>
+      <button data-f="gate">🎯 GATE/Govt</button>
+    </div>
+    <button id="reset-progress" class="ghost">Reset</button>
+  </div>
+  <div id="bank"></div>
+  <section class="block links-list">
+    <h2>Sources used for the research</h2>
+    <ul>
+      <li><a href="https://www.placementpreparation.io/capgemini/interview-questions/" target="_blank" rel="noopener">placementpreparation.io: Capgemini interview questions</a> · <a href="https://www.placementpreparation.io/deloitte/interview-questions/" target="_blank" rel="noopener">Deloitte</a> · <a href="https://www.placementpreparation.io/cognizant-genc/interview-questions/" target="_blank" rel="noopener">Cognizant GenC</a></li>
+      <li><a href="https://www.placementpreparation.io/blog/operating-system-interview-questions-for-freshers/" target="_blank" rel="noopener">placementpreparation.io: Operating System interview questions for freshers</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/" target="_blank" rel="noopener">GeeksforGeeks: Operating System interview questions</a></li>
+      <li><a href="https://unstop.com/blog/operating-system-interview-questions" target="_blank" rel="noopener">Unstop: Top 50 Operating System interview questions</a></li>
+      <li><a href="https://testbook.com/objective-questions/mcq-on-segmentation--5eea6a1539140f30f369f31e" target="_blank" rel="noopener">Testbook: Segmentation MCQ quiz</a> · <a href="https://testbook.com/question-answer/consider-the-following-segment-table-in-segmentati--6076c63153ed01770de31cad" target="_blank" rel="noopener">ISRO 2014 segment table question</a> · <a href="https://testbook.com/question-answer/as-part-of-segmentationmemoryallocatio--683f0327426021d368c08887" target="_blank" rel="noopener">ISRO 2023 compiler question</a></li>
+      <li><a href="https://gateoverflow.in/2594/gate1995-1-7" target="_blank" rel="noopener">GATE Overflow: GATE 1995 Q1.7</a> · <a href="https://gateoverflow.in/51212/isro2015-31" target="_blank" rel="noopener">ISRO2015-31</a> · <a href="https://gateoverflow.in/336829/nielit-2017-dec-scientific-assistant-a-section-b-17" target="_blank" rel="noopener">NIELIT 2017 Dec B-17</a> · <a href="https://gateoverflow.in/tag/segmentation" target="_blank" rel="noopener">"segmentation" tag page</a></li>
+      <li><a href="https://questions.examside.com/past-years/gate/gate-cse/operating-systems/memory-management" target="_blank" rel="noopener">examside: GATE CSE memory management questions</a> · <a href="https://questions.examside.com/past-years/gate/question/in-a-paged-segmented-scheme-of-memory-management-the-segment-gate-cse-1995-marks-1-vevpy2g9dqj6xrck.htm" target="_blank" rel="noopener">GATE 1995</a> · <a href="https://questions.examside.com/past-years/gate/question/a-certain-computer-system-has-the-segmented-paging-architect-gate-cse-1999-marks-5-t7ac6ul1p10s9sx6.htm" target="_blank" rel="noopener">GATE 1999</a></li>
+      <li><a href="https://mjgeiger.github.io/OS/prev/sp18/lectures/OSsp18_lec16_questions.pdf" target="_blank" rel="noopener">UMass Lowell EECE.4810 (Spring 2018) Lecture 16 key questions (PDF)</a></li>
+      <li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-segmentation.pdf" target="_blank" rel="noopener">OSTEP: Segmentation (PDF)</a> · <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-smalltables.pdf" target="_blank" rel="noopener">OSTEP: Paging: Smaller Tables (hybrid of paging and segments) (PDF)</a></li>
+      <li><a href="https://www.geeksforgeeks.org/operating-systems/segmentation-in-operating-system/" target="_blank" rel="noopener">GeeksforGeeks: Segmentation in Operating System</a> · <a href="https://www.geeksforgeeks.org/operating-systems/difference-between-paging-and-segmentation/" target="_blank" rel="noopener">Difference between Paging and Segmentation</a></li>
+      <li><a href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/8_MainMemory.html" target="_blank" rel="noopener">UIC course notes: Main Memory (based on Silberschatz)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Segmentation_fault" target="_blank" rel="noopener">Wikipedia: Segmentation fault</a> · <a href="https://en.wikipedia.org/wiki/X86_memory_segmentation" target="_blank" rel="noopener">x86 memory segmentation</a> · <a href="https://man7.org/linux/man-pages/man7/signal.7.html" target="_blank" rel="noopener">man7.org: signal(7)</a></li>
+    </ul>
+  </section>
+  <p><a href="index.html">← Back to Lesson 28 animations</a></p>
+</main>
+<footer>OS Visual Guide · Question bank for Lesson 28</footer>
+<script src="../../assets/js/qbank.js"></script>
+<script src="questions-data.js"></script>
+<script>renderBank(document.getElementById('bank'), QBANK, 'osvg-l28-bank');</script>
+</body>
+</html>
