@@ -10,9 +10,10 @@ const dir = path.resolve(process.argv[2]);
 const shotDir = process.argv[3];
 const root = path.resolve(dir, '../..');
 const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
-const PORT = 9300 + Math.floor(Math.random() * 500);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'osvg-edge-'));
-const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--mute-audio', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+// Port 0 = Edge picks a free port and writes it to DevToolsActivePort (safe when many tests run at once)
+const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+let PORT = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let ws, id = 0; const pending = {}; const errors = [];
@@ -20,6 +21,10 @@ function send(method, params = {}) {
   return new Promise((res, rej) => { const i = ++id; pending[i] = { res, rej }; ws.send(JSON.stringify({ id: i, method, params })); });
 }
 async function connect() {
+  for (let k = 0; k < 100 && !PORT; k++) {
+    try { PORT = +fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {}
+    if (!PORT) await sleep(150);
+  }
   for (let k = 0; k < 50; k++) {
     try { const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); const pg = list.find(t => t.type === 'page'); if (pg) return pg.webSocketDebuggerUrl; } catch {}
     await sleep(200);
@@ -76,10 +81,13 @@ try {
     fs.mkdirSync(shotDir, { recursive: true });
     await open(pathToFileURL(path.join(dir, 'index.html')).href + '?step=last');
     await sleep(1500);
-    const rects = await evalJS(`ALL_PLAYERS.map(p => { const r = p.root.getBoundingClientRect(); return { id: p.scene.id, x: r.x, y: r.y + scrollY, w: r.width, h: r.height }; })`);
-    for (const r of rects) {
-      const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: r.x, y: r.y, width: r.w, height: r.h, scale: 1 } });
-      fs.writeFileSync(path.join(shotDir, r.id + '.png'), Buffer.from(shot.data, 'base64'));
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1400, deviceScaleFactor: 1, mobile: false });
+    const ids = await evalJS(`ALL_PLAYERS.map(p => p.scene.id)`);
+    for (let k = 0; k < ids.length; k++) {
+      // Scroll the player to the top of the (tall) viewport, then capture it: avoids cropped / shifted shots
+      const r = await evalJS(`(async () => { const p = ALL_PLAYERS[${k}]; p.root.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 200)); const b = p.root.getBoundingClientRect(); return { x: b.x + scrollX, y: b.y + scrollY, w: b.width, h: b.height }; })()`);
+      const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { x: r.x, y: r.y, width: r.w, height: r.h, scale: 1 } });
+      fs.writeFileSync(path.join(shotDir, ids[k] + '.png'), Buffer.from(shot.data, 'base64'));
     }
     console.log('  📸 screenshots saved to ' + shotDir);
   }
